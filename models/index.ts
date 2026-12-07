@@ -231,3 +231,18 @@ const LogSchema = new Schema(
   { timestamps: { createdAt: "at", updatedAt: false } },
 );
 export const Log = model("LogAktivitas", LogSchema);
+
+export type PoinLean = {
+  _id: Types.ObjectId;
+  no?: number | null;
+  topik?: string | null;
+  pembahasan?: string | null;
+  klasifikasiNo?: number | null;
+  rencanaTindakan?: string | null;
+  luaran?: string | null;
+  pic?: { userId?: Types.ObjectId | null; nama?: string | null; email?: string | null; kehadiranId?: Types.ObjectId | null } | null;
+  target?: Date | null;
+  status?: string | null;
+  asalPoinId?: Types.ObjectId | null;
+};
+export const poinOf = (r: { poin?: unknown }) => (r.poin ?? []) as PoinLean[];

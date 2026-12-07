@@ -31,3 +31,6 @@ export function dateToWibHm(d: Date | string) {
 export function tahunWib(d: Date | string) {
   return Number(dateToWibYmd(d).slice(0, 4));
 }
+
+export const sekarang = () => new Date();
+export const hariKeDepan = (n: number) => new Date(Date.now() + n * 864e5);

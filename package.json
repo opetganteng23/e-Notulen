@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "cert": "tsx scripts/buat-cert.ts",
+    "uji:pdf": "tsx scripts/uji-pdf.ts"
   },
   "dependencies": {
     "@fontsource/noto-sans": "^5.3.1",

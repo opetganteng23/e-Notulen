@@ -13,7 +13,6 @@ export async function stempelTtd(
 ) {
   const page = pdfDoc.getPage(kotak.page);
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
   const qr = await QRCode.toBuffer(p.verUrl, { width: 300, margin: 1, errorCorrectionLevel: "M" });
   const img = await pdfDoc.embedPng(qr);
   const qrSize = Math.min(kotak.h - 4, 62);

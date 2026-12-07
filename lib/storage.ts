@@ -7,11 +7,11 @@ import { randomBytes } from "crypto";
  * Lokal: folder ./.data/uploads. Key yang disimpan di DB berawalan "blob:" atau "local:".
  */
 const LOCAL_DIR = path.join(process.cwd(), ".data", "uploads");
-const useBlob = () => !!process.env.BLOB_READ_WRITE_TOKEN;
+const pakaiBlob = () => !!process.env.BLOB_READ_WRITE_TOKEN;
 
 export async function simpanFile(folder: string, namaFile: string, data: Buffer | Uint8Array, contentType: string): Promise<string> {
   const aman = namaFile.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80) || "file";
-  if (useBlob()) {
+  if (pakaiBlob()) {
     const { put } = await import("@vercel/blob");
     const r = await put(`${folder}/${aman}`, Buffer.from(data), { access: "private", addRandomSuffix: true, contentType });
     return `blob:${r.pathname}`;

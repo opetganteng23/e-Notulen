@@ -1,0 +1,170 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, cx } from "@/components/ui";
+import { api } from "@/lib/api-client";
+
+type L = { id: string; jenis: string; namaFile: string; mime: string; ukuran: number; caption: string; urutan: number };
+
+/** Kompres foto di browser: sisi panjang 1600 px, JPEG 80% (NFR-6). HEIC dikonversi browser yang mendukung. */
+async function kompres(file: File): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = () => rej(new Error(`Format foto ${file.name} tidak didukung browser ini. Ubah ke JPG/PNG dulu.`));
+      i.src = url;
+    });
+    const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * s);
+    c.height = Math.round(img.naturalHeight * s);
+    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("Gagal kompres"))), "image/jpeg", 0.8));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editable: boolean; zoom: boolean }) {
+  const [list, setList] = useState<L[]>([]);
+  const [err, setErr] = useState("");
+  const [progres, setProgres] = useState("");
+  const [drag, setDrag] = useState<string | null>(null);
+
+  const muat = useCallback(async () => {
+    const r = await api<{ list: L[] }>(`/api/rapat/${rapatId}/lampiran`);
+    setList(r.list);
+  }, [rapatId]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    muat().catch((e) => setErr(e.message));
+  }, [muat]);
+
+  async function unggah(files: FileList | null, jenis: "foto" | "materi") {
+    if (!files?.length) return;
+    setErr("");
+    const arr = Array.from(files);
+    for (let i = 0; i < arr.length; i++) {
+      const f = arr[i];
+      setProgres(`Mengunggah ${i + 1} dari ${arr.length}…`);
+      try {
+        const fd = new FormData();
+        fd.set("jenis", jenis);
+        if (jenis === "foto") {
+          const b = await kompres(f);
+          fd.set("file", new File([b], f.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }));
+        } else fd.set("file", f);
+        const res = await fetch(`/api/rapat/${rapatId}/lampiran`, { method: "POST", body: fd });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Gagal unggah");
+      } catch (e) {
+        setErr(`${f.name}: ${(e as Error).message}`);
+      }
+    }
+    setProgres("");
+    muat();
+  }
+  async function caption(id: string, c: string) {
+    await api(`/api/rapat/${rapatId}/lampiran/${id}`, { method: "PATCH", json: { caption: c } }).catch((e) => setErr(e.message));
+  }
+  async function hapus(id: string) {
+    await api(`/api/rapat/${rapatId}/lampiran/${id}`, { method: "DELETE" }).catch((e) => setErr(e.message));
+    muat();
+  }
+  async function simpanUrutan(baru: L[]) {
+    setList((cur) => [...baru, ...cur.filter((x) => x.jenis !== "foto")]);
+    await api(`/api/rapat/${rapatId}/lampiran`, { method: "PUT", json: { urutan: baru.map((x) => x.id) } }).catch((e) => setErr(e.message));
+  }
+  const foto = list.filter((x) => x.jenis === "foto");
+  const materi = list.filter((x) => x.jenis === "materi");
+  const geser = (i: number, d: number) => {
+    const j = i + d;
+    if (j < 0 || j >= foto.length) return;
+    const n = [...foto];
+    [n[i], n[j]] = [n[j], n[i]];
+    simpanUrutan(n);
+  };
+  function drop(target: string) {
+    if (!drag || drag === target) return;
+    const n = [...foto];
+    const from = n.findIndex((x) => x.id === drag);
+    const to = n.findIndex((x) => x.id === target);
+    const [m] = n.splice(from, 1);
+    n.splice(to, 0, m);
+    setDrag(null);
+    simpanUrutan(n);
+  }
+
+  return (
+    <div className="space-y-5">
+      {err && <Alert tone="error">{err}</Alert>}
+      {zoom && <Alert>Rapat Zoom: unggah screenshot galeri peserta sebagai bukti foto.</Alert>}
+      {editable && (
+        <div className="grid gap-2 sm:grid-cols-2">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white p-5 text-center text-sm hover:border-brand">
+            <span className="text-2xl">📷</span>
+            <span className="font-medium">Ambil / pilih foto</span>
+            <span className="text-xs text-slate-500">JPG, PNG, HEIC · bisa banyak sekaligus · otomatis dikompres</span>
+            <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { unggah(e.target.files, "foto"); e.target.value = ""; }} />
+          </label>
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white p-5 text-center text-sm hover:border-brand">
+            <span className="text-2xl">📎</span>
+            <span className="font-medium">Unggah materi (PDF/PPT)</span>
+            <span className="text-xs text-slate-500">Maks. 4 MB per file · PDF digabung ke PDF final</span>
+            <input type="file" accept=".pdf,.ppt,.pptx,application/pdf" multiple className="sr-only" onChange={(e) => { unggah(e.target.files, "materi"); e.target.value = ""; }} />
+          </label>
+        </div>
+      )}
+      {progres && <p className="text-sm text-slate-600" aria-live="polite">{progres}</p>}
+      <div>
+        <h3 className="mb-2 text-sm font-semibold">Foto kegiatan ({foto.length})</h3>
+        {!foto.length ? (
+          <p className="text-sm text-slate-500">Belum ada foto. Minimal 1 foto wajib sebelum review.</p>
+        ) : (
+          <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {foto.map((f, i) => (
+              <li
+                key={f.id}
+                draggable={editable}
+                onDragStart={() => setDrag(f.id)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => drop(f.id)}
+                className={cx("overflow-hidden rounded-xl border bg-white shadow-sm", drag === f.id ? "border-brand opacity-60" : "border-slate-200")}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/api/file/lampiran/${f.id}`} alt={f.caption || `Foto ${i + 1}`} className="aspect-[4/3] w-full object-cover" loading="lazy" />
+                <div className="space-y-2 p-2">
+                  <input className="field-input" placeholder={`Caption foto ${i + 1}`} defaultValue={f.caption} disabled={!editable} onBlur={(e) => e.target.value !== f.caption && caption(f.id, e.target.value)} />
+                  {editable && (
+                    <div className="flex items-center justify-between text-sm">
+                      <div className="flex gap-1">
+                        <button className="rounded px-2 py-1 hover:bg-slate-100" onClick={() => geser(i, -1)} aria-label="Geser ke kiri">←</button>
+                        <button className="rounded px-2 py-1 hover:bg-slate-100" onClick={() => geser(i, 1)} aria-label="Geser ke kanan">→</button>
+                      </div>
+                      <button className="text-red-600" onClick={() => hapus(f.id)}>Hapus</button>
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div>
+        <h3 className="mb-2 text-sm font-semibold">Materi ({materi.length})</h3>
+        {!materi.length ? (
+          <p className="text-sm text-slate-500">Belum ada materi.</p>
+        ) : (
+          <ul className="divide-y rounded-xl border border-slate-200 bg-white text-sm">
+            {materi.map((m) => (
+              <li key={m.id} className="flex items-center justify-between gap-2 p-3">
+                <a href={`/api/file/lampiran/${m.id}`} target="_blank" className="min-w-0 truncate text-brand hover:underline" rel="noreferrer">{m.namaFile}</a>
+                <span className="flex shrink-0 items-center gap-3 text-xs text-slate-500">{(m.ukuran / 1024 / 1024).toFixed(1)} MB{editable && <button className="text-red-600" onClick={() => hapus(m.id)}>Hapus</button>}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
