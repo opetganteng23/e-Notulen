@@ -31,7 +31,20 @@ export async function tandaTangani(dokId: string, u: SessionUser, meta: { ip: st
   if (!res.modifiedCount) throw new HttpError(409, "Sudah ditandatangani.");
   await catat({ rapatId: dok.rapatId, userId: u.id, aktor: u.nama, aksi: "ttd", detail: `Menandatangani ${dok.nomorDokumen} v${dok.versi} sebagai ${s.peran}` });
   const fresh = await DokumenFinal.findById(dok._id);
-  if (fresh && sg(fresh).every((x) => x.status === "signed")) await selesaikanEsign(fresh._id as Types.ObjectId);
+  if (fresh && sg(fresh).every((x) => x.status === "signed")) await cobaSelesaikan(fresh._id as Types.ObjectId);
+}
+
+/** Jalankan finalisasi; bila gagal (mis. sertifikat belum diatur) TTD tetap tersimpan dan bisa diproses ulang. */
+export async function cobaSelesaikan(dokId: Types.ObjectId) {
+  try {
+    await selesaikanEsign(dokId);
+    return true;
+  } catch (e) {
+    console.error("Finalisasi e-sign gagal:", e);
+    const dok = await DokumenFinal.findById(dokId).lean();
+    await catat({ rapatId: dok?.rapatId, aktor: "sistem", aksi: "error", detail: `Semua TTD lengkap tetapi PDF final gagal dibuat: ${(e as Error).message}. Admin dapat menekan "Proses ulang".` });
+    return false;
+  }
 }
 
 /** Semua sudah TTD: stempel QR + PAdES, simpan final, Closed otomatis. */

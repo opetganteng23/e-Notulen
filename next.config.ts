@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
     "puppeteer-core",
     "pdfjs-dist",
     "mongoose",
+    "pdf-lib",
     "@signpdf/signpdf",
     "@signpdf/signer-p12",
     "@signpdf/placeholder-pdf-lib",

@@ -37,7 +37,7 @@ export const PUT = route<{ id: string }>(async (req, { params }) => {
   const upd = await Rapat.findOneAndUpdate(
     { _id: r._id, status: { $in: ["draft", "berlangsung"] } },
     { $set: { poin, ringkasan: b.ringkasan, notulensiUpdatedAt: now } },
-    { new: true },
+    { returnDocument: "after" },
   );
   if (!upd) throw new HttpError(409, "Notulensi terkunci.");
   return ok({ savedAt: now.toISOString(), ids: (upd.poin as unknown as { _id: unknown }[]).map((p) => String(p._id)) });

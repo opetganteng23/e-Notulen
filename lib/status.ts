@@ -15,7 +15,7 @@ async function pindah(id: Types.ObjectId, dari: StatusRapat | StatusRapat[], ke:
   const r = await Rapat.findOneAndUpdate(
     { _id: id, status: Array.isArray(dari) ? { $in: dari } : dari },
     { $set: { status: ke, ...set }, ...extra },
-    { new: true },
+    { returnDocument: "after" },
   );
   if (!r) throw new HttpError(409, "Status rapat sudah berubah. Muat ulang halaman.");
   return r;

@@ -12,7 +12,7 @@ import { appUrl, kirimEmail } from "@/lib/mail";
 import { catat } from "@/lib/log";
 
 async function nomorDokumen(unitId: Types.ObjectId, tahun: number) {
-  const u = await Unit.findOneAndUpdate({ _id: unitId }, { $inc: { [`counterNomor.${tahun}`]: 1 } }, { new: true });
+  const u = await Unit.findOneAndUpdate({ _id: unitId }, { $inc: { [`counterNomor.${tahun}`]: 1 } }, { returnDocument: "after" });
   if (!u) throw new HttpError(500, "Unit tidak ditemukan");
   const n = (u.counterNomor as unknown as Map<string, number>).get(String(tahun)) ?? 1;
   return `RTM-${u.kode}/${tahun}/${String(n).padStart(3, "0")}`;
@@ -96,7 +96,7 @@ export async function buatVersiFinal(r: HydratedDocument<RapatDoc>, u: SessionUs
   const upd = await Rapat.findOneAndUpdate(
     { _id: r._id, status: "review" },
     { $set: { status: "menunggu_ttd", lockedAt: new Date(), nomorDokumen: nomor } },
-    { new: true },
+    { returnDocument: "after" },
   );
   if (!upd) {
     await dok.deleteOne();

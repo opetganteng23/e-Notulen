@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# e-Notulensi RTM AILO
 
-## Getting Started
+Satu Rapat Tinjauan Manajemen = satu paket bukti: notulensi, daftar hadir lewat QR, survey kepuasan, foto, PDF bernomor dokumen, dan tanda tangan elektronik sampai status **Closed**.
 
-First, run the development server:
+Stack: Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · MongoDB (Mongoose) · pdf-lib + Chromium (puppeteer-core / @sparticuz/chromium) · @signpdf (PAdES) · Vercel Blob.
+
+## Menjalankan di komputer sendiri
+
+Prasyarat: Node.js 20+ dan MongoDB (Atlas gratis atau lokal) serta Google Chrome.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+copy .env.example .env.local        # Windows  (macOS/Linux: cp .env.example .env.local)
+# isi MONGODB_URI, AUTH_SECRET, APP_URL, CHROME_PATH
+npm run cert -- "passphrase-anda"   # salin dua baris SIGNING_* yang dicetak ke .env.local
+npm run seed                        # unit AILO + akun contoh; tambah "-- --contoh" untuk 1 rapat contoh
+npm run dev                         # buka http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Akun contoh (kata sandi `Password123!`, ganti lewat `SEED_PASSWORD`):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Peran | Email |
+| --- | --- |
+| Admin unit | admin@ailo.test |
+| Notulis + PIC | indra@ailo.test |
+| Penyetuju (Direktur) | agus@ailo.test |
+| PIC | fadhilah@ailo.test |
+| Auditor SPM | auditor@ailo.test |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Agar HP peserta bisa memindai QR saat uji lokal, set `APP_URL` ke alamat IP laptop (mis. `http://192.168.1.10:3000`) lalu jalankan `npm run dev -- -H 0.0.0.0`.
 
-## Learn More
+## Deploy ke Vercel
 
-To learn more about Next.js, take a look at the following resources:
+1. Push repo ke GitHub lalu *Import Project* di Vercel.
+2. Buat MongoDB Atlas cluster di region **Singapore (ap-southeast-1)**; izinkan akses dari `0.0.0.0/0` (Vercel tidak punya IP tetap).
+3. Di Vercel → Storage, buat **Blob store** dan hubungkan ke project (mengisi `BLOB_READ_WRITE_TOKEN`).
+4. Isi env: `MONGODB_URI`, `AUTH_SECRET`, `APP_URL` (domain Vercel), `SIGNING_P12_BASE64`, `SIGNING_P12_PASSPHRASE`, dan SMTP bila ingin email. **Jangan** isi `CHROME_PATH`.
+5. Deploy, lalu jalankan seed sekali dari laptop dengan `MONGODB_URI` produksi: `npm run seed`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`vercel.json` mengatur region fungsi ke `sin1` (Singapura). Pembuatan PDF memakai Chromium; jika build melebihi batas ukuran fungsi 250 MB, aktifkan *large functions* (env `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`) atau ganti ke `@sparticuz/chromium-min`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Alur
 
-## Deploy on Vercel
+```
+Draft ──(buka ruang / jendela QR terbuka)──▶ Berlangsung ──(ajukan review)──▶ Review
+  ▲                                              ▲    │                          │
+  │                                   kembalikan └────┘◀─────────────────────────┤
+  │                                                                     setujui  ▼
+  └──── buka revisi (versi +1) ◀──── Closed ◀──(semua TTD / verifikasi upload)── Menunggu TTD
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+* **Setujui** mengunci isi, membuat snapshot, nomor dokumen `RTM-AILO/2026/001`, PDF draft + hash SHA-256, lalu mengirim link TTD ke notulis dan penyetuju.
+* Setelah keduanya menandatangani (wajib login), sistem menempel QR TTD di kotak masing-masing, menandatangani PAdES dengan `.p12` organisasi, dan rapat **Closed otomatis**.
+* Jalur alternatif: unggah PDF hasil TTD basah → admin verifikasi → Closed.
+* `/verify/<kode>` (QR di footer setiap halaman): halaman publik terbatas + cek hash file di browser.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Struktur
+
+```
+app/(app)/        halaman ber-login: dashboard, rapat/*, tindak-lanjut, audit, admin/pengguna
+app/h/[token]     form presensi + survey (publik, mobile-first)
+app/sign/[token]  halaman tanda tangan (link email, wajib login)
+app/verify/[kode] verifikasi publik
+app/qr/[id]       QR layar penuh untuk proyektor
+app/api/          route handlers JSON
+lib/status.ts     satu-satunya tempat status rapat berubah
+lib/finalisasi.ts snapshot, nomor dokumen, PDF draft, undangan TTD
+lib/pdf/*         template HTML, render Chromium, penanda kotak TTD, footer + QR
+lib/sign/*        port dari AILO E-Sign: stempel QR + PAdES (.p12 dari env)
+models/index.ts   skema Mongoose
+```
+
+## Pengujian
+
+```bash
+npm run lint && npm run typecheck && npm test   # unit test logika presensi/survey
+npm run build && npm start                       # lalu, di terminal lain:
+npx tsx --env-file=.env.local scripts/uji-e2e.ts # alur lengkap: presensi → survey → review → setujui → TTD → Closed → ZIP → revisi
+npm run uji:pdf                                  # render PDF contoh ke /tmp (butuh CHROME_PATH)
+```
+
+Keputusan desain dan hal yang belum dikerjakan ada di [CHANGELOG.md](CHANGELOG.md).

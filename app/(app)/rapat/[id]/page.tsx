@@ -137,7 +137,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
         actions={isAdminUnit(u, r) && ["draft", "berlangsung"].includes(r.status) ? <LinkButton variant="secondary" href={`/rapat/${id}/edit`}>Ubah identitas</LinkButton> : undefined}
       />
       <div className="mb-4"><Stepper status={r.status} /></div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className={cx("grid gap-4", tab === "notulensi" ? "2xl:grid-cols-[minmax(0,1fr)_300px]" : "lg:grid-cols-[minmax(0,1fr)_300px]")}>
         <div className="min-w-0">
           <nav className="scroll-x mb-3 flex gap-1 border-b border-slate-200" aria-label="Bagian rapat">
             {TABS.map((t) => (
@@ -148,7 +148,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
           </nav>
           <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">{konten}</div>
         </div>
-        <aside className="space-y-4">
+        <aside className={cx("space-y-4", tab === "notulensi" && "md:grid md:grid-cols-2 md:gap-4 md:space-y-0 2xl:block 2xl:space-y-4")}>
           {["draft", "berlangsung"].includes(r.status) && tab !== "qr" && (
             <Card title="QR presensi">
               <QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} kecil />

@@ -4,7 +4,7 @@ import { requirePageUser } from "@/lib/auth";
 import { DokumenFinal, Log, Rapat } from "@/models";
 import { Alert, Badge, Card, LinkButton, PageHeader, StatusBadge } from "@/components/ui";
 import { Stepper } from "@/components/rapat/Stepper";
-import { BukaRevisi, SignBox, UploadTtd, VerifikasiUpload } from "@/components/final/FinalActions";
+import { BukaRevisi, ProsesUlang, SignBox, UploadTtd, VerifikasiUpload } from "@/components/final/FinalActions";
 import { bolehEdit, bolehLihat, isAdminUnit } from "@/lib/rapat";
 import { fmtWaktu } from "@/lib/time";
 
@@ -60,6 +60,7 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
               ))}
             </ul>
             {r.status === "menunggu_ttd" && saya && <SignBox rapatId={id} nama={u.nama} peran={saya.peran === "penyetuju" ? "Penyetuju" : "Notulis"} />}
+            {r.status === "menunggu_ttd" && signers.length > 0 && signers.every((s) => s.status === "signed") && bolehEdit(u, r) && <ProsesUlang rapatId={id} />}
             {r.status === "menunggu_ttd" && !saya && <p className="text-xs text-slate-500">Undangan tanda tangan dikirim lewat email. Penanda tangan juga bisa login dan membuka halaman ini.</p>}
             {r.status === "closed" && dok.sumberFinal === "esign" && <Alert tone="success">Semua tanda tangan lengkap. Rapat Closed otomatis.</Alert>}
           </Card>

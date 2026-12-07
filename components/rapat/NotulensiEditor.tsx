@@ -178,18 +178,18 @@ export function NotulensiEditor(props: {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={cx("text-xs", state === "error" ? "text-red-600" : "text-slate-500")} aria-live="polite">{editable ? statusTeks : "Notulensi terkunci (read-only)"}</span>
         {editable && (
-          <label className="hidden items-center gap-2 text-xs text-slate-600 lg:flex">
+          <label className="hidden items-center gap-2 text-xs text-slate-600 xl:flex">
             <input type="checkbox" checked={ringkas} onChange={(e) => setRingkas(e.target.checked)} /> Mode ringkas (saat rapat)
           </label>
         )}
       </div>
 
       {/* Desktop: tabel 9 kolom */}
-      <div className="scroll-x hidden rounded-lg border border-slate-200 lg:block">
-        <table className="w-full min-w-[1100px] text-sm">
+      <div className="scroll-x hidden rounded-lg border border-slate-200 xl:block">
+        <table className="w-full min-w-[1080px] table-fixed text-sm">
           <thead className="bg-slate-50 text-left text-xs text-slate-600">
             <tr>
-              <th className="w-10 p-2">No</th><th className="p-2">Topik</th><th className="p-2">Pembahasan / Permasalahan</th><th className="w-44 p-2">Klasifikasi RTM</th><th className="p-2">Rencana tindakan</th><th className="p-2">Luaran</th><th className="w-48 p-2">PIC</th><th className="w-36 p-2">Target</th><th className="w-36 p-2">Status</th>{editable && <th className="w-10 p-2" />}
+              <th className="w-10 p-2">No</th><th className="w-[12%] p-2">Topik</th><th className="w-[20%] p-2">Pembahasan / Permasalahan</th><th className="w-36 p-2">Klasifikasi RTM</th><th className="w-[16%] p-2">Rencana tindakan</th><th className="w-[12%] p-2">Luaran</th><th className="w-44 p-2">PIC</th><th className="w-36 p-2">Target</th><th className="w-32 p-2">Status</th>{editable && <th className="w-10 p-2" />}
             </tr>
           </thead>
           <tbody>
@@ -229,8 +229,8 @@ export function NotulensiEditor(props: {
         </table>
       </div>
 
-      {/* HP & tablet: kartu per poin */}
-      <div className="space-y-3 lg:hidden">
+      {/* HP, tablet & laptop kecil: kartu per poin */}
+      <div className="space-y-3 xl:hidden">
         {poin.map((p, i) => (
           <div key={p.key} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
             <div className="mb-2 flex items-center justify-between">

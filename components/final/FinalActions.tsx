@@ -134,3 +134,16 @@ export function BukaRevisi({ rapatId }: { rapatId: string }) {
     </div>
   );
 }
+
+export function ProsesUlang({ rapatId }: { rapatId: string }) {
+  const router = useRouter();
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="space-y-2">
+      <Alert tone="warn">Semua tanda tangan lengkap, tetapi PDF final belum berhasil dibuat.</Alert>
+      {err && <Alert tone="error">{err}</Alert>}
+      <Button disabled={busy} className="w-full" onClick={async () => { setBusy(true); setErr(""); try { await api(`/api/rapat/${rapatId}/ttd`, { method: "POST", json: { aksi: "proses_ulang" } }); router.refresh(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } }}>Proses ulang PDF final</Button>
+    </div>
+  );
+}
