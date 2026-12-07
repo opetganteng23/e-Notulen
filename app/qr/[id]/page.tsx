@@ -26,7 +26,7 @@ export default async function QrFull({ params }: { params: Promise<{ id: string 
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-white p-4 text-center sm:p-8">
       <h1 className="text-2xl font-semibold sm:text-4xl">{r.namaRtm}</h1>
       <p className="text-base text-slate-600 sm:text-xl">Pindai QR untuk mengisi daftar hadir dan survey · tanpa login</p>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      { }
       <img src={qr} alt="QR presensi" className="aspect-square w-[min(80vw,70vh)]" />
       <p className="break-all text-lg font-medium sm:text-2xl">{link.replace(/^https?:\/\//, "")}</p>
       <p className={aktif ? "text-emerald-700" : "text-slate-500"}>{aktif ? "Presensi dibuka" : "Presensi tidak aktif"} · {fmtJam(r.presensi!.bukaAt!)}–{fmtJam(r.presensi!.tutupAt!)} WIB</p>

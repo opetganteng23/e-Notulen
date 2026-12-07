@@ -131,7 +131,7 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
                 onDrop={() => drop(f.id)}
                 className={cx("overflow-hidden rounded-xl border bg-white shadow-sm", drag === f.id ? "border-brand opacity-60" : "border-slate-200")}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                { }
                 <img src={`/api/file/lampiran/${f.id}`} alt={f.caption || `Foto ${i + 1}`} className="aspect-[4/3] w-full object-cover" loading="lazy" />
                 <div className="space-y-2 p-2">
                   <input className="field-input" placeholder={`Caption foto ${i + 1}`} defaultValue={f.caption} disabled={!editable} onBlur={(e) => e.target.value !== f.caption && caption(f.id, e.target.value)} />

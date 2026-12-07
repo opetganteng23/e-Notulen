@@ -30,7 +30,7 @@ export function QrPanel({ rapatId, qr, link, aktif, jendela, override, bolehAtur
     <div className="space-y-3">
       {err && <Alert tone="error">{err}</Alert>}
       <div className="flex flex-col items-center gap-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        { }
         <img src={qr} alt="QR presensi" className={kecil ? "w-40" : "w-56 sm:w-64"} />
         <div className="break-all text-center text-xs text-slate-600">{link}</div>
         <div className={aktif ? "text-sm font-medium text-emerald-700" : "text-sm font-medium text-slate-500"}>{aktif ? "● QR aktif" : "○ QR tidak aktif"} · {jendela}</div>
