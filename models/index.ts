@@ -194,6 +194,7 @@ const DokumenFinalSchema = new Schema(
     sumberFinal: { type: String, enum: ["esign", "upload", null], default: null },
     uploadTtd: { type: new Schema({ key: String, hash: String, namaFile: String, oleh: String, at: Date, status: String, catatan: String }, { _id: false }), default: null },
     signers: { type: [SignerSchema], default: [] },
+    kotak: { type: Schema.Types.Mixed, default: null }, // posisi kotak TTD per peran
     status: { type: String, enum: ["menunggu_ttd", "berlaku", "digantikan", "dibatalkan"], default: "menunggu_ttd" },
     closedAt: Date,
     diverifikasiOleh: String,

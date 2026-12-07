@@ -1,0 +1,44 @@
+import { Types } from "mongoose";
+import { db } from "@/lib/db";
+import { requireApiUser } from "@/lib/auth";
+import { HttpError, ok, route } from "@/lib/http";
+import { notulensiInput } from "@/lib/validasi";
+import { Rapat } from "@/models";
+import { rapatUntuk } from "@/lib/rapat";
+
+/** Autosave notulensi. Hanya saat Draft/Berlangsung; notulis rapat atau admin unit. */
+export const PUT = route<{ id: string }>(async (req, { params }) => {
+  const u = await requireApiUser();
+  const { id } = await params;
+  await db();
+  const r = await rapatUntuk(u, id, "edit");
+  if (!["draft", "berlangsung"].includes(r.status)) throw new HttpError(409, "Notulensi terkunci (sedang direview atau sudah final).");
+  const b = notulensiInput.parse(await req.json());
+  const valid = new Set(r.materi ?? []);
+  const poin = b.poin.map((p, i) => ({
+    _id: p._id && Types.ObjectId.isValid(p._id) ? new Types.ObjectId(p._id) : new Types.ObjectId(),
+    no: i + 1,
+    topik: p.topik,
+    pembahasan: p.pembahasan,
+    klasifikasiNo: p.klasifikasiNo && valid.has(p.klasifikasiNo) ? p.klasifikasiNo : null,
+    rencanaTindakan: p.rencanaTindakan,
+    luaran: p.luaran,
+    pic: {
+      userId: p.pic.userId && Types.ObjectId.isValid(p.pic.userId) ? new Types.ObjectId(p.pic.userId) : null,
+      nama: p.pic.nama,
+      email: p.pic.email,
+      kehadiranId: p.pic.kehadiranId && Types.ObjectId.isValid(p.pic.kehadiranId) ? new Types.ObjectId(p.pic.kehadiranId) : null,
+    },
+    target: p.target ? new Date(p.target) : null,
+    status: p.status,
+    asalPoinId: p.asalPoinId && Types.ObjectId.isValid(p.asalPoinId) ? new Types.ObjectId(p.asalPoinId) : null,
+  }));
+  const now = new Date();
+  const upd = await Rapat.findOneAndUpdate(
+    { _id: r._id, status: { $in: ["draft", "berlangsung"] } },
+    { $set: { poin, ringkasan: b.ringkasan, notulensiUpdatedAt: now } },
+    { new: true },
+  );
+  if (!upd) throw new HttpError(409, "Notulensi terkunci.");
+  return ok({ savedAt: now.toISOString(), ids: (upd.poin as unknown as { _id: unknown }[]).map((p) => String(p._id)) });
+});

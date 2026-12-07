@@ -3,7 +3,7 @@ import type { Kotak } from "@/lib/sign/stamp";
 /** Cari koordinat kotak TTD dari penanda teks tak terlihat (…A di kiri-atas, …B di kanan-bawah). */
 export async function cariKotak(pdf: Uint8Array, markers: string[]): Promise<Record<string, Kotak>> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  const task = pdfjs.getDocument({ data: new Uint8Array(pdf), useSystemFonts: false, isEvalSupported: false });
+  const task = pdfjs.getDocument({ data: new Uint8Array(pdf), useSystemFonts: false });
   const doc = await task.promise;
   const found: Record<string, { page: number; ax?: number; ay?: number; bx?: number; by?: number; bw?: number }> = {};
   for (let i = 1; i <= doc.numPages; i++) {
