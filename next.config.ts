@@ -1,9 +1,23 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Pakai model rendering dinamis klasik: semua halaman membaca sesi/DB per request.
+  cacheComponents: false,
+  serverExternalPackages: [
+    "@sparticuz/chromium",
+    "puppeteer-core",
+    "pdfjs-dist",
+    "mongoose",
+    "@signpdf/signpdf",
+    "@signpdf/signer-p12",
+    "@signpdf/placeholder-pdf-lib",
+    "node-forge",
+    "archiver",
+    "nodemailer",
+  ],
+  outputFileTracingIncludes: {
+    "/**": ["./node_modules/@fontsource/noto-sans/files/noto-sans-latin-*-normal.woff2", "./public/kop/**"],
+  },
   turbopack: {
     rules: {
       "*.css": {
