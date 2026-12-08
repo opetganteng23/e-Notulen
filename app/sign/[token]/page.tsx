@@ -23,7 +23,7 @@ export default async function SignPage({ params }: { params: Promise<{ token: st
       <div className="mx-auto w-full max-w-lg px-4 py-6 sm:py-12">
         <Link href="/dashboard" className="mb-4 flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-white">eN</span>
-          <span className="text-sm font-semibold text-slate-700">e-Notulensi RTM</span>
+          <span className="text-sm font-semibold text-slate-700">e-Notulen AILO</span>
         </Link>
         <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           {!dok || !s || !r ? (

@@ -29,11 +29,11 @@ export default async function Verify({ params, searchParams }: { params: Promise
       <div className="mx-auto w-full max-w-xl px-4 py-6 sm:py-12">
         <div className="mb-4 flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-white">eN</span>
-          <span className="text-sm font-semibold text-slate-700">Verifikasi dokumen · e-Notulensi RTM</span>
+          <span className="text-sm font-semibold text-slate-700">Verifikasi dokumen · e-Notulen AILO</span>
         </div>
         <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           {!dok || !r ? (
-            <Alert tone="error">Kode verifikasi tidak dikenal. Dokumen ini tidak diterbitkan oleh e-Notulensi RTM.</Alert>
+            <Alert tone="error">Kode verifikasi tidak dikenal. Dokumen ini tidak diterbitkan oleh e-Notulen AILO.</Alert>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2"><Badge tone={st!.tone}>{st!.t}</Badge></div>

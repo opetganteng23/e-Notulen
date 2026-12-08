@@ -1,4 +1,4 @@
-# e-Notulensi RTM AILO
+# e-Notulen AILO
 
 Satu Rapat Tinjauan Manajemen = satu paket bukti: notulensi, daftar hadir lewat QR, survey kepuasan, foto, PDF bernomor dokumen, dan tanda tangan elektronik sampai status **Closed**.
 

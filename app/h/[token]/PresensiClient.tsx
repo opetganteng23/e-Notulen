@@ -95,7 +95,7 @@ export function PresensiClient({ token }: { token: string }) {
       <div className="mx-auto w-full max-w-md px-4 py-5 sm:py-10">
         <div className="mb-4 flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-white">eN</span>
-          <span className="text-sm font-semibold text-slate-700">e-Notulensi RTM</span>
+          <span className="text-sm font-semibold text-slate-700">e-Notulen AILO</span>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           {fatal && <Alert tone="error">{fatal}</Alert>}

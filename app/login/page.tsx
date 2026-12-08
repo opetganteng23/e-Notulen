@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-lg font-bold text-white">eN</div>
-          <h1 className="text-xl font-semibold">e-Notulensi RTM</h1>
+          <h1 className="text-xl font-semibold">e-Notulen AILO</h1>
           <p className="text-sm text-slate-600">Direktorat CoE AILO · Telkom University</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">

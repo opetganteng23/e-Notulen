@@ -106,7 +106,7 @@ export async function buatVersiFinal(r: HydratedDocument<RapatDoc>, u: SessionUs
     const t = tokens[s.peran as "penyetuju" | "notulis"];
     await kirimEmail(
       s.email ?? "",
-      `[e-Notulensi] Mohon tanda tangan: ${r.namaRtm} (${nomor} v${versi})`,
+      `[e-Notulen AILO] Mohon tanda tangan: ${r.namaRtm} (${nomor} v${versi})`,
       `Yth. ${s.nama},\n\nRisalah "${r.namaRtm}" (${nomor} versi ${versi}) telah disetujui dan menunggu tanda tangan Anda sebagai ${s.peran === "penyetuju" ? "Penyetuju (Disetujui oleh)" : "Notulis (Dibuat oleh)"}.\n\nBuka tautan berikut (perlu login):\n${appUrl(`/sign/${t}`)}\n\nTerima kasih.`,
     );
   }

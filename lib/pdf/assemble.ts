@@ -33,7 +33,7 @@ export async function rakitPdf(utama: Uint8Array, materi: Uint8Array[], footer: 
     p.drawImage(qr, { x: width - 42.5 - qrSize, y: 8, width: qrSize, height: qrSize });
   });
   doc.setTitle(`Risalah RTM ${footer.nomor} v${footer.versi}`);
-  doc.setProducer("e-Notulensi RTM AILO");
-  doc.setCreator("e-Notulensi RTM AILO");
+  doc.setProducer("e-Notulen AILO");
+  doc.setCreator("e-Notulen AILO");
   return { bytes: await doc.save(), halaman: total };
 }

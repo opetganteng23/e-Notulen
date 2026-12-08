@@ -28,7 +28,7 @@ export async function padesSign(pdfBytes: Uint8Array, opt: { reason?: string; lo
     pdfDoc,
     reason: opt.reason ?? "Pengesahan risalah RTM",
     contactInfo: process.env.SIGNING_CONTACT ?? "",
-    name: opt.name ?? "Direktorat CoE AILO - e-Notulensi",
+    name: opt.name ?? "Direktorat CoE AILO - e-Notulen AILO",
     location: opt.location ?? "Bandung",
   });
   // Object stream merusak byte-range placeholder yang dipakai signpdf.
