@@ -5,6 +5,12 @@
   --color-brand-dark: #991b1b;
   --color-brand-soft: #fef2f2;
   --font-sans: var(--font-noto), ui-sans-serif, system-ui, sans-serif;
+  /* Palet AILO (landing page) */
+  --color-ailo: #1a3a6b;
+  --color-ailo-600: #152f58;
+  --color-ailo-700: #0f2340;
+  --color-ailo-50: #eef2f8;
+  --color-cloud: #f7f8fa;
 }
 
 html {
@@ -20,6 +26,46 @@ body {
 }
 .field-input {
   @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 shadow-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:bg-slate-100 disabled:text-slate-500 sm:text-sm;
+}
+/* ── Landing page ── */
+html:has(.lp-root) {
+  scroll-behavior: smooth;
+}
+.lp-btn {
+  @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-transparent px-[18px] py-2.5 text-sm font-semibold transition;
+}
+.lp-btn-lg {
+  @apply px-6 py-3 text-[0.95rem];
+}
+.lp-btn-primary {
+  @apply bg-ailo text-white shadow-[0_6px_18px_-6px_rgba(26,58,107,0.55)] hover:-translate-y-px hover:bg-ailo-600;
+}
+.lp-btn-ghost {
+  @apply border-slate-200 bg-white text-slate-900 hover:border-slate-300;
+}
+@keyframes lp-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.lp-float {
+  animation: lp-float 5s ease-in-out infinite;
+}
+.lp-float-rev {
+  animation: lp-float 6s ease-in-out infinite reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.lp-root) {
+    scroll-behavior: auto;
+  }
+  .lp-float,
+  .lp-float-rev {
+    animation: none;
+  }
 }
 @media print {
   .no-print {
