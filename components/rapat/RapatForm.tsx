@@ -63,7 +63,7 @@ export function RapatForm({ awal, notulis, penyetuju, unit }: { awal: RapatAwal;
                 <span className="mb-1 block text-sm font-medium text-slate-700">Tempat</span>
                 <div className="mb-2 grid grid-cols-3 gap-2">
                   {(["ruang", "zoom", "hybrid"] as const).map((j) => (
-                    <button key={j} type="button" onClick={() => set("tempat", { ...v.tempat, jenis: j })} className={cx("rounded-lg border px-3 py-2 text-sm capitalize", v.tempat.jenis === j ? "border-brand bg-brand-soft font-medium text-brand" : "border-slate-300 bg-white")}>{j}</button>
+                    <button key={j} type="button" onClick={() => set("tempat", { ...v.tempat, jenis: j })} className={cx("min-h-11 rounded-md border px-4 py-2 text-sm capitalize", v.tempat.jenis === j ? "border-brand bg-brand-soft font-medium text-brand" : "border-slate-300 bg-white")}>{j}</button>
                   ))}
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -78,8 +78,8 @@ export function RapatForm({ awal, notulis, penyetuju, unit }: { awal: RapatAwal;
             <p className="mb-3 text-sm text-slate-600">Boleh pilih lebih dari satu. Pilihan ini menjadi isi dropdown Klasifikasi RTM di notulensi.</p>
             <div className="grid gap-2 sm:grid-cols-2">
               {KLASIFIKASI.map((k) => (
-                <label key={k.no} className={cx("flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm", v.materi.includes(k.no) ? "border-brand bg-brand-soft" : "border-slate-200 bg-white")}>
-                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#b91c1c]" checked={v.materi.includes(k.no)} onChange={() => toggleMateri(k.no)} />
+                <label key={k.no} className={cx("flex cursor-pointer items-start gap-2 rounded-md border p-2.5 text-sm", v.materi.includes(k.no) ? "border-brand bg-brand-soft" : "border-slate-200 bg-white")}>
+                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand" checked={v.materi.includes(k.no)} onChange={() => toggleMateri(k.no)} />
                   <span>{k.no}. {k.label}</span>
                 </label>
               ))}
@@ -109,8 +109,8 @@ export function RapatForm({ awal, notulis, penyetuju, unit }: { awal: RapatAwal;
           <Card title="QR presensi & survey">
             <div className="space-y-3 text-sm">
               <p className="text-slate-600">QR aktif otomatis 30 menit sebelum mulai sampai 30 menit setelah selesai. Admin bisa membuka/menutup manual.</p>
-              <label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-[#b91c1c]" checked={v.opsi.ttdPeserta} onChange={(e) => set("opsi", { ...v.opsi, ttdPeserta: e.target.checked })} /> Minta tanda tangan di HP</label>
-              <label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-[#b91c1c]" checked={v.opsi.survey} onChange={(e) => set("opsi", { ...v.opsi, survey: e.target.checked })} /> Tampilkan survey kepuasan setelah check-in</label>
+              <label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-brand" checked={v.opsi.ttdPeserta} onChange={(e) => set("opsi", { ...v.opsi, ttdPeserta: e.target.checked })} /> Minta tanda tangan di HP</label>
+              <label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-brand" checked={v.opsi.survey} onChange={(e) => set("opsi", { ...v.opsi, survey: e.target.checked })} /> Tampilkan survey kepuasan setelah check-in</label>
             </div>
           </Card>
           <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">

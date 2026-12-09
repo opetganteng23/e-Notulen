@@ -54,10 +54,10 @@ export function PenggunaClient({ list }: { list: U[] }) {
       )}
       <ul className="grid gap-3 sm:grid-cols-2">
         {list.map((x) => (
-          <li key={x.id} className="rounded-xl border border-slate-200 bg-white p-3">
+          <li key={x.id} className="rounded-md border border-slate-200 bg-white p-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0"><div className="font-medium">{x.nama}</div><div className="truncate text-xs text-slate-500">{x.email}{x.jabatan && ` · ${x.jabatan}`}</div></div>
-              <button className="text-sm text-brand" onClick={() => { setEdit({ ...x, aktif: x.menunggu ? true : x.aktif }); setPw(""); }}>{x.menunggu ? "Tinjau" : "Ubah"}</button>
+              <button className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-brand" onClick={() => { setEdit({ ...x, aktif: x.menunggu ? true : x.aktif }); setPw(""); }}>{x.menunggu ? "Tinjau" : "Ubah"}</button>
             </div>
             <div className="mt-2 flex flex-wrap gap-1">{x.roles.map((r) => <Badge key={r}>{r}</Badge>)}{x.menunggu ? <Badge tone="amber">menunggu persetujuan</Badge> : !x.aktif && <Badge tone="red">nonaktif</Badge>}</div>
           </li>

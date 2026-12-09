@@ -39,7 +39,7 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
     rapat.map((r) => ({ id: String(r._id), nama: `${r.namaRtm} (${fmtTanggalPendek(r.mulai)})`, respon: respon.filter((x) => String(x.rapatId) === String(r._id)), hadir: hadir.get(String(r._id)) ?? 0 })),
     unit?.surveyPertanyaan,
   );
-  const periode = `${fmtTanggalPendek(dari)} – ${fmtTanggalPendek(sampai)}`;
+  const periode = `${fmtTanggalPendek(dari)} sampai ${fmtTanggalPendek(sampai)}`;
   const ringkas = rk.tampil
     ? [
         `Rekap survey kepuasan peserta RTM ${unit?.nama ?? "semua unit"}, periode ${periode}:`,
@@ -62,17 +62,17 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
               <select name="unit" defaultValue={sp.unit ?? ""} className="field-input"><option value="">Semua unit</option>{units.map((x) => <option key={String(x._id)} value={String(x._id)}>{x.nama}</option>)}</select>
             </label>
           ) : <div className="hidden lg:block" />}
-          <button className="min-h-10 self-end rounded-lg bg-brand px-4 text-sm font-medium text-white">Terapkan</button>
+          <button className="min-h-11 sm:min-h-10 self-end rounded-md bg-brand px-4 text-sm font-medium text-white">Terapkan</button>
         </form>
       </Card>
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <div className="rounded-xl border bg-white p-3"><div className="text-2xl font-semibold">{rk.jumlahRapat}</div><div className="text-xs text-slate-600">Rapat dengan survey</div></div>
-        <div className="rounded-xl border bg-white p-3"><div className="text-2xl font-semibold">{rk.responden} / {rk.totalHadir}</div><div className="text-xs text-slate-600">Responden / kehadiran</div></div>
-        <div className="rounded-xl border bg-white p-3"><div className="text-2xl font-semibold">{rk.indeks !== null ? `${rk.indeks}%` : "–"}</div><div className="text-xs text-slate-600">Indeks kepuasan</div></div>
-        <div className="rounded-xl border bg-white p-3"><div className="text-2xl font-semibold">{rk.perRapat.filter((r) => r.responden >= MIN_RESPONDEN).length}</div><div className="text-xs text-slate-600">Rapat dengan rincian (≥ {MIN_RESPONDEN} responden)</div></div>
+        <div className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{rk.jumlahRapat}</div><div className="text-xs text-slate-600">Rapat dengan survey</div></div>
+        <div className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{rk.responden} / {rk.totalHadir}</div><div className="text-xs text-slate-600">Responden / kehadiran</div></div>
+        <div className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{rk.indeks !== null ? `${rk.indeks}%` : "-"}</div><div className="text-xs text-slate-600">Indeks kepuasan</div></div>
+        <div className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{rk.perRapat.filter((r) => r.responden >= MIN_RESPONDEN).length}</div><div className="text-xs text-slate-600">Rapat dengan rincian (≥ {MIN_RESPONDEN} responden)</div></div>
       </div>
       {!rk.tampil ? (
-        <Card><div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><b>Rincian periode ini disembunyikan demi anonimitas.</b> {pesanAnonimitas(rk.responden)}</div></Card>
+        <Card><div role="status" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><b>Rincian periode ini disembunyikan demi anonimitas.</b> {pesanAnonimitas(rk.responden)}</div></Card>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card title={`Rata-rata per aspek · ${periode}`}>
@@ -94,7 +94,20 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
       )}
       <Card title="Per rapat" className="mt-4">
         {!rk.perRapat.length ? <p className="py-4 text-center text-sm text-slate-500">Tidak ada rapat dengan survey pada periode ini.</p> : (
-          <div className="scroll-x">
+          <>
+          <ul className="space-y-3 md:hidden">
+            {rk.perRapat.map((r) => (
+              <li key={r.id} className="rounded-md border border-slate-200 p-3 text-sm">
+                <Link className="inline-flex min-h-11 items-center font-medium text-brand" href={`/rapat/${r.id}?tab=survey`}>{r.nama}</Link>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                  <span>Responden {r.responden} / {r.hadir}</span>
+                  <span>{r.indeks !== null ? `Indeks ${r.indeks}%` : `Indeks disembunyikan (kurang dari ${MIN_RESPONDEN} responden)`}</span>
+                </div>
+                {r.masukan.length > 0 && <ul className="mt-2 list-disc pl-4 text-xs text-slate-600">{r.masukan.map((m, i) => <li key={i}>{m}</li>)}</ul>}
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block">
             <table className="w-full text-sm">
               <thead><tr className="border-b text-left text-xs uppercase text-slate-500"><th className="py-2 pr-2">Rapat</th><th className="py-2 pr-2">Responden</th><th className="py-2 pr-2">Indeks</th><th className="py-2">Masukan (tanpa nama)</th></tr></thead>
               <tbody>
@@ -109,6 +122,7 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
     </div>

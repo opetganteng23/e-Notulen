@@ -49,15 +49,15 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
               <select name="unit" defaultValue={sp.unit ?? ""} className="field-input"><option value="">Semua unit</option>{units.map((x) => <option key={String(x._id)} value={String(x._id)}>{x.nama}</option>)}</select>
             </label>
           ) : <div className="hidden lg:block" />}
-          <button className="min-h-10 self-end rounded-lg bg-brand px-4 text-sm font-medium text-white">Terapkan</button>
+          <button className="min-h-11 sm:min-h-10 self-end rounded-md bg-brand px-4 text-sm font-medium text-white">Terapkan</button>
         </form>
       </Card>
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
-        <div className="rounded-xl border bg-white p-3"><div className="text-2xl font-semibold">{rapat.length}</div><div className="text-xs text-slate-600">RTM pada periode</div></div>
-        <div className="rounded-xl border bg-white p-3"><div className="text-2xl font-semibold">{closed.length}</div><div className="text-xs text-slate-600">Closed (siap audit)</div></div>
-        {Object.entries(rekap).map(([k, v]) => <div key={k} className="rounded-xl border bg-white p-3"><div className="text-2xl font-semibold">{v}</div><div className="text-xs text-slate-600">Tindak lanjut {k}</div></div>)}
+        <div className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{rapat.length}</div><div className="text-xs text-slate-600">RTM pada periode</div></div>
+        <div className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{closed.length}</div><div className="text-xs text-slate-600">Closed (siap audit)</div></div>
+        {Object.entries(rekap).map(([k, v]) => <div key={k} className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{v}</div><div className="text-xs text-slate-600">Tindak lanjut {k}</div></div>)}
       </div>
-      <Card title={`Rapat ${fmtTanggalPendek(dari)} – ${fmtTanggalPendek(sampai)}`} actions={closed.length ? <LinkButton href={`/api/audit/zip?${q}`}>Unduh ZIP periode ini</LinkButton> : undefined}>
+      <Card title={`Rapat ${fmtTanggalPendek(dari)} sampai ${fmtTanggalPendek(sampai)}`} actions={closed.length ? <LinkButton href={`/api/audit/zip?${q}`}>Unduh ZIP periode ini</LinkButton> : undefined}>
         {!rapat.length ? <p className="py-6 text-center text-sm text-slate-500">Tidak ada rapat pada periode ini.</p> : (
           <ul className="divide-y divide-slate-100">
             {rapat.map((r) => {
@@ -65,12 +65,12 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
               return (
                 <li key={String(r._id)} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <Link href={`/rapat/${r._id}`} className="font-medium hover:text-brand">{r.namaRtm}</Link>
+                    <Link href={`/rapat/${r._id}`} className="inline-flex min-h-11 items-center font-medium hover:text-brand">{r.namaRtm}</Link>
                     <div className="text-xs text-slate-500">{fmtTanggalPendek(r.mulai)}{r.nomorDokumen && ` · ${r.nomorDokumen} v${r.versiAktif}`}</div>
                   </div>
                   <div className="flex items-center gap-3">
                     <StatusBadge status={r.status} />
-                    {d?.pdfFinalKey ? <a className="text-sm font-medium text-brand hover:underline" href={`/api/rapat/${r._id}/pdf?versi=${d.versi}&dl=1`}>Unduh PDF</a> : <span className="text-xs text-slate-400">belum final</span>}
+                    {d?.pdfFinalKey ? <a className="inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline" href={`/api/rapat/${r._id}/pdf?versi=${d.versi}&dl=1`}>Unduh PDF</a> : <span className="text-xs text-slate-400">belum final</span>}
                   </div>
                 </li>
               );

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Button, cx } from "@/components/ui";
 import { KLASIFIKASI, STATUS_POIN } from "@/lib/klasifikasi";
 import { api } from "@/lib/api-client";
+import { Ikon } from "@/components/icons";
 
 export type PoinC = {
   _id?: string;
@@ -46,6 +47,7 @@ export function NotulensiEditor(props: {
   const [savedAt, setSavedAt] = useState<Date | null>(props.updatedAt ? new Date(props.updatedAt) : null);
   const [err, setErr] = useState("");
   const [ringkas, setRingkas] = useState(false);
+  const [cur, setCur] = useState(0);
   const [lokal, setLokal] = useState<{ poin: PoinC[]; ringkasan: string; at: string } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef({ poin, ringkasan });
@@ -116,13 +118,21 @@ export function NotulensiEditor(props: {
   }, [state]);
 
   const setP = (i: number, patch: Partial<PoinC>) => ubah({ poin: poin.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
-  const hapus = (i: number) => ubah({ poin: poin.filter((_, j) => j !== i) });
+  const hapus = (i: number) => {
+    ubah({ poin: poin.filter((_, j) => j !== i) });
+    setCur((c) => Math.max(0, Math.min(c, poin.length - 2)));
+  };
+  const tambah = () => {
+    ubah({ poin: [...poin, kosong()] });
+    setCur(poin.length);
+  };
   const geser = (i: number, d: -1 | 1) => {
     const j = i + d;
     if (j < 0 || j >= poin.length) return;
     const n = [...poin];
     [n[i], n[j]] = [n[j], n[i]];
     ubah({ poin: n });
+    setCur(j);
   };
   async function tarik() {
     try {
@@ -184,14 +194,14 @@ export function NotulensiEditor(props: {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={cx("text-xs", state === "error" ? "text-red-600" : "text-slate-500")} aria-live="polite">{editable ? statusTeks : "Notulensi terkunci (read-only)"}</span>
         {editable && (
-          <label className="hidden items-center gap-2 text-xs text-slate-600 xl:flex">
+          <label className="hidden items-center gap-2 text-xs text-slate-600 2xl:flex">
             <input type="checkbox" checked={ringkas} onChange={(e) => setRingkas(e.target.checked)} /> Mode ringkas (saat rapat)
           </label>
         )}
       </div>
 
       {/* Desktop: tabel 9 kolom */}
-      <div className="scroll-x hidden rounded-lg border border-slate-200 xl:block">
+      <div className="scroll-x hidden rounded-md border border-slate-200 2xl:block">
         <table className="w-full min-w-[1080px] table-fixed text-sm">
           <thead className="bg-slate-50 text-left text-xs text-slate-600">
             <tr>
@@ -222,9 +232,9 @@ export function NotulensiEditor(props: {
                 {editable && (
                   <td className="p-2">
                     <div className="flex flex-col gap-1">
-                      <button className="rounded p-1 text-slate-500 hover:bg-slate-100" onClick={() => geser(i, -1)} aria-label="Naik">↑</button>
-                      <button className="rounded p-1 text-slate-500 hover:bg-slate-100" onClick={() => geser(i, 1)} aria-label="Turun">↓</button>
-                      <button className="rounded p-1 text-red-600 hover:bg-red-50" onClick={() => hapus(i)} aria-label="Hapus poin">✕</button>
+                      <button className="rounded p-1.5 text-slate-500 hover:bg-slate-100" onClick={() => geser(i, -1)} aria-label="Naikkan poin"><Ikon nama="naik" size={16} /></button>
+                      <button className="rounded p-1.5 text-slate-500 hover:bg-slate-100" onClick={() => geser(i, 1)} aria-label="Turunkan poin"><Ikon nama="turun" size={16} /></button>
+                      <button className="rounded p-1.5 text-red-600 hover:bg-red-50" onClick={() => hapus(i)} aria-label="Hapus poin"><Ikon nama="hapus" size={16} /></button>
                     </div>
                   </td>
                 )}
@@ -235,47 +245,70 @@ export function NotulensiEditor(props: {
         </table>
       </div>
 
-      {/* HP, tablet & laptop kecil: kartu per poin */}
-      <div className="space-y-3 xl:hidden">
-        {poin.map((p, i) => (
-          <div key={p.key} className="rounded-xl border border-slate-200 bg-white p-3">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-sm font-semibold">Poin {i + 1}{p.asalPoinId && <span className="ml-2 text-xs font-normal text-blue-600">lanjutan RTM sebelumnya</span>}</span>
-              {editable && (
-                <div className="flex gap-1">
-                  <button className="rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100" onClick={() => geser(i, -1)} aria-label="Naik">↑</button>
-                  <button className="rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100" onClick={() => geser(i, 1)} aria-label="Turun">↓</button>
-                  <button className="rounded-lg px-2 py-1 text-red-600 hover:bg-red-50" onClick={() => hapus(i)} aria-label="Hapus">✕</button>
+      {/* HP, tablet & laptop kecil: satu poin per layar */}
+      <div className="2xl:hidden">
+        {poin.length > 0 ? (
+          (() => {
+            const i = Math.min(cur, poin.length - 1);
+            const p = poin[i];
+            const picKurang = !p.pic.userId && !p.pic.nama.trim();
+            return (
+              <div className="rounded-md border border-slate-200 bg-white">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
+                  <button type="button" onClick={() => setCur(i - 1)} disabled={i === 0} className="flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 disabled:opacity-30" aria-label="Poin sebelumnya"><Ikon nama="kembali" size={22} /></button>
+                  <div className="text-center leading-tight">
+                    <div className="text-sm font-semibold text-slate-900">Poin {i + 1} dari {poin.length}</div>
+                    {p.asalPoinId && <div className="text-[11px] text-slate-500">Lanjutan RTM sebelumnya</div>}
+                  </div>
+                  <button type="button" onClick={() => setCur(i + 1)} disabled={i >= poin.length - 1} className="flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100 disabled:opacity-30" aria-label="Poin berikutnya"><Ikon nama="lanjut" size={22} /></button>
                 </div>
-              )}
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="sm:col-span-2"><span className="text-xs text-slate-600">Topik</span><input className="field-input" value={p.topik} onChange={(e) => setP(i, { topik: e.target.value })} disabled={!editable} /></label>
-              <label className="sm:col-span-2"><span className="text-xs text-slate-600">Pembahasan / permasalahan</span><textarea rows={3} className="field-input" value={p.pembahasan} onChange={(e) => setP(i, { pembahasan: e.target.value })} disabled={!editable} /></label>
-              <label><span className="text-xs text-slate-600">Klasifikasi RTM</span>
-                <select className="field-input" value={p.klasifikasiNo ?? ""} onChange={(e) => setP(i, { klasifikasiNo: e.target.value ? Number(e.target.value) : null })} disabled={!editable}>
-                  <option value="">Pilih</option>
-                  {opsiKlas.map((k) => <option key={k.no} value={k.no}>{k.no}. {k.pendek}</option>)}
-                </select>
-              </label>
-              <div><span className="text-xs text-slate-600">PIC</span>{picSelect(p, i)}</div>
-              <label className="sm:col-span-2"><span className="text-xs text-slate-600">Rencana tindakan / perbaikan</span><textarea rows={2} className="field-input" value={p.rencanaTindakan} onChange={(e) => setP(i, { rencanaTindakan: e.target.value })} disabled={!editable} /></label>
-              <label className="sm:col-span-2"><span className="text-xs text-slate-600">Luaran / outcomes</span><input className="field-input" value={p.luaran} onChange={(e) => setP(i, { luaran: e.target.value })} disabled={!editable} /></label>
-              <label><span className="text-xs text-slate-600">Target</span><input type="date" className="field-input" value={p.target ?? ""} onChange={(e) => setP(i, { target: e.target.value || null })} disabled={!editable} /></label>
-              <label><span className="text-xs text-slate-600">Status</span>
-                <select className="field-input" value={p.status} onChange={(e) => setP(i, { status: e.target.value as PoinC["status"] })} disabled={!editable}>
-                  {STATUS_POIN.map((s) => <option key={s}>{s}</option>)}
-                </select>
-              </label>
-            </div>
-          </div>
-        ))}
-        {!poin.length && <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">Belum ada poin pembahasan.</p>}
+                <div className="space-y-3 p-3">
+                  <label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Topik</span><input className="field-input" value={p.topik} onChange={(e) => setP(i, { topik: e.target.value })} disabled={!editable} /></label>
+                  <label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Pembahasan / permasalahan</span><textarea rows={5} className="field-input" value={p.pembahasan} onChange={(e) => setP(i, { pembahasan: e.target.value })} disabled={!editable} /></label>
+                  <label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Rencana tindakan / perbaikan</span><textarea rows={3} className="field-input" value={p.rencanaTindakan} onChange={(e) => setP(i, { rencanaTindakan: e.target.value })} disabled={!editable} /></label>
+                  <details className="group rounded-md border border-slate-200">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium text-slate-700">
+                      <span>Detail tambahan{picKurang && <span className="ml-2 text-xs font-semibold text-amber-700">PIC belum diisi</span>}</span>
+                      <Ikon nama="buka" size={18} className="transition group-open:rotate-180" />
+                    </summary>
+                    <div className="grid gap-3 border-t border-slate-200 p-3 sm:grid-cols-2">
+                      <label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Klasifikasi RTM</span>
+                        <select className="field-input" value={p.klasifikasiNo ?? ""} onChange={(e) => setP(i, { klasifikasiNo: e.target.value ? Number(e.target.value) : null })} disabled={!editable}>
+                          <option value="">Pilih</option>
+                          {opsiKlas.map((k) => <option key={k.no} value={k.no}>{k.no}. {k.pendek}</option>)}
+                        </select>
+                      </label>
+                      <div><span className="mb-1 block text-xs font-medium text-slate-600">PIC</span>{picSelect(p, i)}</div>
+                      <label className="block sm:col-span-2"><span className="mb-1 block text-xs font-medium text-slate-600">Luaran / outcomes</span><input className="field-input" value={p.luaran} onChange={(e) => setP(i, { luaran: e.target.value })} disabled={!editable} /></label>
+                      <label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Target</span><input type="date" className="field-input" value={p.target ?? ""} onChange={(e) => setP(i, { target: e.target.value || null })} disabled={!editable} /></label>
+                      <label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Status</span>
+                        <select className="field-input" value={p.status} onChange={(e) => setP(i, { status: e.target.value as PoinC["status"] })} disabled={!editable}>
+                          {STATUS_POIN.map((s) => <option key={s}>{s}</option>)}
+                        </select>
+                      </label>
+                    </div>
+                  </details>
+                  {editable && (
+                    <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-3">
+                      <div className="flex gap-1">
+                        <button type="button" className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-slate-300 text-slate-600 disabled:opacity-30" onClick={() => geser(i, -1)} disabled={i === 0} aria-label="Naikkan poin"><Ikon nama="naik" size={18} /></button>
+                        <button type="button" className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-slate-300 text-slate-600 disabled:opacity-30" onClick={() => geser(i, 1)} disabled={i >= poin.length - 1} aria-label="Turunkan poin"><Ikon nama="turun" size={18} /></button>
+                      </div>
+                      <button type="button" className="flex min-h-11 items-center gap-1.5 rounded-md px-3 text-sm font-medium text-red-700 hover:bg-red-50" onClick={() => hapus(i)}><Ikon nama="hapus" size={18} />Hapus poin ini</button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()
+        ) : (
+          <p className="rounded-md border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">Belum ada poin pembahasan.</p>
+        )}
       </div>
 
       {editable && (
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button variant="secondary" onClick={() => ubah({ poin: [...poin, kosong()] })}>+ Tambah poin</Button>
+          <Button variant="secondary" className="hidden 2xl:inline-flex" onClick={tambah}><Ikon nama="tambah" size={18} />Tambah poin</Button>
           {materi.includes(1) && <Button variant="ghost" onClick={tarik}>Tarik poin belum selesai dari RTM sebelumnya</Button>}
         </div>
       )}
@@ -283,6 +316,15 @@ export function NotulensiEditor(props: {
         <span className="mb-1 block text-sm font-medium text-slate-700">Ringkasan / keputusan rapat</span>
         <textarea rows={4} className="field-input" value={ringkasan} onChange={(e) => ubah({ ringkasan: e.target.value })} disabled={!editable} />
       </label>
+      {editable && (
+        <div className="sticky bottom-14 z-20 -mx-3 flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-3 py-2 sm:-mx-4 sm:px-4 lg:bottom-0 2xl:hidden">
+          <span className={cx("min-w-0 truncate text-xs", state === "error" ? "text-red-700" : "text-slate-600")} aria-live="polite">{statusTeks}</span>
+          <div className="flex shrink-0 gap-2">
+            <Button variant="secondary" onClick={tambah} aria-label="Tambah poin"><Ikon nama="tambah" size={18} />Poin</Button>
+            <Button onClick={() => { if (timer.current) clearTimeout(timer.current); simpan(); }} disabled={state === "saving" || state === "idle" || state === "saved"}><Ikon nama="simpan" size={18} />Simpan</Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

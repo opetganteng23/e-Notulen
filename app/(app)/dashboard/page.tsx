@@ -52,7 +52,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
   function ttdInfo(r: (typeof rapat)[number]) {
     const d = doks.find((x) => String(x.rapatId) === String(r._id) && x.versi === r.versiAktif);
     if (r.status === "closed") return "TTD lengkap";
-    if (!d) return "TTD –";
+    if (!d) return "TTD -";
     const n = (d.signers as { status: string }[]).filter((s) => s.status === "signed").length;
     return `TTD ${n}/${d.signers.length}`;
   }
@@ -111,8 +111,8 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
               <input name="q" defaultValue={sp.q} placeholder="Nama rapat" className="field-input" />
             </label>
             <div className="flex items-end gap-2">
-              <button className="min-h-10 rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-dark">Terapkan</button>
-              {(sp.periode || sp.status || sp.q) && <Link href="/dashboard" className="min-h-10 content-center rounded-lg border border-slate-300 px-3 text-sm hover:bg-slate-50">Reset</Link>}
+              <button className="min-h-11 sm:min-h-10 rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-dark">Terapkan</button>
+              {(sp.periode || sp.status || sp.q) && <Link href="/dashboard" className="min-h-11 sm:min-h-10 content-center rounded-md border border-slate-300 px-3 text-sm hover:bg-slate-50">Reset</Link>}
             </div>
           </form>
           {rapat.length === 0 ? (
@@ -124,7 +124,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
                 {rapat.map((r) => {
                   const a = aksi(r);
                   return (
-                    <li key={String(r._id)} className="rounded-lg border border-slate-200 p-3">
+                    <li key={String(r._id)} className="rounded-md border border-slate-200 p-3">
                       <div className="flex items-start justify-between gap-2">
                         <Link href={`/rapat/${r._id}`} className="font-medium text-slate-900 hover:text-brand">{r.namaRtm}</Link>
                         <StatusBadge status={r.status} />
@@ -179,14 +179,14 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
             ) : (
               <ul className="space-y-2 text-sm">
                 {jatuhTempo.map(({ r, p, status }) => (
-                  <li key={String(p._id)} className="rounded-lg bg-slate-50 p-2">
+                  <li key={String(p._id)} className="rounded-md bg-slate-50 p-2">
                     <div className="font-medium">{p.topik || p.rencanaTindakan}</div>
                     <div className="text-xs text-slate-500">{r.namaRtm} · {status} · {fmtTanggalPendek(p.target!)}{p.target! < sekarang() && <span className="ml-1 font-medium text-red-600">lewat</span>}</div>
                   </li>
                 ))}
               </ul>
             )}
-            <Link href="/tindak-lanjut" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">Lihat semua tindak lanjut</Link>
+            <Link href="/tindak-lanjut" className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline">Lihat semua tindak lanjut</Link>
           </Card>
           {punya(u, "auditor", "admin") && (
             <Card title="Paket audit">

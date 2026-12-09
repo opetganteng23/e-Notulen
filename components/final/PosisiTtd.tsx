@@ -167,13 +167,13 @@ export function PosisiTtd({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 p-2 sm:p-6" role="dialog" aria-modal="true" aria-label="Atur posisi tanda tangan">
-      <div className="mx-auto max-w-[860px] space-y-3 rounded-xl bg-white p-3 shadow-xl sm:p-4">
+      <div className="mx-auto max-w-[860px] space-y-3 rounded-md bg-white p-3 shadow-xl sm:p-4">
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 className="font-semibold">Atur posisi tanda tangan</h2>
             <p className="text-xs text-slate-600">Seret kotak ke posisi yang diinginkan untuk <b>{nama}</b>, atur ukurannya, lalu kunci. Stempel QR akan dibubuhkan tepat di kotak ini saat menandatangani.</p>
           </div>
-          <button className="rounded-lg p-2 hover:bg-slate-100" onClick={() => setBuka(false)} aria-label="Tutup">✕</button>
+          <button className="rounded-md p-2 hover:bg-slate-100" onClick={() => setBuka(false)} aria-label="Tutup">✕</button>
         </div>
         {err && <Alert tone="error">{err}</Alert>}
         <div ref={wrapRef} className="overflow-hidden rounded border border-slate-200 bg-slate-100" style={{ height: FRAME_HEIGHT * skala }}>
@@ -197,7 +197,7 @@ export function PosisiTtd({
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">
-            <span className="mb-1 block font-medium">Halaman (1–{jml})</span>
+            <span className="mb-1 block font-medium">Halaman (1-{jml})</span>
             <input type="number" min={1} max={jml} className="field-input" value={pos.page} onChange={(e) => { const n = Math.max(1, Math.min(jml, Number(e.target.value) || 1)); setPos({ ...pos, page: n }); render(n); }} />
           </label>
           <label className="block text-sm">

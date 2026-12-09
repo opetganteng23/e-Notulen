@@ -31,7 +31,7 @@ export function SignBox({ rapatId, token, nama, peran, terkunci = true }: { rapa
       {!terkunci && <p className="text-xs text-slate-500">Langkah 2: tombol tanda tangan aktif setelah posisi kotak tanda tangan Anda dikunci.</p>}
       {err && <Alert tone="error">{err}</Alert>}
       <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" className="mt-1 h-4 w-4 accent-[#b91c1c]" checked={setuju} onChange={(e) => setSetuju(e.target.checked)} />
+        <input type="checkbox" className="mt-1 h-4 w-4 accent-brand" checked={setuju} onChange={(e) => setSetuju(e.target.checked)} />
         <span>Saya, <b>{nama}</b>, telah membaca risalah ini dan menandatanganinya secara elektronik sebagai <b>{peran}</b>.</span>
       </label>
       {!tolak ? (
@@ -71,7 +71,7 @@ export function UploadTtd({ rapatId }: { rapatId: string }) {
   return (
     <div className="space-y-2">
       {err && <Alert tone="error">{err}</Alert>}
-      <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 p-4 text-center text-sm hover:border-brand">
+      <label className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-slate-300 p-4 text-center text-sm hover:border-brand">
         <span className="font-medium">{busy ? "Mengunggah…" : "Pilih PDF bertanda tangan"}</span>
         <span className="text-xs text-slate-500">Hasil scan TTD basah atau TTD digital lain · maks. 4 MB</span>
         <input type="file" accept="application/pdf" className="sr-only" disabled={busy} onChange={(e) => unggah(e.target.files?.[0])} />

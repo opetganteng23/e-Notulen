@@ -25,7 +25,7 @@ export function Shell({ user, nav, unit, children }: { user: { nama: string; rol
   const peran = user.roles.length ? user.roles.join(", ") : "peserta";
 
   const brand = (
-    <Link href="/dashboard" className="flex items-center gap-3">
+    <Link href="/dashboard" className="flex min-h-11 items-center gap-3">
       <span className="flex h-9 w-9 items-center justify-center rounded bg-white p-1"><Image src="/img/ailo-logo.png" alt="AILO" width={28} height={28} className="h-7 w-7" /></span>
       <span className="leading-tight">
         <span className="block text-sm font-bold tracking-tight text-white">e-Notulen AILO</span>

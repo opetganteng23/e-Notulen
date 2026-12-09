@@ -12,7 +12,7 @@ export function VerifyForm() {
     e.preventDefault();
     const k = kode.replace(/[\s-]/g, "").toUpperCase();
     if (!/^[0-9A-F]{16}$/.test(k)) {
-      setErr("Kode verifikasi terdiri dari 16 karakter (angka 0–9 dan huruf A–F).");
+      setErr("Kode verifikasi terdiri dari 16 karakter (angka 0-9 dan huruf A-F).");
       return;
     }
     setErr("");

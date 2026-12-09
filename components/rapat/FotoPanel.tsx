@@ -129,13 +129,13 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
       {zoom && <Alert>Rapat Zoom: unggah screenshot galeri peserta sebagai bukti foto.</Alert>}
       {editable && (
         <div className="grid gap-2 sm:grid-cols-2">
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white p-5 text-center text-sm hover:border-brand">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-slate-300 bg-white p-5 text-center text-sm hover:border-brand">
             <span className="text-2xl">📷</span>
             <span className="font-medium">Ambil / pilih foto</span>
             <span className="text-xs text-slate-500">JPG, PNG, HEIC · bisa banyak sekaligus · otomatis dikompres</span>
             <input type="file" accept="image/*,.heic,.heif" multiple className="sr-only" onChange={(e) => { unggah(e.target.files, "foto"); e.target.value = ""; }} />
           </label>
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white p-5 text-center text-sm hover:border-brand">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-slate-300 bg-white p-5 text-center text-sm hover:border-brand">
             <span className="text-2xl">📎</span>
             <span className="font-medium">Unggah materi (PDF/PPT)</span>
             <span className="text-xs text-slate-500">Maks. 4 MB per file · PDF digabung ke PDF final</span>
@@ -157,7 +157,7 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
                 onDragStart={() => setDrag(f.id)}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={() => drop(f.id)}
-                className={cx("overflow-hidden rounded-xl border bg-white", drag === f.id ? "border-brand opacity-60" : "border-slate-200")}
+                className={cx("overflow-hidden rounded-md border bg-white", drag === f.id ? "border-brand opacity-60" : "border-slate-200")}
               >
                 { }
                 <img src={`/api/file/lampiran/${f.id}`} alt={f.caption || `Foto ${i + 1}`} className="aspect-[4/3] w-full object-cover" loading="lazy" />
@@ -166,10 +166,10 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
                   {editable && (
                     <div className="flex items-center justify-between text-sm">
                       <div className="flex gap-1">
-                        <button className="rounded px-2 py-1 hover:bg-slate-100" onClick={() => geser(i, -1)} aria-label="Geser ke kiri"><Ikon nama="kembali" size={16} /></button>
-                        <button className="rounded px-2 py-1 hover:bg-slate-100" onClick={() => geser(i, 1)} aria-label="Geser ke kanan"><Ikon nama="kembali" size={16} className="rotate-180" /></button>
+                        <button className="flex min-h-11 min-w-11 items-center justify-center rounded-md hover:bg-slate-100" onClick={() => geser(i, -1)} aria-label="Geser ke kiri"><Ikon nama="kembali" size={16} /></button>
+                        <button className="flex min-h-11 min-w-11 items-center justify-center rounded-md hover:bg-slate-100" onClick={() => geser(i, 1)} aria-label="Geser ke kanan"><Ikon nama="kembali" size={16} className="rotate-180" /></button>
                       </div>
-                      <button className="text-red-600" onClick={() => hapus(f.id)}>Hapus</button>
+                      <button className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 font-medium text-red-700 hover:bg-red-50" onClick={() => hapus(f.id)}><Ikon nama="hapus" size={16} />Hapus</button>
                     </div>
                   )}
                 </div>
@@ -183,11 +183,11 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
         {!materi.length ? (
           <p className="text-sm text-slate-500">Belum ada materi.</p>
         ) : (
-          <ul className="divide-y rounded-xl border border-slate-200 bg-white text-sm">
+          <ul className="divide-y rounded-md border border-slate-200 bg-white text-sm">
             {materi.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-2 p-3">
                 <a href={`/api/file/lampiran/${m.id}`} target="_blank" className="min-w-0 truncate text-brand hover:underline" rel="noreferrer">{m.namaFile}</a>
-                <span className="flex shrink-0 items-center gap-3 text-xs text-slate-500">{(m.ukuran / 1024 / 1024).toFixed(1)} MB{editable && <button className="text-red-600" onClick={() => hapus(m.id)}>Hapus</button>}</span>
+                <span className="flex shrink-0 items-center gap-3 text-xs text-slate-500">{(m.ukuran / 1024 / 1024).toFixed(1)} MB{editable && <button className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-red-700 hover:bg-red-50" onClick={() => hapus(m.id)}>Hapus</button>}</span>
               </li>
             ))}
           </ul>

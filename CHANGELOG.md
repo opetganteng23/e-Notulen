@@ -13,6 +13,13 @@ Keamanan dan skema akses
 Tampilan
 - Palet biru AILO, sudut tegas, ikon garis seragam, sidebar gelap dengan grup menu, navigasi bawah di HP, halaman Pindai QR dengan kamera, menu per peran. Tanpa tanda panah dan em dash di teks.
 
+## 0.5.0 Rombak UI tahap lanjutan
+
+- Ikon memakai lucide-react (satu set garis); warna utama biru AILO, merah hanya untuk bahaya; tidak ada tanda panah, em dash, atau sudut sangat membulat di tampilan.
+- Halaman rapat: tab hanya Notulensi, Hadir, Foto, Dokumen. QR presensi, survey, log, ubah identitas, dan duplikat dipindah ke menu Kelola. Tab Dokumen menampilkan nomor, versi, status tanda tangan, dan tautan PDF.
+- Editor notulensi di HP dan layar menengah: satu poin per layar dengan pager, kolom tambahan dilipat, tombol Simpan dan Tambah poin menempel di bawah. Tabel 9 kolom hanya di layar lebar (2xl).
+- Stepper status tanpa scroll; tabel survey per rapat menjadi kartu di HP; target sentuh minimal 44 px; diperiksa otomatis tidak ada scroll horizontal di 13 halaman pada lebar 390 px.
+
 ## 0.4.0 — Database pindah ke Neon (PostgreSQL)
 
 - Database diganti dari MongoDB (Mongoose) ke Neon/PostgreSQL. Env `MONGODB_URI` diganti `DATABASE_URL`. Tanpa `DATABASE_URL` di lokal, aplikasi memakai PGlite (`.data/pglite`).

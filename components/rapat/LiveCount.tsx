@@ -13,8 +13,8 @@ export function LiveCount({ rapatId, awal, aktif }: { rapatId: string; awal: { t
   }, [rapatId, aktif]);
   return (
     <div className="grid grid-cols-2 gap-2">
-      <div className="rounded-lg bg-slate-50 p-3"><div className="text-2xl font-semibold">{d.total}</div><div className="text-xs text-slate-600">Hadir{aktif && " (live)"}</div></div>
-      <div className="rounded-lg bg-slate-50 p-3"><div className="text-2xl font-semibold">{d.survey}</div><div className="text-xs text-slate-600">Survey terisi</div></div>
+      <div className="rounded-md bg-slate-50 p-3"><div className="text-2xl font-semibold">{d.total}</div><div className="text-xs text-slate-600">Hadir{aktif && " (live)"}</div></div>
+      <div className="rounded-md bg-slate-50 p-3"><div className="text-2xl font-semibold">{d.survey}</div><div className="text-xs text-slate-600">Survey terisi</div></div>
       {d.terakhir && <div className="col-span-2 truncate text-xs text-slate-500">Terakhir: {d.terakhir.nama} · {new Date(d.terakhir.at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })}</div>}
     </div>
   );

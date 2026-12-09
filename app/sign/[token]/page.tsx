@@ -29,7 +29,7 @@ export default async function SignPage({ params }: { params: Promise<{ token: st
           <Image src="/img/ailo-logo.png" alt="AILO" width={32} height={32} className="h-8 w-8" />
           <span className="text-sm font-semibold text-slate-700">e-Notulen AILO</span>
         </Link>
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+        <div className="space-y-4 rounded-md border border-slate-200 bg-white p-4 sm:p-6">
           {!dok || !s || !r ? (
             <Alert tone="error">Link tanda tangan tidak valid.</Alert>
           ) : String(s.userId) !== u.id ? (

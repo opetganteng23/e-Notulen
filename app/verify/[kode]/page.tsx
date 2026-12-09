@@ -38,7 +38,7 @@ export default async function Verify({ params, searchParams }: { params: Promise
           <Image src="/img/ailo-logo.png" alt="AILO" width={32} height={32} className="h-8 w-8" />
           <span className="text-sm font-semibold text-slate-700">Verifikasi dokumen · e-Notulen AILO</span>
         </div>
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+        <div className="space-y-4 rounded-md border border-slate-200 bg-white p-4 sm:p-6">
           {!dok || !r ? (
             <Alert tone="error">{boleh ? "Kode verifikasi tidak dikenal." : "Terlalu banyak percobaan. Coba lagi sebentar lagi."}  Dokumen ini tidak diterbitkan oleh e-Notulen AILO.</Alert>
           ) : (
@@ -56,7 +56,7 @@ export default async function Verify({ params, searchParams }: { params: Promise
                 <h2 className="mb-2 text-sm font-semibold">Penanda tangan</h2>
                 <ul className="space-y-2 text-sm">
                   {signers.map((x, i) => (
-                    <li key={i} className={`rounded-lg border p-2 ${s && x.verCode === s ? "border-emerald-400 bg-emerald-50" : "border-slate-200"}`}>
+                    <li key={i} className={`rounded-md border p-2 ${s && x.verCode === s ? "border-emerald-400 bg-emerald-50" : "border-slate-200"}`}>
                       <div className="font-medium">{x.nama}</div>
                       <div className="text-xs text-slate-600">{x.jabatan} · {x.peran === "penyetuju" ? "Disetujui oleh" : "Dibuat oleh"} · {x.status === "signed" ? `ditandatangani ${fmtWaktu(x.signedAt!)}` : dok.sumberFinal === "upload" ? "TTD pada dokumen unggahan" : "belum"}</div>
                       {s && x.verCode === s && <div className="mt-1 text-xs font-medium text-emerald-700">QR tanda tangan ini cocok</div>}

@@ -17,7 +17,7 @@ export default async function RegisterPage() {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><polyline points="15 18 9 12 15 6" /></svg>
           Kembali ke Login
         </Link>
-        <div className="rounded-[14px] bg-white p-7 shadow-[0_8px_24px_rgba(0,0,0,.1),0_2px_8px_rgba(0,0,0,.06)] sm:p-10">
+        <div className="rounded-md bg-white p-7 shadow-[0_8px_24px_rgba(0,0,0,.1),0_2px_8px_rgba(0,0,0,.06)] sm:p-10">
           <div className="mb-7 flex items-center gap-3">
             <Image src="/img/ailo-logo.png" alt="AILO" width={36} height={36} priority className="h-9 w-9 shrink-0" />
             <div>

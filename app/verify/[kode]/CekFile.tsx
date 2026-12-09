@@ -16,7 +16,7 @@ export function CekFile({ hashes }: { hashes: { h: string; label: string }[] }) 
   return (
     <div className="space-y-2">
       <h2 className="text-sm font-semibold">Cek keaslian file</h2>
-      <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 p-4 text-center text-sm hover:border-brand">
+      <label className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-slate-300 p-4 text-center text-sm hover:border-brand">
         <span className="font-medium">Pilih file PDF yang Anda terima</span>
         <span className="text-xs text-slate-500">Dicek di browser Anda, file tidak diunggah</span>
         <input type="file" accept="application/pdf" className="sr-only" onChange={(e) => cek(e.target.files?.[0])} />

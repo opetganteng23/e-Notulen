@@ -41,7 +41,7 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
         <div className="grid gap-4 lg:grid-cols-3">
           <Card title="1. Dokumen PDF" className="lg:col-span-1">
             <div className="space-y-3 text-sm">
-              <div className="rounded-lg bg-slate-50 p-3">
+              <div className="rounded-md bg-slate-50 p-3">
                 <div className="font-semibold">{dok.nomorDokumen} · v{dok.versi}</div>
                 <div className="text-xs text-slate-600">Notulensi, daftar hadir ({dok.snapshot?.hadir?.length ?? 0}), rekap survey, foto ({dok.snapshot?.foto?.length ?? 0}), area TTD</div>
                 <div className="mt-1 break-all text-[11px] text-slate-500">SHA-256 draft: {dok.hashDraft}</div>
@@ -63,7 +63,7 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
           <Card title="2. Tanda tangan elektronik">
             <ul className="mb-3 space-y-2 text-sm">
               {signers.map((s) => (
-                <li key={String(s._id)} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-slate-200 p-2">
+                <li key={String(s._id)} className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-slate-200 p-2">
                   <div><div className="font-medium">{s.peran === "penyetuju" ? "Disetujui oleh" : "Dibuat oleh"}: {s.nama}</div><div className="text-xs text-slate-500">{s.jabatan}{s.signedAt && ` · ${fmtWaktu(s.signedAt)}`}{s.alasanTolak && ` · ditolak: ${s.alasanTolak}`}</div></div>
                   <Badge tone={s.status === "signed" ? "green" : s.status === "rejected" ? "red" : "amber"}>{s.status === "signed" ? "✓ TTD" : s.status === "rejected" ? "Ditolak" : s.posisiTerkunci ? "Posisi terkunci" : "Menunggu"}</Badge>
                   {r.status === "menunggu_ttd" && s.status === "pending" && (String(s.userId) === u.id || bolehEdit(u, r)) && (
@@ -99,7 +99,7 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
                   <p className="text-slate-600">Alternatif: bila penyetuju memilih TTD basah, unggah PDF hasil scan di sini lalu admin memverifikasi.</p>
                   {dok.uploadTtd?.status === "menunggu_verifikasi" ? (
                     <div className="space-y-2">
-                      <div className="rounded-lg bg-slate-50 p-2">{bolehPdf ? <a className="text-brand hover:underline" href={pdfUrl(dok.versi, "upload")} target="_blank" rel="noreferrer">{dok.uploadTtd.namaFile}</a> : <span>{dok.uploadTtd.namaFile}</span>}<div className="text-xs text-slate-500">diunggah {dok.uploadTtd.oleh} · {fmtWaktu(dok.uploadTtd.at!)}</div></div>
+                      <div className="rounded-md bg-slate-50 p-2">{bolehPdf ? <a className="text-brand hover:underline" href={pdfUrl(dok.versi, "upload")} target="_blank" rel="noreferrer">{dok.uploadTtd.namaFile}</a> : <span>{dok.uploadTtd.namaFile}</span>}<div className="text-xs text-slate-500">diunggah {dok.uploadTtd.oleh} · {fmtWaktu(dok.uploadTtd.at!)}</div></div>
                       {(() => {
                         const cek = dok.uploadTtd.cek as { status?: string; pesan?: string } | null | undefined;
                         if (cek?.status === "cocok") return <Alert tone="success">Cek otomatis: {cek.pesan} Pastikan TTD lengkap sebelum verifikasi.</Alert>;

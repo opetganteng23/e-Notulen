@@ -71,7 +71,7 @@ export function SignaturePad({ onChange }: { onChange: (v: string | null) => voi
   }
   return (
     <div>
-      <canvas ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className="h-36 w-full touch-none rounded-lg border border-dashed border-slate-400 bg-white" aria-label="Area tanda tangan" />
+      <canvas ref={ref} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className="h-36 w-full touch-none rounded-md border border-dashed border-slate-400 bg-white" aria-label="Area tanda tangan" />
       <div className="mt-1 flex justify-between text-xs text-slate-500">
         <span>Tanda tangan dengan jari di sini</span>
         <button type="button" onClick={ulang} className="font-medium text-brand">Ulangi</button>

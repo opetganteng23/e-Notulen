@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api-client";
 
-const input = "w-full rounded-[10px] border border-slate-300 bg-white px-3.5 py-2.5 text-[0.9rem] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-ailo focus:ring-2 focus:ring-ailo/20";
+const input = "w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-[0.9rem] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-ailo focus:ring-2 focus:ring-ailo/20";
 
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
@@ -27,7 +27,7 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       {err && (
-        <div role="alert" className="flex items-start gap-2 rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-[0.85rem] text-red-700">
+        <div role="alert" className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-[0.85rem] text-red-700">
           <svg className="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="8" x2="12" y2="12" />
@@ -59,7 +59,7 @@ export function LoginForm({ next }: { next: string }) {
           </button>
         </span>
       </label>
-      <button type="submit" disabled={busy} className="mt-1 w-full rounded-[10px] bg-ailo px-[18px] py-3 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(26,58,107,0.55)] transition hover:-translate-y-px hover:bg-ailo-600 disabled:translate-y-0 disabled:opacity-70">
+      <button type="submit" disabled={busy} className="mt-1 w-full rounded-md bg-ailo px-[18px] py-3 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(26,58,107,0.55)] transition hover:-translate-y-px hover:bg-ailo-600 disabled:translate-y-0 disabled:opacity-70">
         {busy ? "Memproses…" : "Masuk"}
       </button>
     </form>

@@ -69,7 +69,7 @@ export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan }: { ra
 
   const formAksi = (h: H) =>
     aksi?.id === h.id && (
-      <form onSubmit={kirimAksi} className="mt-2 space-y-2 rounded-lg bg-slate-50 p-2">
+      <form onSubmit={kirimAksi} className="mt-2 space-y-2 rounded-md bg-slate-50 p-2">
         {aksi.mode === "koreksi" && (
           <div className="grid gap-2 sm:grid-cols-2">
             <input name="nama" defaultValue={h.nama} className="field-input" placeholder="Nama" required />
@@ -89,15 +89,15 @@ export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan }: { ra
   return (
     <div className="space-y-4">
       {err && <Alert tone="error">{err}</Alert>}
-      {!pribadi && <p className="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">NIP/ID disamarkan dan tanda tangan disembunyikan untuk melindungi data pribadi peserta. Data lengkap hanya untuk admin, notulis, penyetuju, dan auditor.</p>}
+      {!pribadi && <p className="rounded-md bg-slate-50 p-2 text-xs text-slate-600">NIP/ID disamarkan dan tanda tangan disembunyikan untuk melindungi data pribadi peserta. Data lengkap hanya untuk admin, notulis, penyetuju, dan auditor.</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-sm text-slate-600">
-          <b className="text-slate-900">{list.length}</b> hadir ({nQr} via QR, {list.length - nQr} manual){live && <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />live</span>}
+          <b className="text-slate-900">{list.length}</b> hadir ({nQr} via QR, {list.length - nQr} manual){live && <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700"><span className="h-2 w-2 animate-pulse rounded-md bg-emerald-500" />live</span>}
         </div>
-        {bolehTambah && <Button variant="secondary" onClick={() => setForm((x) => !x)}>{form ? "Tutup form" : "+ Tambah peserta manual"}</Button>}
+        {bolehTambah && <Button variant="secondary" onClick={() => setForm((x) => !x)}>{form ? "Tutup form" : "Tambah peserta manual"}</Button>}
       </div>
       {form && (
-        <form onSubmit={tambah} className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
+        <form onSubmit={tambah} className="grid gap-3 rounded-md border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
           <select name="kategori" className="field-input" defaultValue="internal"><option value="internal">Internal</option><option value="mitra">Mitra</option><option value="tamu">Tamu</option></select>
           <input name="idNomor" className="field-input" placeholder="NIP / NIM / ID" />
           <input name="nama" className="field-input sm:col-span-2" placeholder="Nama lengkap" required />
@@ -111,7 +111,7 @@ export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan }: { ra
 
       <ul className="space-y-2 md:hidden">
         {list.map((h, i) => (
-          <li key={h.id} className="rounded-lg border border-slate-200 bg-white p-3">
+          <li key={h.id} className="rounded-md border border-slate-200 bg-white p-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0"><div className="font-medium">{i + 1}. {h.nama}</div><div className="truncate text-xs text-slate-500">{h.idNomor || "-"} · {h.jabatan}{h.unit && ` / ${h.unit}`}</div></div>
               <div className="text-right text-xs text-slate-600">{jam(h.checkInAt)}</div>
@@ -123,7 +123,7 @@ export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan }: { ra
               {h.ttd && <Badge tone="green">TTD</Badge>}
             </div>
             {admin && bolehTambah && !aksi && (
-              <div className="mt-2 flex gap-3 text-sm"><button className="text-brand" onClick={() => setAksi({ id: h.id, mode: "koreksi" })}>Koreksi</button><button className="text-red-600" onClick={() => setAksi({ id: h.id, mode: "hapus" })}>Hapus</button></div>
+              <div className="mt-2 flex gap-2 text-sm"><button className="min-h-11 rounded-md border border-slate-300 px-4 text-brand" onClick={() => setAksi({ id: h.id, mode: "koreksi" })}>Koreksi</button><button className="min-h-11 rounded-md border border-red-300 px-4 text-red-700" onClick={() => setAksi({ id: h.id, mode: "hapus" })}>Hapus</button></div>
             )}
             {formAksi(h)}
           </li>
@@ -150,7 +150,7 @@ export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan }: { ra
       </div>
       {!list.length && <p className="py-6 text-center text-sm text-slate-500">Belum ada peserta yang check-in.</p>}
       {undangan.filter((x) => x.trim()).length > 0 && (
-        <div className="rounded-lg border border-slate-200 p-3 text-sm">
+        <div className="rounded-md border border-slate-200 p-3 text-sm">
           <b>Undangan yang belum hadir ({tidakHadir.length})</b>
           <p className="mt-1 text-slate-600">{tidakHadir.length ? tidakHadir.join(", ") : "Semua undangan sudah hadir."}</p>
         </div>

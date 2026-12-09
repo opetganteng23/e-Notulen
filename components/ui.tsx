@@ -64,7 +64,7 @@ export function Field({ label, hint, children, className }: { label: ReactNode; 
 
 export function Alert({ tone = "info", children }: { tone?: "info" | "error" | "success" | "warn"; children: ReactNode }) {
   const t = { info: "border-blue-200 bg-blue-50 text-blue-900", error: "border-red-200 bg-red-50 text-red-800", success: "border-emerald-200 bg-emerald-50 text-emerald-900", warn: "border-amber-200 bg-amber-50 text-amber-900" }[tone];
-  return <div className={cx("rounded-lg border px-3 py-2 text-sm", t)} role={tone === "error" ? "alert" : undefined}>{children}</div>;
+  return <div className={cx("rounded-md border px-3 py-2 text-sm", t)} role={tone === "error" ? "alert" : undefined}>{children}</div>;
 }
 
 export function PageHeader({ title, subtitle, back, actions }: { title: ReactNode; subtitle?: ReactNode; back?: { href: string; label: string }; actions?: ReactNode }) {
@@ -72,7 +72,7 @@ export function PageHeader({ title, subtitle, back, actions }: { title: ReactNod
     <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {back && (
-          <Link href={back.href} className="mb-2 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand">
+          <Link href={back.href} className="mb-1 inline-flex min-h-11 items-center gap-1 text-sm text-slate-600 hover:text-brand">
             <Ikon nama="kembali" size={16} />{back.label}
           </Link>
         )}

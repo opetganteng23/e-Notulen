@@ -26,7 +26,7 @@ export function SurveyTemplateForm({ bawaan, awal }: { bawaan: string[]; awal: s
   return (
     <Card title="Template pertanyaan survey kepuasan">
       <form onSubmit={(e) => { e.preventDefault(); simpan(v); }} className="space-y-3">
-        <p className="text-sm text-slate-600">Ubah teks lima pertanyaan skala 1–5 untuk unit ini. Kosongkan untuk memakai teks bawaan. Rapat yang sudah dibuat tetap memakai pertanyaan saat rapat itu dibuat, sehingga rekap lama tidak berubah.</p>
+        <p className="text-sm text-slate-600">Ubah teks lima pertanyaan skala 1-5 untuk unit ini. Kosongkan untuk memakai teks bawaan. Rapat yang sudah dibuat tetap memakai pertanyaan saat rapat itu dibuat, sehingga rekap lama tidak berubah.</p>
         {msg && <Alert tone={msg.tone}>{msg.t}</Alert>}
         {bawaan.map((b, i) => (
           <label key={i} className="block">

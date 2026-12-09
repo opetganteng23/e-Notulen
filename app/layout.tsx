@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: { default: "e-Notulen AILO", template: "%s · e-Notulen AILO" },
   description: "Satu rapat = satu paket bukti: notulensi, daftar hadir, foto, survey, dan PDF bertanda tangan.",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#b91c1c" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1a3a6b" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

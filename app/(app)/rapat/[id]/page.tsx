@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Types } from "@/lib/odm";
 import { punya, requirePageUser } from "@/lib/auth";
-import { Rapat, User, Kehadiran, SurveyRespon, SurveyToken, Log, poinOf } from "@/models";
-import { Card, LinkButton, PageHeader, StatusBadge, cx } from "@/components/ui";
+import { Rapat, User, Kehadiran, SurveyRespon, SurveyToken, Log, DokumenFinal, poinOf } from "@/models";
+import { Alert, Badge, Card, LinkButton, PageHeader, StatusBadge, cx } from "@/components/ui";
+import { Ikon } from "@/components/icons";
 import { Stepper } from "@/components/rapat/Stepper";
 import { RapatActions } from "@/components/rapat/RapatActions";
 import { NotulensiEditor, type PoinC } from "@/components/rapat/NotulensiEditor";
@@ -19,13 +20,12 @@ import { dateToWibHm, dateToWibYmd, fmtHariTanggal, fmtJam, fmtWaktu } from "@/l
 import { linkPresensi, qrDataUrl } from "@/lib/qr";
 
 const TABS = [
-  { k: "notulensi", l: "Notulensi" },
-  { k: "hadir", l: "Daftar hadir" },
-  { k: "foto", l: "Foto & materi" },
-  { k: "survey", l: "Survey" },
-  { k: "qr", l: "QR presensi" },
-  { k: "log", l: "Log" },
+  { k: "notulensi", l: "Notulensi", ikon: "tanda" },
+  { k: "hadir", l: "Hadir", ikon: "hadir" },
+  { k: "foto", l: "Foto", ikon: "foto" },
+  { k: "dokumen", l: "Dokumen", ikon: "dokumen" },
 ] as const;
+const KELOLA_JUDUL: Record<string, string> = { qr: "QR presensi", survey: "Survey kepuasan", log: "Log aktivitas" };
 
 export default async function RuangRapat({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { id } = await params;
@@ -52,7 +52,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
   const link = linkPresensi(r.presensi!.token);
   const qr = await qrDataUrl(link);
   const bedaHari = dateToWibYmd(r.presensi!.bukaAt!) !== dateToWibYmd(r.mulai) || dateToWibYmd(r.presensi!.tutupAt!) !== dateToWibYmd(r.mulai);
-  const jendela = bedaHari ? `${fmtWaktu(r.presensi!.bukaAt!)} – ${fmtWaktu(r.presensi!.tutupAt!)} WIB` : `${fmtJam(r.presensi!.bukaAt!)}–${fmtJam(r.presensi!.tutupAt!)} WIB`;
+  const jendela = bedaHari ? `${fmtWaktu(r.presensi!.bukaAt!)} sampai ${fmtWaktu(r.presensi!.tutupAt!)} WIB` : `${fmtJam(r.presensi!.bukaAt!)}-${fmtJam(r.presensi!.tutupAt!)} WIB`;
   // FR-B2: hanya admin unit yang boleh mengatur jam QR
   const jadwal = editable && isAdminUnit(u, r) ? { buka: `${dateToWibYmd(r.presensi!.bukaAt!)}T${dateToWibHm(r.presensi!.bukaAt!)}`, tutup: `${dateToWibYmd(r.presensi!.tutupAt!)}T${dateToWibHm(r.presensi!.tutupAt!)}`, kustom: !!r.presensi?.jendelaKustom } : undefined;
   const cl = checklist(r, bukti);
@@ -76,7 +76,35 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
   if (tab === "hadir") konten = <HadirPanel rapatId={id} bolehTambah={editable} admin={isAdminUnit(u, r)} live={aktif} undangan={r.undangan ?? []} />;
   else if (tab === "foto") konten = <FotoPanel rapatId={id} editable={editable} zoom={r.tempat?.jenis !== "ruang"} />;
   else if (tab === "qr" && lihatQr) konten = <div className="mx-auto max-w-sm"><QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} jadwal={jadwal} /></div>;
-  else if (tab === "survey") {
+  else if (tab === "dokumen") {
+    const dok = await DokumenFinal.findOne({ rapatId: r._id, versi: r.versiAktif }).lean();
+    const bolehPdf = bolehDataPribadi(u, r);
+    const sg = (dok?.signers ?? []) as { _id: unknown; peran: string; nama?: string; status: string }[];
+    konten = !dok ? (
+      <Alert>Dokumen PDF dibuat otomatis setelah penyetuju menyetujui notulensi. Status rapat saat ini: <b>{r.status}</b>.</Alert>
+    ) : (
+      <div className="space-y-4">
+        <div className="rounded-md border border-slate-200 p-3">
+          <div className="text-sm font-semibold text-slate-900">{dok.nomorDokumen}</div>
+          <div className="text-xs text-slate-600">Versi {dok.versi}, {dok.halaman} halaman</div>
+        </div>
+        <ul className="divide-y divide-slate-200 rounded-md border border-slate-200">
+          {sg.map((s) => (
+            <li key={String(s._id)} className="flex items-center justify-between gap-3 p-3 text-sm">
+              <div className="min-w-0"><div className="truncate font-medium">{s.nama}</div><div className="text-xs capitalize text-slate-500">{s.peran}</div></div>
+              <Badge tone={s.status === "signed" ? "green" : s.status === "rejected" ? "red" : "amber"}>{s.status === "signed" ? "Sudah tanda tangan" : s.status === "rejected" ? "Menolak" : "Menunggu"}</Badge>
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <LinkButton href={`/rapat/${id}/finalisasi`}><Ikon nama="tanda" size={18} />Buka halaman tanda tangan</LinkButton>
+          {bolehPdf && <LinkButton variant="secondary" href={`/api/rapat/${id}/pdf?versi=${dok.versi}&jenis=${dok.pdfFinalKey ? "final" : "draft"}`} target="_blank"><Ikon nama="berkas" size={18} />Lihat PDF</LinkButton>}
+          <LinkButton variant="ghost" href={`/verify/${dok.kodeVerifikasi}`} target="_blank">Verifikasi publik</LinkButton>
+        </div>
+        {!bolehPdf && <p className="text-xs text-slate-500">PDF memuat NIP dan tanda tangan peserta, jadi hanya dibuka oleh admin, notulis, penyetuju, dan auditor.</p>}
+      </div>
+    );
+  } else if (tab === "survey") {
     const respon = await SurveyRespon.find({ rapatId: r._id }).lean();
     const s = rekapSurvey(respon, hadir.length, r.surveyLabel);
     konten =
@@ -85,11 +113,11 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
       ) : (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-            <div className="rounded-lg bg-slate-50 p-3"><div className="text-2xl font-semibold">{s.responden} / {s.totalHadir}</div><div className="text-xs text-slate-600">Responden</div></div>
-            <div className="rounded-lg bg-slate-50 p-3"><div className="text-2xl font-semibold">{s.indeks !== null ? `${s.indeks}%` : "–"}</div><div className="text-xs text-slate-600">Indeks kepuasan</div></div>
+            <div className="rounded-md bg-slate-50 p-3"><div className="text-2xl font-semibold">{s.responden} / {s.totalHadir}</div><div className="text-xs text-slate-600">Responden</div></div>
+            <div className="rounded-md bg-slate-50 p-3"><div className="text-2xl font-semibold">{s.indeks !== null ? `${s.indeks}%` : "-"}</div><div className="text-xs text-slate-600">Indeks kepuasan</div></div>
           </div>
           {!s.tampil ? (
-            <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><b>Rincian survey disembunyikan demi anonimitas.</b> {pesanAnonimitas(s.responden)}</div>
+            <div role="status" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><b>Rincian survey disembunyikan demi anonimitas.</b> {pesanAnonimitas(s.responden)}</div>
           ) : (
             <>
               <ul className="space-y-2">
@@ -115,7 +143,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
     konten = (
       <ul className="space-y-2 text-sm">
         {logs.map((l) => (
-          <li key={String(l._id)} className="rounded-lg bg-slate-50 p-2"><span className="text-xs text-slate-500">{fmtWaktu((l as unknown as { at: Date }).at)} · {l.aktor}</span><div>{l.detail || l.aksi}</div></li>
+          <li key={String(l._id)} className="rounded-md bg-slate-50 p-2"><span className="text-xs text-slate-500">{fmtWaktu((l as unknown as { at: Date }).at)} · {l.aktor}</span><div>{l.detail || l.aksi}</div></li>
         ))}
       </ul>
     );
@@ -139,27 +167,43 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
       <PageHeader
         back={{ href: "/dashboard", label: "Dashboard" }}
         title={<span className="flex flex-wrap items-center gap-2">{r.namaRtm} <StatusBadge status={r.status} /></span>}
-        subtitle={`${fmtHariTanggal(r.mulai)} · ${fmtJam(r.mulai)}–${fmtJam(r.selesai)} WIB · ${tempat || "-"} · Notulis: ${notulis?.nama ?? "-"} · Penyetuju: ${penyetuju?.nama ?? "-"}${r.nomorDokumen ? ` · ${r.nomorDokumen} v${r.versiAktif}` : ""}`}
+        subtitle={`${fmtHariTanggal(r.mulai)} · ${fmtJam(r.mulai)}-${fmtJam(r.selesai)} WIB · ${tempat || "-"} · Notulis: ${notulis?.nama ?? "-"} · Penyetuju: ${penyetuju?.nama ?? "-"}${r.nomorDokumen ? ` · ${r.nomorDokumen} v${r.versiAktif}` : ""}`}
         actions={
-          isAdminUnit(u, r) ? (
-            <div className="flex flex-wrap gap-2">
-              <LinkButton variant="secondary" href={`/rapat/new?dari=${id}`} title="Salin agenda, materi, peserta, dan petugas ke rapat baru">Duplikat sebagai template</LinkButton>
-              {["draft", "berlangsung"].includes(r.status) && <LinkButton variant="secondary" href={`/rapat/${id}/edit`}>Ubah identitas</LinkButton>}
-            </div>
+          (lihatQr || lihatLog || isAdminUnit(u, r) || punya(u, "admin", "notulis", "penyetuju", "auditor")) ? (
+            <details className="group relative">
+              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 sm:min-h-10">
+                <Ikon nama="atur" size={18} />Kelola<Ikon nama="buka" size={16} className="transition group-open:rotate-180" />
+              </summary>
+              <div className="absolute right-0 z-20 mt-1 w-64 rounded-md border border-slate-200 bg-white py-1 shadow-lg">
+                {lihatQr && <Link href={`/rapat/${id}?tab=qr`} className="flex min-h-11 items-center gap-3 px-4 text-sm hover:bg-slate-50"><Ikon nama="qr" size={18} />QR presensi</Link>}
+                {punya(u, "admin", "notulis", "penyetuju", "auditor") && <Link href={`/rapat/${id}?tab=survey`} className="flex min-h-11 items-center gap-3 px-4 text-sm hover:bg-slate-50"><Ikon nama="survey" size={18} />Survey kepuasan</Link>}
+                {lihatLog && <Link href={`/rapat/${id}?tab=log`} className="flex min-h-11 items-center gap-3 px-4 text-sm hover:bg-slate-50"><Ikon nama="riwayat" size={18} />Log aktivitas</Link>}
+                {isAdminUnit(u, r) && ["draft", "berlangsung"].includes(r.status) && <Link href={`/rapat/${id}/edit`} className="flex min-h-11 items-center gap-3 border-t border-slate-100 px-4 text-sm hover:bg-slate-50"><Ikon nama="ubah" size={18} />Ubah identitas</Link>}
+                {isAdminUnit(u, r) && <Link href={`/rapat/new?dari=${id}`} className="flex min-h-11 items-center gap-3 px-4 text-sm hover:bg-slate-50"><Ikon nama="tambah" size={18} />Duplikat sebagai template</Link>}
+              </div>
+            </details>
           ) : undefined
         }
       />
       <div className="mb-4"><Stepper status={r.status} /></div>
       <div className={cx("grid gap-4", tab === "notulensi" ? "2xl:grid-cols-[minmax(0,1fr)_300px]" : "lg:grid-cols-[minmax(0,1fr)_300px]")}>
         <div className="min-w-0">
-          <nav className="scroll-x mb-3 flex gap-1 border-b border-slate-200" aria-label="Bagian rapat">
-            {TABS.filter((t) => (t.k !== "qr" || lihatQr) && (t.k !== "log" || lihatLog)).map((t) => (
-              <Link key={t.k} href={`/rapat/${id}?tab=${t.k}`} scroll={false} className={cx("whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold", tab === t.k ? "border-brand text-brand" : "border-transparent text-slate-600 hover:text-slate-900")}>
-                {t.l}{t.k === "hadir" && ` (${bukti.hadir})`}{t.k === "foto" && ` (${bukti.foto})`}{t.k === "survey" && ` (${nSurvey})`}
-              </Link>
-            ))}
-          </nav>
-          <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">{konten}</div>
+          {KELOLA_JUDUL[tab] ? (
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-base font-semibold text-slate-900">{KELOLA_JUDUL[tab]}</h2>
+              <Link href={`/rapat/${id}`} className="inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-sm font-medium text-brand hover:bg-brand-soft"><Ikon nama="kembali" size={16} />Kembali ke rapat</Link>
+            </div>
+          ) : (
+            <nav className="mb-3 grid grid-cols-4 border-b border-slate-200" aria-label="Bagian rapat">
+              {TABS.map((t) => (
+                <Link key={t.k} href={`/rapat/${id}?tab=${t.k}`} scroll={false} aria-current={tab === t.k ? "page" : undefined} className={cx("flex min-h-12 flex-col items-center justify-center gap-0.5 border-b-2 px-1 text-xs font-semibold sm:flex-row sm:gap-2 sm:text-sm", tab === t.k ? "border-brand text-brand" : "border-transparent text-slate-600 hover:text-slate-900")}>
+                  <Ikon nama={t.ikon} size={18} />
+                  <span>{t.l}{t.k === "hadir" && ` (${bukti.hadir})`}{t.k === "foto" && ` (${bukti.foto})`}</span>
+                </Link>
+              ))}
+            </nav>
+          )}
+          <div className="rounded-md border border-slate-200 bg-white p-3 sm:p-4">{konten}</div>
         </div>
         <aside className={cx("space-y-4", tab === "notulensi" && "md:grid md:grid-cols-2 md:gap-4 md:space-y-0 2xl:block 2xl:space-y-4")}>
           {lihatQr && ["draft", "berlangsung"].includes(r.status) && tab !== "qr" && (

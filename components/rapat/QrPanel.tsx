@@ -54,8 +54,8 @@ export function QrPanel({ rapatId, qr, link, aktif, jendela, override, bolehAtur
         </div>
       )}
       {bolehAtur && jadwal && (
-        <div className="rounded-lg border border-slate-200 p-2">
-          <button type="button" className="text-sm font-medium text-brand hover:underline" onClick={() => setAtur((x) => !x)} aria-expanded={atur}>
+        <div className="rounded-md border border-slate-200 p-2">
+          <button type="button" className="inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline" onClick={() => setAtur((x) => !x)} aria-expanded={atur}>
             {atur ? "Batal atur jam" : "Atur jam buka/tutup QR"}
           </button>
           {atur && (

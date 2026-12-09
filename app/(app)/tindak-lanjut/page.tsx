@@ -46,7 +46,7 @@ export default async function TindakLanjutPage({ searchParams }: { searchParams:
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader title="Tindak lanjut" subtitle="Poin notulensi lintas rapat. Status di PDF tetap seperti saat rapat; pembaruan dan bukti dicatat sebagai riwayat di sini." />
-      <form method="get" className="mb-4 grid gap-2 rounded-xl border border-slate-200 bg-white p-3 text-sm sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto_auto]">
+      <form method="get" className="mb-4 grid gap-2 rounded-md border border-slate-200 bg-white p-3 text-sm sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto_auto]">
         <label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Status</span>
           <select name="status" defaultValue={sp.status ?? ""} className="field-input"><option value="">Semua status</option><option>Open</option><option>On Progress</option><option>Selesai</option></select>
         </label>
@@ -58,8 +58,8 @@ export default async function TindakLanjutPage({ searchParams }: { searchParams:
         </label>
         <label className="flex items-center gap-2 self-end pb-2"><input type="checkbox" name="saya" value="1" defaultChecked={!!sp.saya} /> PIC saya</label>
         <div className="flex gap-2 self-end">
-          <button type="submit" className="inline-flex min-h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand-dark">Terapkan</button>
-          {aktifFilter && <Link href="/tindak-lanjut" className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm text-slate-600 hover:bg-slate-100">Reset</Link>}
+          <button type="submit" className="inline-flex min-h-11 sm:min-h-10 items-center rounded-md bg-brand px-4 text-sm font-medium text-white hover:bg-brand-dark">Terapkan</button>
+          {aktifFilter && <Link href="/tindak-lanjut" className="inline-flex min-h-11 sm:min-h-10 items-center rounded-md px-3 text-sm text-slate-600 hover:bg-slate-100">Reset</Link>}
         </div>
       </form>
       <Card title={`${rows.length} poin`}>
@@ -77,13 +77,13 @@ export default async function TindakLanjutPage({ searchParams }: { searchParams:
                     <div className="text-sm text-slate-600">{p.rencanaTindakan}</div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
                       <Badge tone={status === "Selesai" ? "green" : status === "On Progress" ? "blue" : "amber"}>{status}</Badge>
-                      <span>PIC: {pic || "-"}</span>·<span className={lewat ? "font-medium text-red-600" : ""}>Target {p.target ? fmtTanggalPendek(p.target) : "-"}{lewat && " (lewat)"}</span>·<Link className="text-brand" href={`/rapat/${r._id}`}>{r.namaRtm}</Link>
+                      <span>PIC: {pic || "-"}</span>·<span className={lewat ? "font-medium text-red-600" : ""}>Target {p.target ? fmtTanggalPendek(p.target) : "-"}{lewat && " (lewat)"}</span>·<Link className="inline-flex min-h-11 items-center text-brand" href={`/rapat/${r._id}`}>{r.namaRtm}</Link>
                       {nBukti > 0 && <Badge tone="green">{nBukti} bukti</Badge>}
                     </div>
                     {catatan && <div className="mt-1 text-xs text-slate-600">Catatan terakhir: {catatan}</div>}
                     {hist.length > 0 && (
                       <details className="mt-1 text-xs">
-                        <summary className="cursor-pointer text-slate-500 hover:text-brand">Riwayat ({hist.length})</summary>
+                        <summary className="inline-flex min-h-11 cursor-pointer items-center text-slate-600 hover:text-brand">Riwayat ({hist.length})</summary>
                         <ol className="mt-1 space-y-1 border-l border-slate-200 pl-3">
                           {hist.map((h) => (
                             <li key={String(h._id)} className="text-slate-600">

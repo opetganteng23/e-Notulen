@@ -29,7 +29,7 @@ export default async function QrFull({ params }: { params: Promise<{ id: string 
       { }
       <img src={qr} alt="QR presensi" className="aspect-square w-[min(80vw,70vh)]" />
       <p className="break-all text-lg font-medium sm:text-2xl">{link.replace(/^https?:\/\//, "")}</p>
-      <p className={aktif ? "text-emerald-700" : "text-slate-500"}>{aktif ? "Presensi dibuka" : "Presensi tidak aktif"} · {fmtJam(r.presensi!.bukaAt!)}–{fmtJam(r.presensi!.tutupAt!)} WIB</p>
+      <p className={aktif ? "text-emerald-700" : "text-slate-500"}>{aktif ? "Presensi dibuka" : "Presensi tidak aktif"} · {fmtJam(r.presensi!.bukaAt!)}-{fmtJam(r.presensi!.tutupAt!)} WIB</p>
       <div className="w-64"><LiveCount rapatId={id} aktif={aktif} awal={{ total, survey, terakhir: null }} /></div>
     </div>
   );

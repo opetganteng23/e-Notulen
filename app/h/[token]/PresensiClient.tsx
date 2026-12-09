@@ -99,7 +99,7 @@ export function PresensiClient({ token }: { token: string }) {
           <Image src="/img/ailo-logo.png" alt="AILO" width={32} height={32} className="h-8 w-8" />
           <span className="text-sm font-semibold text-slate-700">e-Notulen AILO</span>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+        <div className="rounded-md border border-slate-200 bg-white p-4 sm:p-6">
           {fatal && <Alert tone="error">{fatal}</Alert>}
           {!st && !fatal && <p className="py-10 text-center text-sm text-slate-500">Memuat…</p>}
           {st && header}
@@ -109,14 +109,14 @@ export function PresensiClient({ token }: { token: string }) {
           {st && step === "form" && st.aktif && (
             <form onSubmit={kirim} className="space-y-4">
               {pesan && <Alert tone="info">{pesan}</Alert>}
-              <dl className="space-y-2 rounded-lg bg-slate-50 p-3 text-sm">
+              <dl className="space-y-2 rounded-md bg-slate-50 p-3 text-sm">
                 <div><dt className="text-xs text-slate-500">Masuk sebagai</dt><dd className="font-medium">{st.pengguna.nama}</dd></div>
                 {st.pengguna.nip && <div><dt className="text-xs text-slate-500">NIP / ID</dt><dd>{st.pengguna.nip}</dd></div>}
                 <div><dt className="text-xs text-slate-500">Jabatan · Unit</dt><dd>{[st.pengguna.jabatan, st.pengguna.unit].filter(Boolean).join(" · ") || "-"}</dd></div>
               </dl>
               <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
               {st.rapat.ttdPeserta && <div><span className="mb-1 block text-sm font-medium">Tanda tangan</span><SignaturePad onChange={onTtd} /></div>}
-              <Button type="submit" disabled={busy} className="min-h-12 w-full text-base">{busy ? "Mengirim…" : "Kirim kehadiran"}</Button>
+              <Button type="submit" disabled={busy} className="min-h-12 w-full text-base">{busy ? "Mengirim…" : "Saya hadir"}</Button>
               <p className="text-center text-xs text-slate-500">Kehadiran dicatat atas nama akun Anda. Salah data akun? Ubah lewat admin.</p>
             </form>
           )}
@@ -130,7 +130,7 @@ export function PresensiClient({ token }: { token: string }) {
                   <legend className="mb-1 text-sm font-medium">{q.label}</legend>
                   <div className="flex gap-1" role="radiogroup">
                     {[1, 2, 3, 4, 5].map((n) => (
-                      <button key={n} type="button" role="radio" aria-checked={nilai[q.key] === n} aria-label={`${n} bintang`} onClick={() => setNilai((v) => ({ ...v, [q.key]: n }))} className={cx("flex h-11 flex-1 items-center justify-center rounded-lg text-2xl transition", (nilai[q.key] ?? 0) >= n ? "text-amber-400" : "text-slate-300", "hover:bg-slate-50")}>★</button>
+                      <button key={n} type="button" role="radio" aria-checked={nilai[q.key] === n} aria-label={`${n} bintang`} onClick={() => setNilai((v) => ({ ...v, [q.key]: n }))} className={cx("flex h-11 flex-1 items-center justify-center rounded-md text-2xl transition", (nilai[q.key] ?? 0) >= n ? "text-amber-400" : "text-slate-300", "hover:bg-slate-50")}>★</button>
                     ))}
                   </div>
                 </fieldset>
@@ -151,7 +151,7 @@ export function PresensiClient({ token }: { token: string }) {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md bg-emerald-100 text-emerald-700"><Ikon nama="centang" size={28} /></div>
               <h2 className="text-lg font-semibold">Terima kasih!</h2>
               <p className="text-sm text-slate-600">Kehadiran{st.survey === "sudah" ? " dan survey" : ""} Anda untuk {st.rapat.namaRtm} sudah tercatat. Anda boleh menutup halaman ini.</p>
-              <dl className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 p-3 text-left text-xs">
+              <dl className="grid grid-cols-3 gap-2 rounded-md bg-slate-50 p-3 text-left text-xs">
                 <div><dt className="text-slate-500">Check-in</dt><dd className="font-medium">{checkIn ? jam(checkIn) : "-"}</dd></div>
                 <div><dt className="text-slate-500">Survey</dt><dd className="font-medium">{st.survey === "sudah" ? "Terkirim" : st.survey === "belum" ? "Belum" : st.survey === "tutup" ? "Ditutup" : "-"}</dd></div>
                 <div><dt className="text-slate-500">Tempat</dt><dd className="font-medium">{st.rapat.tempat}</dd></div>
