@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Types } from "@/lib/odm";
+import { Ikon } from "@/components/icons";
 import { punya, requirePageUser } from "@/lib/auth";
 import { Rapat, Kehadiran, Lampiran, SurveyToken, DokumenFinal, poinOf } from "@/models";
 import { Alert, Badge, Card, LinkButton, PageHeader, StatusBadge, cx } from "@/components/ui";
 import { LABEL_STATUS, STATUS_RAPAT, type StatusRapat } from "@/lib/klasifikasi";
 import { fmtTanggalPendek, hariKeDepan, opsiPeriode, rentangPeriode, sekarang, wibToDate } from "@/lib/time";
 import { statusTerkini } from "@/lib/tindak";
-import { bolehDataPribadi } from "@/lib/rapat";
+import { bolehDataPribadi, scopeRapat } from "@/lib/rapat";
 
 export const metadata = { title: "Dashboard" };
 
@@ -15,7 +16,7 @@ type SP = Promise<{ status?: string; q?: string; periode?: string; err?: string 
 export default async function Dashboard({ searchParams }: { searchParams: SP }) {
   const u = await requirePageUser();
   const sp = await searchParams;
-  const scope: Record<string, unknown> = punya(u, "auditor") ? {} : { unitId: new Types.ObjectId(u.unitId) };
+  const scope = await scopeRapat(u);
   // Filter Periode (wireframe dashboard): ikut membatasi kartu status dan daftar rapat
   const periode = rentangPeriode(sp.periode);
   const scopePeriode: Record<string, unknown> = periode ? { ...scope, mulai: { $gte: wibToDate(periode.dari, "00:00"), $lte: wibToDate(periode.sampai, "23:59") } } : scope;
@@ -50,7 +51,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
 
   function ttdInfo(r: (typeof rapat)[number]) {
     const d = doks.find((x) => String(x.rapatId) === String(r._id) && x.versi === r.versiAktif);
-    if (r.status === "closed") return "TTD ✓";
+    if (r.status === "closed") return "TTD lengkap";
     if (!d) return "TTD –";
     const n = (d.signers as { status: string }[]).filter((s) => s.status === "signed").length;
     return `TTD ${n}/${d.signers.length}`;
@@ -82,15 +83,15 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
       <PageHeader
         title="Rapat Tinjauan Manajemen"
         subtitle="Satu rapat = satu paket bukti: notulensi, daftar hadir, foto, survey, dan PDF bertanda tangan."
-        actions={punya(u, "admin") ? <LinkButton href="/rapat/new">+ Buat rapat</LinkButton> : undefined}
+        actions={punya(u, "admin") ? <LinkButton href="/rapat/new"><Ikon nama="tambah" size={18} />Buat rapat</LinkButton> : undefined}
       />
       {sp.err === "akses" && <div className="mb-4"><Alert tone="error">Anda tidak punya akses ke halaman itu.</Alert></div>}
 
       <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 sm:gap-3">
         {STATUS_RAPAT.map((s) => (
-          <Link key={s} href={tautan({ status: sp.status === s ? undefined : s })} className={cx("rounded-xl border bg-white p-3 shadow-sm transition hover:border-brand", sp.status === s ? "border-brand ring-2 ring-brand/20" : "border-slate-200")}>
-            <div className="text-2xl font-semibold">{jumlah(s)}</div>
-            <div className="text-xs text-slate-600">{LABEL_STATUS[s]}</div>
+          <Link key={s} href={tautan({ status: sp.status === s ? undefined : s })} className={cx("rounded-md border bg-white p-4 transition hover:border-brand", sp.status === s ? "border-brand ring-2 ring-brand/20" : "border-slate-200")}>
+            <div className="text-3xl font-bold tracking-tight text-brand">{jumlah(s)}</div>
+            <div className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">{LABEL_STATUS[s]}</div>
           </Link>
         ))}
       </div>
@@ -110,7 +111,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
               <input name="q" defaultValue={sp.q} placeholder="Nama rapat" className="field-input" />
             </label>
             <div className="flex items-end gap-2">
-              <button className="min-h-10 rounded-lg bg-brand px-4 text-sm font-medium text-white">Terapkan</button>
+              <button className="min-h-10 rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-dark">Terapkan</button>
               {(sp.periode || sp.status || sp.q) && <Link href="/dashboard" className="min-h-10 content-center rounded-lg border border-slate-300 px-3 text-sm hover:bg-slate-50">Reset</Link>}
             </div>
           </form>
@@ -130,7 +131,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
                       </div>
                       <div className="mt-1 text-xs text-slate-500">{fmtTanggalPendek(r.mulai)} · {r.agenda?.slice(0, 60)}</div>
                       <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-                        <Badge tone={r.poin.length ? "green" : "slate"}>Notulensi {r.poin.length ? "✓" : "–"}</Badge>
+                        <Badge tone={r.poin.length ? "green" : "slate"}>Notulensi {r.poin.length ? "ada" : "kosong"}</Badge>
                         <Badge>Hadir {cnt(hadir, r._id)}</Badge>
                         <Badge tone={cnt(foto, r._id) ? "slate" : "amber"}>Foto {cnt(foto, r._id)}</Badge>
                         <Badge>Survey {cnt(survey, r._id)}</Badge>
@@ -158,7 +159,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
                           <td className="whitespace-nowrap py-3 pr-3">{fmtTanggalPendek(r.mulai)}</td>
                           <td className="py-3 pr-3"><StatusBadge status={r.status} /></td>
                           <td className="py-3 pr-3 text-xs text-slate-600">
-                            {r.status === "closed" ? <span className="font-medium text-emerald-700">Lengkap ✓</span> : `Notulensi ${r.poin.length ? "✓" : "–"} · Hadir ${cnt(hadir, r._id)} · Foto ${cnt(foto, r._id)} · Survey ${cnt(survey, r._id)} · ${ttdInfo(r)}`}
+                            {r.status === "closed" ? <span className="font-medium text-emerald-700">Lengkap</span> : `Notulensi ${r.poin.length ? "ada" : "kosong"} · Hadir ${cnt(hadir, r._id)} · Foto ${cnt(foto, r._id)} · Survey ${cnt(survey, r._id)} · ${ttdInfo(r)}`}
                           </td>
                           <td className="py-3 text-right"><Link href={a.href} className="whitespace-nowrap font-medium text-brand hover:underline">{a.label}</Link></td>
                         </tr>
@@ -185,7 +186,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
                 ))}
               </ul>
             )}
-            <Link href="/tindak-lanjut" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">Lihat semua →</Link>
+            <Link href="/tindak-lanjut" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">Lihat semua tindak lanjut</Link>
           </Card>
           {punya(u, "auditor", "admin") && (
             <Card title="Paket audit">

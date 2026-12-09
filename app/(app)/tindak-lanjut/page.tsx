@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Types } from "@/lib/odm";
 import { punya, requirePageUser } from "@/lib/auth";
 import { Rapat, TindakLanjut, User, poinOf } from "@/models";
 import { Badge, Card, PageHeader } from "@/components/ui";
+import { scopeRapat } from "@/lib/rapat";
 import { TENGGAT, cocokTenggat, statusTerkini } from "@/lib/tindak";
 import { fmtTanggalPendek, fmtWaktu } from "@/lib/time";
 import { UpdateTL } from "./UpdateTL";
@@ -14,7 +14,7 @@ type SP = { status?: string; saya?: string; pic?: string; tenggat?: string };
 export default async function TindakLanjutPage({ searchParams }: { searchParams: Promise<SP> }) {
   const u = await requirePageUser();
   const sp = await searchParams;
-  const scope: Record<string, unknown> = punya(u, "auditor") ? {} : { unitId: new Types.ObjectId(u.unitId) };
+  const scope = await scopeRapat(u);
   const rapat = await Rapat.find({ ...scope, status: { $in: ["menunggu_ttd", "closed"] } }, { namaRtm: 1, mulai: 1, poin: 1, notulisId: 1, unitId: 1 }).sort({ mulai: -1 }).limit(200).lean();
   const semua = rapat.flatMap((r) => poinOf(r).map((p) => ({ r, p })));
   const poinIds = semua.map((x) => x.p._id);

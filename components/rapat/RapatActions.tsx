@@ -1,4 +1,5 @@
 "use client";
+import { Ikon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Alert, Button, LinkButton } from "@/components/ui";
@@ -48,7 +49,7 @@ export function RapatActions({ id, status, peran, checklist, revisi }: Props) {
           <div className="mb-2 text-sm font-semibold">Kelengkapan sebelum review</div>
           <ul className="space-y-1 text-sm">
             {checklist.map((c) => (
-              <li key={c.label} className={c.ok ? "text-emerald-700" : "text-slate-500"}>{c.ok ? "✓" : "○"} {c.label}</li>
+              <li key={c.label} className={c.ok ? "text-emerald-700" : "text-slate-500"}><span className="inline-flex items-center gap-1.5"><Ikon nama={c.ok ? "centang" : "jam"} size={14} />{c.label}</span></li>
             ))}
           </ul>
         </div>

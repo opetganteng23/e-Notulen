@@ -46,6 +46,6 @@ export const PATCH = route<{ id: string; hid: string }>(async (req, { params }) 
     if ((e as { code?: number }).code === 11000) throw new HttpError(409, "Koreksi bentrok dengan peserta lain yang sudah tercatat.");
     throw e;
   }
-  await catat({ rapatId: r._id, userId: u.id, aktor: u.nama, aksi: "hadir_koreksi", detail: `Koreksi ${sebelum} → ${b.nama} / ${b.idNomor}: ${b.alasan}` });
+  await catat({ rapatId: r._id, userId: u.id, aktor: u.nama, aksi: "hadir_koreksi", detail: `Koreksi ${sebelum} menjadi ${b.nama} / ${b.idNomor}: ${b.alasan}` });
   return ok();
 });

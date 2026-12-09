@@ -238,7 +238,7 @@ export function NotulensiEditor(props: {
       {/* HP, tablet & laptop kecil: kartu per poin */}
       <div className="space-y-3 xl:hidden">
         {poin.map((p, i) => (
-          <div key={p.key} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+          <div key={p.key} className="rounded-xl border border-slate-200 bg-white p-3">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-sm font-semibold">Poin {i + 1}{p.asalPoinId && <span className="ml-2 text-xs font-normal text-blue-600">lanjutan RTM sebelumnya</span>}</span>
               {editable && (

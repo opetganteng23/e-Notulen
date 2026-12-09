@@ -37,7 +37,7 @@ const FRAME_HEIGHT = Math.round((FRAME_WIDTH * 841.89) / 595.28);
 /** Posisi efektif penanda tangan: yang tersimpan, atau area TTD di template. */
 export function posisiSigner(s: Signer, kotak: Record<string, Kotak> | null | undefined): Posisi {
   // Salin ke objek biasa: s.posisi bisa berupa subdokumen Mongoose, dan spread {...subdok} tidak membawa field-nya
-  // (posX/posY jadi undefined → NaN saat distempel).
+  // (posX/posY jadi undefined sehingga NaN saat distempel).
   if (s.posisi?.page) return { page: Number(s.posisi.page), posX: Number(s.posisi.posX), posY: Number(s.posisi.posY), size: Number(s.posisi.size) };
   const k = kotak?.[s.peran];
   return k ? posisiDariKotak(k) : { page: 1, posX: 300, posY: 240, size: 200 };
@@ -155,7 +155,7 @@ export async function selesaikanEsign(dokId: Types.ObjectId) {
   );
   if (!upd) return;
   await Rapat.updateOne({ _id: dok.rapatId, status: "menunggu_ttd", versiAktif: dok.versi }, { $set: { status: "closed", closedAt: new Date() } });
-  await catat({ rapatId: dok.rapatId, aktor: "sistem", aksi: "status", detail: `Menunggu TTD → Closed (TTD elektronik lengkap, ${dok.nomorDokumen} v${dok.versi})` });
+  await catat({ rapatId: dok.rapatId, aktor: "sistem", aksi: "status", detail: `Menunggu TTD menjadi Closed (TTD elektronik lengkap, ${dok.nomorDokumen} v${dok.versi})` });
 }
 
 /** Penanda tangan menolak: sama seperti buka revisi (versi naik). */
@@ -200,5 +200,5 @@ export async function verifikasiUpload(rapatId: Types.ObjectId, versi: number, t
   );
   if (!upd) throw new HttpError(409, "Status dokumen sudah berubah.");
   await Rapat.updateOne({ _id: rapatId, status: "menunggu_ttd" }, { $set: { status: "closed", closedAt: new Date() } });
-  await catat({ rapatId, userId: u.id, aktor: u.nama, aksi: "status", detail: `Menunggu TTD → Closed (file TTD diverifikasi ${u.nama})` });
+  await catat({ rapatId, userId: u.id, aktor: u.nama, aksi: "status", detail: `Menunggu TTD menjadi Closed (file TTD diverifikasi ${u.nama})` });
 }

@@ -53,7 +53,7 @@ export function ringkasPerubahanNotulensi(lama: { ringkasan?: string | null; poi
       return;
     }
     const kolom = KOLOM.filter(({ k }) => nilai(asal.p, k) !== nilai(p, k)).map(({ l }) => l);
-    if (asal.i !== i) kolom.push(`urutan ${asal.i + 1}→${i + 1}`);
+    if (asal.i !== i) kolom.push(`urutan ${asal.i + 1} ke ${i + 1}`);
     if (kolom.length) out.push(`${label}: ${kolom.join(", ")}`);
   });
   lama.poin.forEach((p, i) => {

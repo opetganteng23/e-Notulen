@@ -141,6 +141,7 @@ export const Rapat = new Model<RapatT>({
 /* ---------- Kehadiran ---------- */
 export type KehadiranT = {
   rapatId: Oid;
+  userId?: Oid | null; // akun yang login saat check-in (presensi wajib login)
   kategori: "internal" | "mitra" | "tamu";
   nama: string;
   idNomor: string;
@@ -160,12 +161,12 @@ export type KehadiranT = {
 export const Kehadiran = new Model<KehadiranT>({
   tabel: "c_kehadiran",
   timestamps: "penuh",
-  defaults: () => ({ kategori: "internal", idNomor: "", jabatan: "", unit: "", email: "", ttdKey: null, checkInAt: new Date(), sumber: "qr", deviceId: null, perangkatSama: false, dihapus: null }),
+  defaults: () => ({ userId: null, kategori: "internal", idNomor: "", jabatan: "", unit: "", email: "", ttdKey: null, checkInAt: new Date(), sumber: "qr", deviceId: null, perangkatSama: false, dihapus: null }),
   trim: ["nama"],
   dates: ["checkInAt", "dihapus.at", "createdAt", "updatedAt"],
-  ids: ["rapatId"],
+  ids: ["rapatId", "userId"],
   arrays: [],
-  ddl: [uniq(`${f("rapatId")}, ${f("idKey")}`, "rapat_idkey", tanpa("dihapus")), idx(`${f("rapatId")}, ${f("deviceId")}`, "rapat_dev")],
+  ddl: [uniq(`${f("rapatId")}, ${f("idKey")}`, "rapat_idkey", tanpa("dihapus")), idx(`${f("rapatId")}, ${f("deviceId")}`, "rapat_dev"), idx(f("userId"), "user")],
 });
 
 /* ---------- Survey (tidak tertaut ke peserta) ---------- */

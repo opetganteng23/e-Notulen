@@ -64,7 +64,7 @@ export const PUT = route<{ id: string }>(async (req, { params }) => {
   if (lamaUrut.join() !== baruUrut.join()) {
     const nama = new Map(sebelum.map((l) => [String(l._id), l.namaFile ?? "foto"]));
     const pindah = baruUrut.map((x, i) => ({ x, dari: lamaUrut.indexOf(x) + 1, ke: i + 1 })).filter((m) => m.dari !== m.ke);
-    const detail = `Urutan foto diubah: ${pindah.map((m) => `${nama.get(m.x)} ${m.dari}→${m.ke}`).join(", ")}`;
+    const detail = `Urutan foto diubah: ${pindah.map((m) => `${nama.get(m.x)} ${m.dari} ke ${m.ke}`).join(", ")}`;
     await catatRingkas({ rapatId: r._id, userId: u.id, aktor: u.nama, aksi: "lampiran", detail: detail.length > 1000 ? detail.slice(0, 999) + "…" : detail }, 60_000);
   }
   return ok();

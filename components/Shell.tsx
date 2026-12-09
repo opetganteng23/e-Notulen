@@ -4,11 +4,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { cx } from "@/components/ui";
+import { Ikon, type NamaIkon } from "@/components/icons";
 
-type Nav = { href: string; label: string; icon: string };
+export type NavItem = { href: string; label: string; ikon: NamaIkon; grup: "utama" | "kelola"; bawah?: boolean };
 
-export function Shell({ user, nav, unit, children }: { user: { nama: string; roles: string[] }; nav: Nav[]; unit: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+const GRUP = { utama: "Menu utama", kelola: "Kelola" } as const;
+
+export function Shell({ user, nav, unit, children }: { user: { nama: string; roles: string[] }; nav: NavItem[]; unit: string; children: ReactNode }) {
+  const [lainnya, setLainnya] = useState(false);
   const path = usePathname();
   const router = useRouter();
 
@@ -17,66 +20,109 @@ export function Shell({ user, nav, unit, children }: { user: { nama: string; rol
     router.replace("/login");
     router.refresh();
   }
+  const aktif = (href: string) => path === href || (href !== "/dashboard" && path.startsWith(href));
+  const inisial = user.nama.trim().split(/\s+/).slice(0, 2).map((x) => x[0]?.toUpperCase()).join("");
+  const peran = user.roles.length ? user.roles.join(", ") : "peserta";
 
-  const menu = (
-    <nav className="flex flex-col gap-1 p-3" aria-label="Menu utama">
-      {nav.map((n) => {
-        const aktif = path === n.href || (n.href !== "/dashboard" && path.startsWith(n.href));
-        return (
-          <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className={cx("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium", aktif ? "bg-brand-soft text-brand" : "text-slate-700 hover:bg-slate-100")}>
-            <span aria-hidden className="w-5 text-center">{n.icon}</span>
-            {n.label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-  const akun = (
-    <div className="border-t border-slate-200 p-3">
-      <div className="truncate px-3 text-sm font-medium text-slate-800">{user.nama}</div>
-      <div className="truncate px-3 text-xs capitalize text-slate-500">{user.roles.join(", ")}</div>
-      <button onClick={logout} className="mt-2 w-full rounded-lg px-3 py-2 text-left text-sm text-slate-600 hover:bg-slate-100">Keluar</button>
-    </div>
-  );
   const brand = (
-    <Link href="/dashboard" className="flex items-center gap-2">
-      <Image src="/img/ailo-logo.png" alt="AILO" width={32} height={32} className="h-8 w-8" />
+    <Link href="/dashboard" className="flex items-center gap-3">
+      <span className="flex h-9 w-9 items-center justify-center rounded bg-white p-1"><Image src="/img/ailo-logo.png" alt="AILO" width={28} height={28} className="h-7 w-7" /></span>
       <span className="leading-tight">
-        <span className="block text-sm font-semibold text-slate-900">e-Notulen AILO</span>
-        <span className="block max-w-[11rem] truncate text-xs text-slate-500">{unit}</span>
+        <span className="block text-sm font-bold tracking-tight text-white">e-Notulen AILO</span>
+        <span className="block max-w-[10.5rem] truncate text-xs text-white/60">{unit}</span>
       </span>
     </Link>
   );
 
+  const daftar = (onNavigate?: () => void) =>
+    (["utama", "kelola"] as const).map((g) => {
+      const item = nav.filter((n) => n.grup === g);
+      if (!item.length) return null;
+      return (
+        <div key={g} className="mb-5">
+          <div className="px-5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/45">{GRUP[g]}</div>
+          {item.map((n) => (
+            <Link key={n.href} href={n.href} onClick={onNavigate} aria-current={aktif(n.href) ? "page" : undefined} className={cx("flex items-center gap-3 border-l-[3px] px-5 py-2.5 text-sm font-medium transition-colors", aktif(n.href) ? "border-white bg-white/10 text-white" : "border-transparent text-white/75 hover:bg-white/5 hover:text-white")}>
+              <Ikon nama={n.ikon} size={19} />
+              {n.label}
+            </Link>
+          ))}
+        </div>
+      );
+    });
+
+  const akun = (
+    <div className="border-t border-white/10 p-4">
+      <div className="flex items-center gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-white/15 text-xs font-bold text-white">{inisial || "?"}</span>
+        <div className="min-w-0">
+          <div className="truncate text-sm font-semibold text-white">{user.nama}</div>
+          <div className="truncate text-xs capitalize text-white/60">{peran}</div>
+        </div>
+      </div>
+      <button onClick={logout} className="mt-3 flex w-full items-center gap-2 rounded px-2 py-2 text-sm text-white/75 hover:bg-white/10 hover:text-white">
+        <Ikon nama="keluar" size={18} />Keluar
+      </button>
+    </div>
+  );
+
+  const bawah = nav.filter((n) => n.bawah);
+  const sisa = nav.filter((n) => !n.bawah);
+
   return (
-    <div className="min-h-screen lg:flex">
+    <div className="min-h-screen bg-slate-100 lg:flex">
       {/* Sidebar desktop */}
-      <aside className="no-print hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen">
-        <div className="border-b border-slate-200 p-4">{brand}</div>
-        <div className="flex-1 overflow-y-auto">{menu}</div>
+      <aside className="no-print hidden w-64 shrink-0 flex-col bg-[#0f2340] lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <div className="border-b border-white/10 p-5">{brand}</div>
+        <div className="flex-1 overflow-y-auto py-5">{daftar()}</div>
         {akun}
       </aside>
-      {/* Top bar mobile/tablet */}
-      <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-2 backdrop-blur lg:hidden">
-        {brand}
-        <button onClick={() => setOpen(true)} className="rounded-lg p-2 text-slate-700 hover:bg-slate-100" aria-label="Buka menu" aria-expanded={open}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+
+      {/* Bar atas mobile */}
+      <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between bg-[#0f2340] px-4 lg:hidden">{brand}</header>
+
+      <main className="min-w-0 flex-1 px-4 pb-24 pt-5 sm:px-6 sm:pt-6 lg:px-10 lg:pb-10 lg:pt-8">
+        <div className="mx-auto w-full max-w-[1280px]">{children}</div>
+      </main>
+
+      {/* Navigasi bawah mobile: tujuan utama dalam jangkauan jempol */}
+      <nav className="no-print fixed inset-x-0 bottom-0 z-30 grid border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" style={{ gridTemplateColumns: `repeat(${bawah.length + 1}, minmax(0, 1fr))` }} aria-label="Menu utama">
+        {bawah.map((n) => (
+          <Link key={n.href} href={n.href} aria-current={aktif(n.href) ? "page" : undefined} className={cx("flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", aktif(n.href) ? "text-brand" : "text-slate-500")}>
+            <Ikon nama={n.ikon} size={22} />
+            {n.label}
+          </Link>
+        ))}
+        <button onClick={() => setLainnya(true)} className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-slate-500" aria-haspopup="dialog">
+          <Ikon nama="menu" size={22} />
+          Lainnya
         </button>
-      </header>
-      {open && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-slate-900/40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-0 flex h-full w-72 max-w-[85vw] flex-col bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 p-4">
-              {brand}
-              <button onClick={() => setOpen(false)} className="rounded-lg p-2 hover:bg-slate-100" aria-label="Tutup menu">✕</button>
+      </nav>
+
+      {lainnya && (
+        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu lainnya">
+          <div className="absolute inset-0 bg-slate-900/50" onClick={() => setLainnya(false)} />
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-md bg-[#0f2340] pb-[env(safe-area-inset-bottom)]">
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
+              <span className="text-sm font-semibold text-white">Menu</span>
+              <button onClick={() => setLainnya(false)} className="rounded p-2 text-white/80 hover:bg-white/10" aria-label="Tutup menu"><Ikon nama="tutup" size={20} /></button>
             </div>
-            <div className="flex-1 overflow-y-auto">{menu}</div>
+            <div className="flex-1 overflow-y-auto py-4">
+              {sisa.length > 0 && (
+                <div className="mb-3">
+                  {sisa.map((n) => (
+                    <Link key={n.href} href={n.href} onClick={() => setLainnya(false)} className={cx("flex items-center gap-3 border-l-[3px] px-5 py-3 text-sm font-medium", aktif(n.href) ? "border-white bg-white/10 text-white" : "border-transparent text-white/80")}>
+                      <Ikon nama={n.ikon} size={20} />
+                      {n.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
             {akun}
           </div>
         </div>
       )}
-      <main className="min-w-0 flex-1 px-4 py-4 sm:px-6 sm:py-6 lg:px-8">{children}</main>
     </div>
   );
 }

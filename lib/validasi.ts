@@ -40,6 +40,11 @@ export const checkinInput = z.object({
   ttd: z.string().max(400_000).nullable().default(null), // data URL PNG
   website: z.string().max(0).optional(), // honeypot: harus kosong
 });
+/** Check-in lewat akun login: identitas diambil dari akun, klien hanya boleh mengirim tanda tangan. */
+export const checkinAkunInput = z.object({
+  ttd: z.string().max(400_000).nullable().default(null), // data URL PNG
+  website: z.string().max(0).optional(), // honeypot: harus kosong
+});
 export const surveyInput = z.object({
   q1: z.number().int().min(1).max(5),
   q2: z.number().int().min(1).max(5),

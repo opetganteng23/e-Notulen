@@ -40,7 +40,7 @@ export const POST = route(async (req) => {
   }
   await db();
   const r = await Rapat.findById(oid(b.rapatId)).lean();
-  if (!r || !bolehLihat(u, r)) throw new HttpError(404, "Rapat tidak ditemukan.");
+  if (!r || !(await bolehLihat(u, r))) throw new HttpError(404, "Rapat tidak ditemukan.");
   if (!["menunggu_ttd", "closed"].includes(r.status)) throw new HttpError(409, "Tindak lanjut dicatat setelah notulensi disetujui. Sebelum itu ubah langsung di notulensi.");
   const p = poinOf(r).find((x) => String(x._id) === b.poinId);
   if (!p) throw new HttpError(404, "Poin tidak ditemukan.");

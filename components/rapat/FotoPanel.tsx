@@ -1,4 +1,5 @@
 "use client";
+import { Ikon } from "@/components/icons";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, cx } from "@/components/ui";
 import { api } from "@/lib/api-client";
@@ -156,7 +157,7 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
                 onDragStart={() => setDrag(f.id)}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={() => drop(f.id)}
-                className={cx("overflow-hidden rounded-xl border bg-white shadow-sm", drag === f.id ? "border-brand opacity-60" : "border-slate-200")}
+                className={cx("overflow-hidden rounded-xl border bg-white", drag === f.id ? "border-brand opacity-60" : "border-slate-200")}
               >
                 { }
                 <img src={`/api/file/lampiran/${f.id}`} alt={f.caption || `Foto ${i + 1}`} className="aspect-[4/3] w-full object-cover" loading="lazy" />
@@ -165,8 +166,8 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
                   {editable && (
                     <div className="flex items-center justify-between text-sm">
                       <div className="flex gap-1">
-                        <button className="rounded px-2 py-1 hover:bg-slate-100" onClick={() => geser(i, -1)} aria-label="Geser ke kiri">←</button>
-                        <button className="rounded px-2 py-1 hover:bg-slate-100" onClick={() => geser(i, 1)} aria-label="Geser ke kanan">→</button>
+                        <button className="rounded px-2 py-1 hover:bg-slate-100" onClick={() => geser(i, -1)} aria-label="Geser ke kiri"><Ikon nama="kembali" size={16} /></button>
+                        <button className="rounded px-2 py-1 hover:bg-slate-100" onClick={() => geser(i, 1)} aria-label="Geser ke kanan"><Ikon nama="kembali" size={16} className="rotate-180" /></button>
                       </div>
                       <button className="text-red-600" onClick={() => hapus(f.id)}>Hapus</button>
                     </div>

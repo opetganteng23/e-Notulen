@@ -17,7 +17,7 @@ export default async function QrFull({ params }: { params: Promise<{ id: string 
   const u = await requirePageUser(undefined, `/qr/${id}`);
   if (!Types.ObjectId.isValid(id)) notFound();
   const r = await Rapat.findById(id).lean();
-  if (!r || !bolehLihat(u, r)) notFound();
+  if (!r || !(await bolehLihat(u, r))) notFound();
   const link = linkPresensi(r.presensi!.token);
   const qr = await qrDataUrl(link, 900);
   const aktif = presensiAktif(r.presensi ?? {}, r.status);
@@ -25,7 +25,7 @@ export default async function QrFull({ params }: { params: Promise<{ id: string 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-white p-4 text-center sm:p-8">
       <h1 className="text-2xl font-semibold sm:text-4xl">{r.namaRtm}</h1>
-      <p className="text-base text-slate-600 sm:text-xl">Pindai QR untuk mengisi daftar hadir dan survey · tanpa login</p>
+      <p className="text-base text-slate-600 sm:text-xl">Pindai QR, masuk dengan akun Anda, lalu isi daftar hadir dan survey</p>
       { }
       <img src={qr} alt="QR presensi" className="aspect-square w-[min(80vw,70vh)]" />
       <p className="break-all text-lg font-medium sm:text-2xl">{link.replace(/^https?:\/\//, "")}</p>

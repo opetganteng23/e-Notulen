@@ -7,7 +7,7 @@ import { opsiPeriode, rentangPeriode } from "@/lib/time";
 describe("log perubahan notulensi (NFR-5)", () => {
   const a = { _id: "a", topik: "Sasaran mutu", pembahasan: "x", pic: { nama: "Budi" }, target: "2026-12-10T00:00:00+07:00", status: "Open" };
   const b = { _id: "b", topik: "Audit", pembahasan: "y", status: "Open" };
-  it("tidak ada perubahan → kosong", () => {
+  it("tidak ada perubahan menghasilkan daftar kosong", () => {
     expect(ringkasPerubahanNotulensi({ ringkasan: "r", poin: [a, b] }, { ringkasan: "r ", poin: [{ ...a }, { ...b }] })).toEqual([]);
   });
   it("kolom yang berubah, poin baru, poin dihapus, ringkasan", () => {
@@ -19,7 +19,7 @@ describe("log perubahan notulensi (NFR-5)", () => {
   });
   it("urutan poin dicatat", () => {
     const out = ringkasPerubahanNotulensi({ poin: [a, b] }, { poin: [b, a] });
-    expect(out).toEqual(["Poin 1 (Audit): urutan 2→1", "Poin 2 (Sasaran mutu): urutan 1→2"]);
+    expect(out).toEqual(["Poin 1 (Audit): urutan 2 ke 1", "Poin 2 (Sasaran mutu): urutan 1 ke 2"]);
   });
   it("target dibandingkan per tanggal", () => {
     expect(ringkasPerubahanNotulensi({ poin: [a] }, { poin: [{ ...a, target: new Date("2026-12-10T00:00:00+07:00") }] })).toEqual([]);

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 - Akses per rapat, presensi wajib login, tampilan baru
+
+Keamanan dan skema akses
+- Akses sekarang PER RAPAT, bukan per unit. Yang bisa membuka sebuah rapat: admin unit, notulis, penyetuju, pembuat rapat, PIC salah satu poin, dan peserta yang check-in dengan akunnya. Auditor (lintas unit) hanya untuk rapat final. Orang satu unit yang tidak terlibat tidak melihat apa pun (`lib/rapat.ts`: `bolehLihat`, `scopeRapat`).
+- Presensi dan survey lewat QR wajib login. Tidak ada lagi akses anonim ke `/h/<token>`; check-in memakai identitas akun. Endpoint pencarian NIP publik dihapus. Survey tetap anonim (tidak tertaut ke peserta).
+- Pendaftaran mandiri membuat akun aktif tanpa peran (hanya melihat rapat yang dihadiri). Set `DAFTAR_PERLU_SETUJU=1` untuk kembali ke persetujuan admin dulu.
+- Peran auditor tidak bisa diberikan admin unit (`lib/hakakses.ts`); buat lewat skrip server. Notulis dan penyetuju harus satu unit dengan rapat.
+- Link/QR presensi dan log hanya tampil untuk pengelola rapat. Halaman verifikasi publik tidak lagi menampilkan judul rapat dan dibatasi 30 permintaan per menit.
+- `.gitignore` mencakup `*.p12`, `*.pfx`, dan `certs/`.
+
+Tampilan
+- Palet biru AILO, sudut tegas, ikon garis seragam, sidebar gelap dengan grup menu, navigasi bawah di HP, halaman Pindai QR dengan kamera, menu per peran. Tanpa tanda panah dan em dash di teks.
+
 ## 0.4.0 — Database pindah ke Neon (PostgreSQL)
 
 - Database diganti dari MongoDB (Mongoose) ke Neon/PostgreSQL. Env `MONGODB_URI` diganti `DATABASE_URL`. Tanpa `DATABASE_URL` di lokal, aplikasi memakai PGlite (`.data/pglite`).

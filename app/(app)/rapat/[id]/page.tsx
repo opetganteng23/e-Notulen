@@ -11,7 +11,7 @@ import { HadirPanel } from "@/components/rapat/HadirPanel";
 import { FotoPanel } from "@/components/rapat/FotoPanel";
 import { QrPanel } from "@/components/rapat/QrPanel";
 import { LiveCount } from "@/components/rapat/LiveCount";
-import { bolehEdit, bolehLihat, checklist, hitungBukti, isAdminUnit, isNotulis, isPenyetuju } from "@/lib/rapat";
+import { bolehDataPribadi, bolehEdit, bolehLihat, checklist, hitungBukti, isAdminUnit, isNotulis, isPenyetuju } from "@/lib/rapat";
 import { cekOtomatis } from "@/lib/status";
 import { presensiAktif } from "@/lib/presensi";
 import { pesanAnonimitas, rekapSurvey } from "@/lib/survey";
@@ -33,7 +33,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
   const u = await requirePageUser(undefined, `/rapat/${id}`);
   if (!Types.ObjectId.isValid(id)) notFound();
   let r = await Rapat.findById(id).lean();
-  if (!r || !bolehLihat(u, r)) notFound();
+  if (!r || !(await bolehLihat(u, r))) notFound();
   if (await cekOtomatis(r)) r = (await Rapat.findById(id).lean())!;
 
   const [notulis, penyetuju, bukti, users, hadir, nSurvey] = await Promise.all([
@@ -45,6 +45,9 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
     SurveyToken.countDocuments({ rapatId: r._id, dipakaiAt: { $ne: null } }),
   ]);
   const editable = ["draft", "berlangsung"].includes(r.status) && bolehEdit(u, r);
+  // Link/QR presensi dan log hanya untuk pengelola rapat; peserta biasa tidak melihatnya (QR tidak bisa diteruskan).
+  const lihatQr = bolehEdit(u, r);
+  const lihatLog = bolehDataPribadi(u, r);
   const aktif = presensiAktif(r.presensi ?? {}, r.status);
   const link = linkPresensi(r.presensi!.token);
   const qr = await qrDataUrl(link);
@@ -72,7 +75,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
   let konten: React.ReactNode = null;
   if (tab === "hadir") konten = <HadirPanel rapatId={id} bolehTambah={editable} admin={isAdminUnit(u, r)} live={aktif} undangan={r.undangan ?? []} />;
   else if (tab === "foto") konten = <FotoPanel rapatId={id} editable={editable} zoom={r.tempat?.jenis !== "ruang"} />;
-  else if (tab === "qr") konten = <div className="mx-auto max-w-sm"><QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} jadwal={jadwal} /></div>;
+  else if (tab === "qr" && lihatQr) konten = <div className="mx-auto max-w-sm"><QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} jadwal={jadwal} /></div>;
   else if (tab === "survey") {
     const respon = await SurveyRespon.find({ rapatId: r._id }).lean();
     const s = rekapSurvey(respon, hadir.length, r.surveyLabel);
@@ -107,7 +110,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
           <p className="text-xs text-slate-500">Jawaban survey disimpan terpisah dari identitas peserta; sistem hanya menyimpan bahwa peserta sudah mengisi.</p>
         </div>
       );
-  } else if (tab === "log") {
+  } else if (tab === "log" && lihatLog) {
     const logs = await Log.find({ rapatId: r._id }).sort({ at: -1 }).limit(200).lean();
     konten = (
       <ul className="space-y-2 text-sm">
@@ -123,7 +126,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
         poin={poinC}
         ringkasan={r.ringkasan ?? ""}
         materi={r.materi ?? []}
-        users={users.map((x) => ({ id: String(x._id), nama: x.nama }))}
+        users={editable ? users.map((x) => ({ id: String(x._id), nama: x.nama })) : []}
         hadir={hadir.map((h) => ({ id: String(h._id), nama: h.nama, adaEmail: !!h.email }))}
         editable={editable}
         updatedAt={r.notulensiUpdatedAt ? new Date(r.notulensiUpdatedAt).toISOString() : null}
@@ -150,16 +153,16 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
       <div className={cx("grid gap-4", tab === "notulensi" ? "2xl:grid-cols-[minmax(0,1fr)_300px]" : "lg:grid-cols-[minmax(0,1fr)_300px]")}>
         <div className="min-w-0">
           <nav className="scroll-x mb-3 flex gap-1 border-b border-slate-200" aria-label="Bagian rapat">
-            {TABS.map((t) => (
-              <Link key={t.k} href={`/rapat/${id}?tab=${t.k}`} scroll={false} className={cx("whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium", tab === t.k ? "border-brand text-brand" : "border-transparent text-slate-600 hover:text-slate-900")}>
+            {TABS.filter((t) => (t.k !== "qr" || lihatQr) && (t.k !== "log" || lihatLog)).map((t) => (
+              <Link key={t.k} href={`/rapat/${id}?tab=${t.k}`} scroll={false} className={cx("whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold", tab === t.k ? "border-brand text-brand" : "border-transparent text-slate-600 hover:text-slate-900")}>
                 {t.l}{t.k === "hadir" && ` (${bukti.hadir})`}{t.k === "foto" && ` (${bukti.foto})`}{t.k === "survey" && ` (${nSurvey})`}
               </Link>
             ))}
           </nav>
-          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">{konten}</div>
+          <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">{konten}</div>
         </div>
         <aside className={cx("space-y-4", tab === "notulensi" && "md:grid md:grid-cols-2 md:gap-4 md:space-y-0 2xl:block 2xl:space-y-4")}>
-          {["draft", "berlangsung"].includes(r.status) && tab !== "qr" && (
+          {lihatQr && ["draft", "berlangsung"].includes(r.status) && tab !== "qr" && (
             <Card title="QR presensi">
               <QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} jadwal={jadwal} kecil />
             </Card>

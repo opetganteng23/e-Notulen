@@ -16,8 +16,8 @@ export const POST = route(async (req) => {
   const selesai = wibToDate(b.tanggal, b.jamSelesai);
   if (selesai <= mulai) throw new HttpError(400, "Jam selesai harus setelah jam mulai.");
   const [n, p, unit] = await Promise.all([User.findById(b.notulisId), User.findById(b.penyetujuId), Unit.findById(u.unitId, { surveyPertanyaan: 1 }).lean()]);
-  if (!n?.roles.includes("notulis")) throw new HttpError(400, "Notulis tidak valid.");
-  if (!p?.roles.includes("penyetuju")) throw new HttpError(400, "Penyetuju tidak valid.");
+  if (!n?.roles.includes("notulis") || String(n.unitId) !== u.unitId) throw new HttpError(400, "Notulis tidak valid.");
+  if (!p?.roles.includes("penyetuju") || String(p.unitId) !== u.unitId) throw new HttpError(400, "Penyetuju tidak valid.");
   const r = await Rapat.create({
     unitId: u.unitId,
     namaRtm: b.namaRtm,

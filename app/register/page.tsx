@@ -26,7 +26,7 @@ export default async function RegisterPage() {
             </div>
           </div>
           <h2 className="mb-1 text-[1.3rem] font-semibold text-slate-900">Buat Akun</h2>
-          <p className="mb-5 text-[0.85rem] text-slate-500">Akun baru perlu disetujui admin sebelum bisa dipakai masuk.</p>
+          <p className="mb-5 text-[0.85rem] text-slate-500">Daftar sekali, lalu masuk dan pindai QR di rapat Anda.</p>
           <RegisterForm />
         </div>
       </div>

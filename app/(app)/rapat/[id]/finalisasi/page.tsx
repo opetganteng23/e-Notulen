@@ -20,7 +20,7 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
   const u = await requirePageUser(undefined, `/rapat/${id}/finalisasi`);
   if (!Types.ObjectId.isValid(id)) notFound();
   const r = await Rapat.findById(id).lean();
-  if (!r || !bolehLihat(u, r)) notFound();
+  if (!r || !(await bolehLihat(u, r))) notFound();
   const [doks, logs] = await Promise.all([
     DokumenFinal.find({ rapatId: r._id }).sort({ versi: -1 }).lean(),
     Log.find({ rapatId: r._id }).sort({ at: -1 }).limit(30).lean(),

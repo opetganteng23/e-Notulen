@@ -3,6 +3,7 @@ import { Types } from "@/lib/odm";
 import { punya, requirePageUser } from "@/lib/auth";
 import { Kehadiran, Rapat, SurveyRespon, Unit } from "@/models";
 import { Card, PageHeader } from "@/components/ui";
+import { scopeRapat } from "@/lib/rapat";
 import { dateToWibYmd, fmtTanggalPendek, wibToDate } from "@/lib/time";
 import { MIN_RESPONDEN, pesanAnonimitas, rekapLintas } from "@/lib/survey";
 
@@ -24,7 +25,7 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
   const auditor = punya(u, "auditor");
   const units = auditor ? await Unit.find().sort({ nama: 1 }).lean() : [];
   const unitId = auditor ? (sp.unit && Types.ObjectId.isValid(sp.unit) ? sp.unit : null) : u.unitId;
-  const filter: Record<string, unknown> = { mulai: { $gte: wibToDate(dari, "00:00"), $lte: wibToDate(sampai, "23:59") }, "opsi.survey": { $ne: false } };
+  const filter: Record<string, unknown> = { ...(await scopeRapat(u)), mulai: { $gte: wibToDate(dari, "00:00"), $lte: wibToDate(sampai, "23:59") }, "opsi.survey": { $ne: false } };
   if (unitId) filter.unitId = new Types.ObjectId(unitId);
   const rapat = await Rapat.find(filter, { namaRtm: 1, mulai: 1, unitId: 1 }).sort({ mulai: 1 }).lean();
   const ids = rapat.map((r) => r._id);

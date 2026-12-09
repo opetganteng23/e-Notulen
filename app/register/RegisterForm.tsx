@@ -29,8 +29,8 @@ export function RegisterForm() {
         <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><polyline points="20 6 9 17 4 12" /></svg>
         </span>
-        <h3 className="mb-1 text-lg font-semibold text-slate-900">Pendaftaran terkirim</h3>
-        <p className="mb-5 text-[0.9rem] text-slate-600">Admin akan meninjau akun Anda dan memberi peran. Anda bisa masuk setelah akun diaktifkan.</p>
+        <h3 className="mb-1 text-lg font-semibold text-slate-900">Akun berhasil dibuat</h3>
+        <p className="mb-5 text-[0.9rem] text-slate-600">Anda sudah bisa masuk. Untuk hadir di rapat, masuk lalu pindai QR presensi. Peran khusus seperti notulis atau PIC diberikan oleh admin.</p>
         <Link href="/login" className="inline-block w-full rounded-[10px] bg-ailo px-[18px] py-3 text-sm font-semibold text-white transition hover:bg-ailo-600">Ke halaman login</Link>
       </div>
     );

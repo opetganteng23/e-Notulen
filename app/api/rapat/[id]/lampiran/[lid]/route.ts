@@ -18,7 +18,7 @@ export const PATCH = route<{ id: string; lid: string }>(async (req, { params }) 
   if (!l) throw new HttpError(404, "Lampiran tidak ditemukan.");
   if ((l.caption ?? "") !== caption) {
     const pendek = (s: string) => (s ? `"${s.length > 80 ? s.slice(0, 79) + "…" : s}"` : "(kosong)");
-    await catat({ rapatId: r._id, userId: u.id, aktor: u.nama, aksi: "lampiran", detail: `Caption ${l.jenis} ${l.namaFile} diubah: ${pendek(l.caption ?? "")} → ${pendek(caption)}` });
+    await catat({ rapatId: r._id, userId: u.id, aktor: u.nama, aksi: "lampiran", detail: `Caption ${l.jenis} ${l.namaFile} diubah: dari ${pendek(l.caption ?? "")} menjadi ${pendek(caption)}` });
   }
   return ok();
 });

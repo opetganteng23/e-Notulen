@@ -33,7 +33,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             Belum punya akun? <Link href="/register" className="font-medium text-ailo hover:underline">Daftar sekarang</Link>
           </p>
         </div>
-        <p className="mt-4 text-center text-xs text-white/70">Peserta rapat tidak perlu login: cukup pindai QR presensi.</p>
+        <p className="mt-4 text-center text-xs text-white/70">Hadir di rapat? Masuk dulu, lalu pindai QR presensi.</p>
       </div>
     </div>
   );

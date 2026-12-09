@@ -5,6 +5,7 @@ import { DokumenFinal, Rapat, Unit, poinOf } from "@/models";
 import { Card, LinkButton, PageHeader, StatusBadge } from "@/components/ui";
 import { dateToWibYmd, fmtTanggalPendek, wibToDate } from "@/lib/time";
 import { statusTerkini } from "@/lib/tindak";
+import { scopeRapat } from "@/lib/rapat";
 
 export const metadata = { title: "Paket audit" };
 
@@ -23,7 +24,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
   const sampai = /^\d{4}-\d{2}-\d{2}$/.test(sp.sampai ?? "") ? sp.sampai! : def.sampai;
   const auditor = punya(u, "auditor");
   const units = auditor ? await Unit.find().sort({ nama: 1 }).lean() : [];
-  const filter: Record<string, unknown> = { mulai: { $gte: wibToDate(dari, "00:00"), $lte: wibToDate(sampai, "23:59") } };
+  const filter: Record<string, unknown> = { ...(await scopeRapat(u)), mulai: { $gte: wibToDate(dari, "00:00"), $lte: wibToDate(sampai, "23:59") } };
   if (!auditor) filter.unitId = new Types.ObjectId(u.unitId);
   else if (sp.unit && Types.ObjectId.isValid(sp.unit)) filter.unitId = new Types.ObjectId(sp.unit);
   const rapat = await Rapat.find(filter).sort({ mulai: -1 }).lean();

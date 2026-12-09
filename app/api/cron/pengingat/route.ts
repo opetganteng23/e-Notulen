@@ -18,7 +18,7 @@ function izin(req: Request) {
 /**
  * Pengingat email ke PIC (FR-G3): dijalankan harian oleh Vercel Cron (lihat vercel.json).
  * Mengirim satu email per PIC berisi poin yang jatuh tempo ≤ 3 hari atau sudah lewat target (diulang tiap 7 hari).
- * Alamat email: akun pengguna (PIC internal) → email yang diketik notulis → email peserta di daftar hadir.
+ * Alamat email: akun pengguna (PIC internal), lalu email yang diketik notulis, lalu email peserta di daftar hadir.
  */
 export const GET = route(async (req) => {
   izin(req);
@@ -45,7 +45,7 @@ export const GET = route(async (req) => {
     const email = (usr?.email || p.pic?.email || hd?.email || "").trim().toLowerCase();
     if (!email) continue;
     const label = kunci === "menjelang" ? "jatuh tempo" : "LEWAT TARGET";
-    const teks = `- [${label}] ${p.topik || "(tanpa topik)"} — target ${fmtTanggal(p.target!)}, status ${status}\n  Rencana: ${p.rencanaTindakan || "-"}\n  Rapat: ${r.namaRtm}`;
+    const teks = `- [${label}] ${p.topik || "(tanpa topik)"}, target ${fmtTanggal(p.target!)}, status ${status}\n  Rencana: ${p.rencanaTindakan || "-"}\n  Rapat: ${r.namaRtm}`;
     const g = perPic.get(email) ?? { nama: usr?.nama || p.pic?.nama || hd?.nama || "", items: [] as Item[] };
     g.items.push({ poinId: p._id, kunci, teks });
     perPic.set(email, g);
