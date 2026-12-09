@@ -8,6 +8,7 @@ const jam = (s: string) => new Date(s).toLocaleTimeString("id-ID", { hour: "2-di
 
 export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan }: { rapatId: string; bolehTambah: boolean; admin: boolean; live: boolean; undangan: string[] }) {
   const [list, setList] = useState<H[]>([]);
+  const [pribadi, setPribadi] = useState(true);
   const [err, setErr] = useState("");
   const [form, setForm] = useState(false);
   const [aksi, setAksi] = useState<{ id: string; mode: "hapus" | "koreksi" } | null>(null);
@@ -15,8 +16,9 @@ export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan }: { ra
 
   const muat = useCallback(async () => {
     try {
-      const r = await api<{ list: H[] }>(`/api/rapat/${rapatId}/hadir`);
+      const r = await api<{ list: H[]; pribadi: boolean }>(`/api/rapat/${rapatId}/hadir`);
       setList(r.list);
+      setPribadi(r.pribadi);
     } catch (e) {
       setErr((e as Error).message);
     }
@@ -87,6 +89,7 @@ export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan }: { ra
   return (
     <div className="space-y-4">
       {err && <Alert tone="error">{err}</Alert>}
+      {!pribadi && <p className="rounded-lg bg-slate-50 p-2 text-xs text-slate-600">NIP/ID disamarkan dan tanda tangan disembunyikan untuk melindungi data pribadi peserta. Data lengkap hanya untuk admin, notulis, penyetuju, dan auditor.</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-sm text-slate-600">
           <b className="text-slate-900">{list.length}</b> hadir ({nQr} via QR, {list.length - nQr} manual){live && <span className="ml-2 inline-flex items-center gap-1 text-xs text-emerald-700"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />live</span>}

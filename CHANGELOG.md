@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0 — 9 Desember 2026
+
+Menutup celah hasil audit terhadap System Requirement.
+
+### Ditambahkan / diubah
+- Kop PDF memakai logo Telkom University dari template kop surat resmi (`public/kop/logo.png`), logo di kanan atas, identitas unit di kiri.
+- NFR-4: NIP/ID disamarkan, email dan gambar TTD peserta disembunyikan di daftar hadir untuk peran selain admin unit, notulis & penyetuju rapat, dan auditor. Endpoint gambar TTD ikut dibatasi.
+- FR-G1: filter tindak lanjut per status, PIC, tenggat (lewat / ≤7 hari / ≤30 hari / tanpa target), dan "PIC saya" sekaligus; riwayat pembaruan per poin.
+- FR-G2: PIC (juga notulis/admin) bisa mengunggah file bukti (PDF, gambar, DOCX/XLSX/PPTX, maks. 4 MB).
+- FR-G3: pengingat email harian ke PIC (≤3 hari sebelum target, lalu tiap 7 hari setelah lewat) lewat Vercel Cron `/api/cron/pengingat`, butuh `CRON_SECRET` dan SMTP.
+- FR-A5: tombol "Duplikat sebagai template" di ruang rapat (agenda, materi, peserta undangan/hadir, petugas, tempat, opsi).
+- FR-B5: isi otomatis nama/jabatan/unit dari NIP peserta internal (cocok persis, hanya saat presensi aktif, dibatasi 10/menit per perangkat, tanpa email).
+- FR-I7: menu "Rekap survey" lintas rapat per periode + ringkasan teks untuk Materi 6.
+- FR-I8: menu "Pengaturan" untuk template 5 pertanyaan survey per unit (berlaku untuk rapat baru).
+- FR-F2: PDF bertanda tangan yang diunggah dicek otomatis: QR verifikasi di footer dibaca (juga dari PDF hasil scan, termasuk scan terbalik; pakai `jsqr` + `sharp`), bila gagal dipakai teks footer. Hasil "cocok / versi lain / dokumen lain / tak terbaca" tampil saat admin memverifikasi.
+- Alur TTD elektronik disamakan dengan AILO E-Sign: (1) seret kotak TTD di pratinjau PDF, atur ukuran (persegi) dan halaman, (2) kunci posisi (oleh penanda tangan sendiri, atau notulis/admin atas namanya), (3) baru bisa menandatangani, dan stempel QR (tanggal, QR, nama, jabatan) langsung dibubuhkan di kotak itu. PAdES dipasang sekali setelah semua TTD lengkap. Worker pdf.js disalin ke `public/pdfjs/` saat install/build.
+
 ## 0.1.0 — 7 Desember 2026
 
 Tahap 0, 1a, dan 1b dari rencana teknis selesai, plus sebagian Tahap 2.
@@ -35,10 +52,7 @@ Tahap 0, 1a, dan 1b dari rencana teknis selesai, plus sebagian Tahap 2.
 - File maks. 4 MB per unggahan (batas body Vercel 4,5 MB).
 
 ### Belum dikerjakan / catatan
-- FR-F2 (membaca QR dari PDF hasil scan secara otomatis) belum; admin memeriksa nomor dokumen secara manual.
-- Link PIC tanpa akun (`/pic/<token>`), unggah file bukti tindak lanjut, dan pengingat email (FR-G3) belum.
-- Autocomplete NIP (FR-B5), template rapat (FR-A5), template survey per unit (FR-I8), rekap survey lintas rapat (FR-I7) belum.
+- (0.2.0) Link PIC tanpa akun (`/pic/<token>`) belum. QR dari scan berformat JBIG2/CCITT (scanner hitam-putih tertentu) belum terbaca; admin tetap memeriksa manual.
 - HEIC: dikonversi oleh browser (iPhone/Safari otomatis); browser lain yang tidak bisa membuka HEIC akan menampilkan pesan agar file diubah ke JPG.
-- Logo kop: taruh file resmi di `public/kop/logo.png`; tanpa file itu kop memakai kotak teks pengganti.
 - Batas laju disimpan di memori per instance (cukup untuk 1 rapat 200 peserta; bukan pengaman terhadap serangan terdistribusi).
 - Sertifikat .p12 self-signed: Adobe menampilkan "validity unknown"; bukan TTD tersertifikasi PSrE.

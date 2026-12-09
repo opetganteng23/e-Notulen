@@ -11,3 +11,39 @@ export async function statusTerkini(poinIds: Types.ObjectId[]) {
   ]);
   return new Map(rows.map((r) => [String(r._id), { status: r.status as string, at: r.at as Date, catatan: r.catatan as string }]));
 }
+
+export const TENGGAT = [
+  { k: "lewat", l: "Lewat target" },
+  { k: "7", l: "Jatuh tempo ≤ 7 hari" },
+  { k: "30", l: "Jatuh tempo ≤ 30 hari" },
+  { k: "tanpa", l: "Tanpa target" },
+] as const;
+
+/** Filter tenggat (FR-G1). Poin Selesai tidak dihitung lewat/jatuh tempo. */
+export function cocokTenggat(target: Date | string | null | undefined, status: string, tenggat: string | undefined, now = new Date()) {
+  if (!tenggat) return true;
+  if (tenggat === "tanpa") return !target;
+  if (!target || status === "Selesai") return false;
+  const t = new Date(target).getTime();
+  if (tenggat === "lewat") return t < now.getTime();
+  const hari = Number(tenggat);
+  if (!Number.isFinite(hari)) return true;
+  return t >= now.getTime() && t <= now.getTime() + hari * 864e5;
+}
+
+export const PENGINGAT_HARI_SEBELUM = 3;
+
+/**
+ * Kunci pengingat email (FR-G3) untuk satu poin pada waktu `now`, atau null bila belum perlu.
+ * "menjelang": target dalam ≤ 3 hari ke depan (sekali). "lewat:N": sudah lewat target, diulang tiap 7 hari (N = minggu ke-).
+ */
+export function kunciPengingat(target: Date | string | null | undefined, status: string, now = new Date()) {
+  if (!target || status === "Selesai") return null;
+  const t = new Date(target).getTime();
+  const selisih = t - now.getTime();
+  if (selisih >= 0) return selisih <= PENGINGAT_HARI_SEBELUM * 864e5 ? "menjelang" : null;
+  // Target disimpan sebagai awal hari; dianggap lewat setelah hari target berakhir.
+  const lewatMs = -selisih - 864e5;
+  if (lewatMs < 0) return "menjelang";
+  return `lewat:${Math.floor(lewatMs / (7 * 864e5))}`;
+}

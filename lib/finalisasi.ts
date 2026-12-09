@@ -9,6 +9,7 @@ import { kodeVerifikasi, sha256, tokenHex } from "@/lib/token";
 import { buatPdfDraft } from "@/lib/pdf/generate";
 import { bacaFile, simpanFile } from "@/lib/storage";
 import { appUrl, kirimEmail } from "@/lib/mail";
+import { posisiDariKotak } from "@/lib/sign/stamp";
 import { catat } from "@/lib/log";
 
 async function nomorDokumen(unitId: Types.ObjectId, tahun: number) {
@@ -56,7 +57,7 @@ export async function susunSnapshot(r: RapatDoc, nomor: string, kode: string, ve
       status: p.status ?? "Open",
     })),
     hadir: hadir.map((h) => ({ nama: h.nama, idNomor: h.idNomor ?? "", jabatan: h.jabatan ?? "", unit: h.unit ?? "", checkInAt: new Date(h.checkInAt!).toISOString(), sumber: h.sumber ?? "qr", ttdKey: h.ttdKey ?? null })),
-    survey: r.opsi?.survey === false ? null : rekapSurvey(respon, hadir.length),
+    survey: r.opsi?.survey === false ? null : rekapSurvey(respon, hadir.length, r.surveyLabel),
     foto: foto.map((f) => ({ key: f.key, caption: f.caption ?? "" })),
     materiPdf: materi.map((m) => ({ key: m.key, namaFile: m.namaFile ?? "materi.pdf" })),
     disetujuiAt: new Date().toISOString(),
@@ -89,8 +90,9 @@ export async function buatVersiFinal(r: HydratedDocument<RapatDoc>, u: SessionUs
     halaman: pdf.halaman,
     kotak: pdf.kotak,
     signers: [
-      { peran: "penyetuju", userId: penyetuju!._id, nama: penyetuju!.nama, jabatan: penyetuju!.jabatan, email: penyetuju!.email, tokenHash: sha256(tokens.penyetuju) },
-      { peran: "notulis", userId: notulis!._id, nama: notulis!.nama, jabatan: notulis!.jabatan, email: notulis!.email, tokenHash: sha256(tokens.notulis) },
+      // Posisi awal = area TTD di template; penanda tangan bisa menyeret lalu mengunci sebelum TTD (alur AILO E-Sign).
+      { peran: "penyetuju", userId: penyetuju!._id, nama: penyetuju!.nama, jabatan: penyetuju!.jabatan, email: penyetuju!.email, tokenHash: sha256(tokens.penyetuju), posisi: posisiDariKotak(pdf.kotak.penyetuju) },
+      { peran: "notulis", userId: notulis!._id, nama: notulis!.nama, jabatan: notulis!.jabatan, email: notulis!.email, tokenHash: sha256(tokens.notulis), posisi: posisiDariKotak(pdf.kotak.notulis) },
     ],
   });
   const upd = await Rapat.findOneAndUpdate(

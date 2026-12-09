@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "node scripts/salin-pdf-worker.mjs",
+    "predev": "node scripts/salin-pdf-worker.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/salin-pdf-worker.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -23,6 +26,7 @@
     "archiver": "^8.0.0",
     "bcryptjs": "^3.0.3",
     "jose": "^6.3.0",
+    "jsqr": "^1.4.0",
     "mongoose": "^9.13.2",
     "next": "16.5.1",
     "node-forge": "^1.4.4",
@@ -33,6 +37,7 @@
     "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

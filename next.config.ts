@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
     "node-forge",
     "archiver",
     "nodemailer",
+    "sharp",
+    "jsqr",
   ],
   outputFileTracingIncludes: {
     "/**": ["./node_modules/@fontsource/noto-sans/files/noto-sans-latin-*-normal.woff2", "./public/kop/**"],

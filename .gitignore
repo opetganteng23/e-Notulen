@@ -43,3 +43,6 @@ next-env.d.ts
 # data lokal & sertifikat
 /.data
 /certs
+
+# worker pdf.js, disalin otomatis dari node_modules
+/public/pdfjs/

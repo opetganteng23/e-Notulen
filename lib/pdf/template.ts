@@ -21,8 +21,8 @@ export function htmlRisalah(s: Snapshot, aset: { fontRegular: string; fontBold: 
   body{font-family:Noto,sans-serif;font-size:9.5pt;color:#111;margin:0}
   h1{font-size:13pt;margin:0}
   h2{font-size:11pt;margin:14px 0 6px}
-  .kop{display:flex;gap:12px;align-items:center;border-bottom:2px solid #b91c1c;padding-bottom:8px;margin-bottom:10px}
-  .kop img{height:46px}
+  .kop{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:2px solid #b91c1c;padding-bottom:8px;margin-bottom:10px}
+  .kop img{height:15mm;width:auto}
   .kop .logo{width:46px;height:46px;border:1px solid #b91c1c;color:#b91c1c;font-weight:700;font-size:7pt;display:flex;align-items:center;justify-content:center;text-align:center}
   .kop .t1{font-weight:700;font-size:12pt;color:#b91c1c}
   .kop .t2{font-size:8pt;color:#444}
@@ -74,7 +74,11 @@ export function htmlRisalah(s: Snapshot, aset: { fontRegular: string; fontBold: 
       (p) => `<tr><td>${p.no}</td><td>${nl2br(p.topik)}</td><td>${nl2br(p.pembahasan)}</td><td style="text-align:center">${p.klasifikasiNo ?? "-"}</td><td>${nl2br(p.rencanaTindakan)}</td><td>${nl2br(p.luaran)}</td><td>${esc(p.pic) || "-"}</td><td>${fmtTarget(p.target)}</td><td>${esc(p.status)}</td></tr>`,
     )
     .join("");
-  const kop = `<div class="kop">${aset.logo ? `<img src="${aset.logo}">` : `<div class="logo">TELKOM<br>UNIV</div>`}<div><div class="t1">${esc(s.unit.induk.toUpperCase())}</div><div><b>${esc(s.unit.nama)}</b></div><div class="t2">${esc(s.unit.alamat)}</div></div></div>`;
+  // Susunan mengikuti template kop surat Tel-U: identitas unit di kiri, logo Telkom University di kanan atas.
+  const identitas = aset.logo
+    ? `<div class="t1">${esc(s.unit.nama.toUpperCase())}</div><div class="t2">${esc(s.unit.induk)} &middot; ${esc(s.unit.alamat)}</div>`
+    : `<div class="t1">${esc(s.unit.induk.toUpperCase())}</div><div><b>${esc(s.unit.nama)}</b></div><div class="t2">${esc(s.unit.alamat)}</div>`;
+  const kop = `<div class="kop"><div>${identitas}</div>${aset.logo ? `<img src="${aset.logo}" alt="Telkom University">` : `<div class="logo">TELKOM<br>UNIV</div>`}</div>`;
   const hadirRows = s.hadir
     .map(
       (h, i) =>

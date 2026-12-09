@@ -72,7 +72,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
   else if (tab === "qr") konten = <div className="mx-auto max-w-sm"><QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} /></div>;
   else if (tab === "survey") {
     const respon = await SurveyRespon.find({ rapatId: r._id }).lean();
-    const s = rekapSurvey(respon, hadir.length);
+    const s = rekapSurvey(respon, hadir.length, r.surveyLabel);
     konten =
       r.opsi?.survey === false ? (
         <p className="text-sm text-slate-500">Survey tidak diaktifkan untuk rapat ini.</p>
@@ -134,7 +134,14 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
         back={{ href: "/dashboard", label: "Dashboard" }}
         title={<span className="flex flex-wrap items-center gap-2">{r.namaRtm} <StatusBadge status={r.status} /></span>}
         subtitle={`${fmtHariTanggal(r.mulai)} · ${fmtJam(r.mulai)}–${fmtJam(r.selesai)} WIB · ${tempat || "-"} · Notulis: ${notulis?.nama ?? "-"} · Penyetuju: ${penyetuju?.nama ?? "-"}${r.nomorDokumen ? ` · ${r.nomorDokumen} v${r.versiAktif}` : ""}`}
-        actions={isAdminUnit(u, r) && ["draft", "berlangsung"].includes(r.status) ? <LinkButton variant="secondary" href={`/rapat/${id}/edit`}>Ubah identitas</LinkButton> : undefined}
+        actions={
+          isAdminUnit(u, r) ? (
+            <div className="flex flex-wrap gap-2">
+              <LinkButton variant="secondary" href={`/rapat/new?dari=${id}`} title="Salin agenda, materi, peserta, dan petugas ke rapat baru">Duplikat sebagai template</LinkButton>
+              {["draft", "berlangsung"].includes(r.status) && <LinkButton variant="secondary" href={`/rapat/${id}/edit`}>Ubah identitas</LinkButton>}
+            </div>
+          ) : undefined
+        }
       />
       <div className="mb-4"><Stepper status={r.status} /></div>
       <div className={cx("grid gap-4", tab === "notulensi" ? "2xl:grid-cols-[minmax(0,1fr)_300px]" : "lg:grid-cols-[minmax(0,1fr)_300px]")}>

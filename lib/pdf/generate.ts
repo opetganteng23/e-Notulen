@@ -6,7 +6,7 @@ import { htmlRisalah, MARKER } from "@/lib/pdf/template";
 import { htmlKePdf } from "@/lib/pdf/render";
 import { cariKotak } from "@/lib/pdf/markers";
 import { rakitPdf } from "@/lib/pdf/assemble";
-import { stempelTtd, type Kotak } from "@/lib/sign/stamp";
+import { stempelTtd, type Kotak, type Posisi } from "@/lib/sign/stamp";
 import { padesSign } from "@/lib/sign/pades";
 
 type Baca = (key: string) => Promise<Buffer>;
@@ -54,13 +54,16 @@ export async function buatPdfDraft(s: Snapshot, baca: Baca) {
   return { bytes: Buffer.from(bytes), halaman, kotak: { penyetuju: kotak[MARKER.penyetuju], notulis: kotak[MARKER.notulis] } as Record<"penyetuju" | "notulis", Kotak> };
 }
 
-/** Tempel QR TTD tiap penanda tangan lalu PAdES satu kali. */
-export async function buatPdfFinal(
-  draft: Uint8Array,
-  ttd: { kotak: Kotak; tanggal: string; verUrl: string; nama: string; jabatan: string }[],
-) {
-  const doc = await PDFDocument.load(draft);
-  for (const t of ttd) await stempelTtd(doc, t.kotak, { nama: t.nama, jabatan: t.jabatan, tanggal: t.tanggal, verUrl: t.verUrl });
-  const stamped = await doc.save({ useObjectStreams: false });
-  return padesSign(stamped);
+type DataStempel = { posisi: Posisi; tanggal: string; verUrl: string; nama: string; jabatan: string };
+
+/** Stempel TTD satu penanda tangan di posisi yang sudah dikunci (seperti E-Sign: kunci dulu, baru stempel). */
+export async function stempelPdf(pdf: Uint8Array, ttd: DataStempel[]) {
+  const doc = await PDFDocument.load(pdf);
+  for (const t of ttd) await stempelTtd(doc, t.posisi, { nama: t.nama, jabatan: t.jabatan, tanggal: t.tanggal, verUrl: t.verUrl });
+  return Buffer.from(await doc.save({ useObjectStreams: false }));
+}
+
+/** Stempel semua lalu PAdES satu kali (dipakai skrip uji). */
+export async function buatPdfFinal(draft: Uint8Array, ttd: DataStempel[]) {
+  return padesSign(await stempelPdf(draft, ttd));
 }

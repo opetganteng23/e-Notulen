@@ -1,46 +1,75 @@
 import Link from "next/link";
 import { Types } from "mongoose";
 import { punya, requirePageUser } from "@/lib/auth";
-import { Rapat, User, poinOf } from "@/models";
+import { Rapat, TindakLanjut, User, poinOf } from "@/models";
 import { Badge, Card, PageHeader } from "@/components/ui";
-import { statusTerkini } from "@/lib/tindak";
-import { fmtTanggalPendek } from "@/lib/time";
+import { TENGGAT, cocokTenggat, statusTerkini } from "@/lib/tindak";
+import { fmtTanggalPendek, fmtWaktu } from "@/lib/time";
 import { UpdateTL } from "./UpdateTL";
 
 export const metadata = { title: "Tindak lanjut" };
 
-export default async function TindakLanjutPage({ searchParams }: { searchParams: Promise<{ status?: string; saya?: string }> }) {
+type SP = { status?: string; saya?: string; pic?: string; tenggat?: string };
+
+export default async function TindakLanjutPage({ searchParams }: { searchParams: Promise<SP> }) {
   const u = await requirePageUser();
   const sp = await searchParams;
   const scope: Record<string, unknown> = punya(u, "auditor") ? {} : { unitId: new Types.ObjectId(u.unitId) };
   const rapat = await Rapat.find({ ...scope, status: { $in: ["menunggu_ttd", "closed"] } }, { namaRtm: 1, mulai: 1, poin: 1, notulisId: 1, unitId: 1 }).sort({ mulai: -1 }).limit(200).lean();
   const semua = rapat.flatMap((r) => poinOf(r).map((p) => ({ r, p })));
-  const st = await statusTerkini(semua.map((x) => x.p._id));
-  const users = await User.find({ _id: { $in: semua.map((x) => x.p.pic?.userId).filter(Boolean) } }, { nama: 1 }).lean();
-  let rows = semua.map(({ r, p }) => {
+  const poinIds = semua.map((x) => x.p._id);
+  const [st, users, riwayat] = await Promise.all([
+    statusTerkini(poinIds),
+    User.find({ _id: { $in: semua.map((x) => x.p.pic?.userId).filter(Boolean) } }, { nama: 1 }).lean(),
+    TindakLanjut.find({ poinId: { $in: poinIds } }).sort({ createdAt: -1 }).lean(),
+  ]);
+  const riwayatPer = new Map<string, typeof riwayat>();
+  for (const t of riwayat) {
+    const k = String(t.poinId);
+    riwayatPer.set(k, [...(riwayatPer.get(k) ?? []), t]);
+  }
+  const all = semua.map(({ r, p }) => {
     const t = st.get(String(p._id));
-    return { r, p, status: t?.status ?? p.status ?? "Open", catatan: t?.catatan ?? "", pic: p.pic?.userId ? users.find((x) => String(x._id) === String(p.pic!.userId))?.nama ?? "" : p.pic?.nama ?? "" };
+    const pic = p.pic?.userId ? users.find((x) => String(x._id) === String(p.pic!.userId))?.nama ?? "" : p.pic?.nama ?? "";
+    return { r, p, status: t?.status ?? p.status ?? "Open", catatan: t?.catatan ?? "", pic, picKey: p.pic?.userId ? `u:${p.pic.userId}` : pic ? `n:${pic.trim().toLowerCase()}` : "" };
   });
+  const daftarPic = [...new Map(all.filter((x) => x.picKey).map((x) => [x.picKey, x.pic])).entries()].sort((a, b) => a[1].localeCompare(b[1], "id"));
+  const now = new Date();
+  let rows = all;
   if (sp.status) rows = rows.filter((x) => x.status === sp.status);
   if (sp.saya) rows = rows.filter((x) => String(x.p.pic?.userId) === u.id);
+  if (sp.pic) rows = rows.filter((x) => x.picKey === sp.pic);
+  if (sp.tenggat) rows = rows.filter((x) => cocokTenggat(x.p.target, x.status, sp.tenggat, now));
   rows.sort((a, b) => (a.status === "Selesai" ? 1 : 0) - (b.status === "Selesai" ? 1 : 0) || +new Date(a.p.target ?? 8.64e15) - +new Date(b.p.target ?? 8.64e15));
-  const f = (q: Record<string, string>) => `/tindak-lanjut?${new URLSearchParams(q).toString()}`;
-  const now = new Date();
+  const aktifFilter = !!(sp.status || sp.saya || sp.pic || sp.tenggat);
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader title="Tindak lanjut" subtitle="Poin notulensi lintas rapat. Status di PDF tetap seperti saat rapat; pembaruan dicatat sebagai riwayat di sini." />
-      <div className="scroll-x mb-4 flex gap-2 text-sm">
-        {[{ l: "Semua", q: {} }, { l: "Open", q: { status: "Open" } }, { l: "On Progress", q: { status: "On Progress" } }, { l: "Selesai", q: { status: "Selesai" } }, { l: "PIC saya", q: { saya: "1" } }].map((x) => (
-          <Link key={x.l} href={f(x.q as Record<string, string>)} className="whitespace-nowrap rounded-full border border-slate-300 bg-white px-3 py-1.5 hover:border-brand">{x.l}</Link>
-        ))}
-      </div>
-      <Card>
+      <PageHeader title="Tindak lanjut" subtitle="Poin notulensi lintas rapat. Status di PDF tetap seperti saat rapat; pembaruan dan bukti dicatat sebagai riwayat di sini." />
+      <form method="get" className="mb-4 grid gap-2 rounded-xl border border-slate-200 bg-white p-3 text-sm sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto_auto]">
+        <label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Status</span>
+          <select name="status" defaultValue={sp.status ?? ""} className="field-input"><option value="">Semua status</option><option>Open</option><option>On Progress</option><option>Selesai</option></select>
+        </label>
+        <label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">PIC</span>
+          <select name="pic" defaultValue={sp.pic ?? ""} className="field-input"><option value="">Semua PIC</option>{daftarPic.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+        </label>
+        <label className="block"><span className="mb-1 block text-xs font-medium text-slate-600">Tenggat</span>
+          <select name="tenggat" defaultValue={sp.tenggat ?? ""} className="field-input"><option value="">Semua tenggat</option>{TENGGAT.map((t) => <option key={t.k} value={t.k}>{t.l}</option>)}</select>
+        </label>
+        <label className="flex items-center gap-2 self-end pb-2"><input type="checkbox" name="saya" value="1" defaultChecked={!!sp.saya} /> PIC saya</label>
+        <div className="flex gap-2 self-end">
+          <button type="submit" className="inline-flex min-h-10 items-center rounded-lg bg-brand px-4 text-sm font-medium text-white hover:bg-brand-dark">Terapkan</button>
+          {aktifFilter && <Link href="/tindak-lanjut" className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm text-slate-600 hover:bg-slate-100">Reset</Link>}
+        </div>
+      </form>
+      <Card title={`${rows.length} poin`}>
         {!rows.length ? <p className="py-6 text-center text-sm text-slate-500">Tidak ada poin.</p> : (
           <ul className="divide-y divide-slate-100">
             {rows.map(({ r, p, status, catatan, pic }) => {
               const lewat = p.target && new Date(p.target) < now && status !== "Selesai";
               const bisa = String(p.pic?.userId) === u.id || String(r.notulisId) === u.id || (punya(u, "admin") && String(r.unitId) === u.unitId);
+              const hist = riwayatPer.get(String(p._id)) ?? [];
+              const nBukti = hist.filter((h) => h.buktiKey).length;
               return (
                 <li key={String(p._id)} className="grid gap-2 py-3 md:grid-cols-[1fr_auto] md:items-start">
                   <div className="min-w-0">
@@ -49,8 +78,23 @@ export default async function TindakLanjutPage({ searchParams }: { searchParams:
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
                       <Badge tone={status === "Selesai" ? "green" : status === "On Progress" ? "blue" : "amber"}>{status}</Badge>
                       <span>PIC: {pic || "-"}</span>·<span className={lewat ? "font-medium text-red-600" : ""}>Target {p.target ? fmtTanggalPendek(p.target) : "-"}{lewat && " (lewat)"}</span>·<Link className="text-brand" href={`/rapat/${r._id}`}>{r.namaRtm}</Link>
+                      {nBukti > 0 && <Badge tone="green">{nBukti} bukti</Badge>}
                     </div>
                     {catatan && <div className="mt-1 text-xs text-slate-600">Catatan terakhir: {catatan}</div>}
+                    {hist.length > 0 && (
+                      <details className="mt-1 text-xs">
+                        <summary className="cursor-pointer text-slate-500 hover:text-brand">Riwayat ({hist.length})</summary>
+                        <ol className="mt-1 space-y-1 border-l border-slate-200 pl-3">
+                          {hist.map((h) => (
+                            <li key={String(h._id)} className="text-slate-600">
+                              <span className="text-slate-400">{fmtWaktu(h.createdAt)}</span> · <b>{h.status}</b> · {h.oleh}
+                              {h.catatan && <> · {h.catatan}</>}
+                              {h.buktiKey && <> · <a className="text-brand underline" href={`/api/file/bukti/${h._id}`} target="_blank" rel="noopener">{h.buktiNama || "bukti"}</a></>}
+                            </li>
+                          ))}
+                        </ol>
+                      </details>
+                    )}
                   </div>
                   {bisa && <UpdateTL rapatId={String(r._id)} poinId={String(p._id)} status={status} />}
                 </li>

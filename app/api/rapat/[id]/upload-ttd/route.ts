@@ -17,6 +17,6 @@ export const POST = route<{ id: string }>(async (req, { params }) => {
   const f = fd.get("file");
   if (!(f instanceof File)) throw new HttpError(400, "File tidak ada.");
   if (f.size > 4 * 1024 * 1024) throw new HttpError(413, "File terlalu besar (maks. 4 MB).");
-  await unggahTtdBasah(r._id as Types.ObjectId, r.versiAktif, { bytes: Buffer.from(await f.arrayBuffer()), nama: f.name.replace(/[^\w.\- ]/g, "_").slice(-100) }, u);
-  return ok();
+  const cek = await unggahTtdBasah(r._id as Types.ObjectId, r.versiAktif, { bytes: Buffer.from(await f.arrayBuffer()), nama: f.name.replace(/[^\w.\- ]/g, "_").slice(-100) }, u);
+  return ok({ cek });
 });

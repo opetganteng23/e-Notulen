@@ -1,6 +1,7 @@
 // Uji cepat pipeline PDF tanpa database: npx tsx scripts/uji-pdf.ts
 import { writeFileSync } from "fs";
 import { buatPdfDraft, buatPdfFinal, urlVerifikasi } from "@/lib/pdf/generate";
+import { posisiDariKotak } from "@/lib/sign/stamp";
 import type { Snapshot } from "@/lib/snapshot";
 import { rekapSurvey } from "@/lib/survey";
 import QRCode from "qrcode";
@@ -24,8 +25,8 @@ async function main() {
   console.log("draft", d.halaman, "halaman", d.bytes.length, "byte", Date.now() - t0, "ms", JSON.stringify(d.kotak));
   writeFileSync("/tmp/draft.pdf", d.bytes);
   const f = await buatPdfFinal(d.bytes, [
-    { kotak: d.kotak.penyetuju, tanggal: "8 Desember 2026", verUrl: urlVerifikasi(s.kodeVerifikasi, "S1"), nama: "Agus", jabatan: "Direktur" },
-    { kotak: d.kotak.notulis, tanggal: "8 Desember 2026", verUrl: urlVerifikasi(s.kodeVerifikasi, "S2"), nama: "Indra", jabatan: "Notulis" },
+    { posisi: posisiDariKotak(d.kotak.penyetuju), tanggal: "8 Desember 2026", verUrl: urlVerifikasi(s.kodeVerifikasi, "S1"), nama: "Agus", jabatan: "Direktur" },
+    { posisi: posisiDariKotak(d.kotak.notulis), tanggal: "8 Desember 2026", verUrl: urlVerifikasi(s.kodeVerifikasi, "S2"), nama: "Indra", jabatan: "Notulis" },
   ]);
   writeFileSync("/tmp/final.pdf", f);
   console.log("final", f.length);

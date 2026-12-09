@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button, cx } from "@/components/ui";
 import { SignaturePad } from "@/components/SignaturePad";
-import { SURVEY_PERTANYAAN } from "@/lib/klasifikasi";
 import { api } from "@/lib/api-client";
 
 type Status = {
@@ -11,6 +10,7 @@ type Status = {
   alasan: string | null;
   sudah: { nama: string; checkInAt: string } | null;
   survey: "belum" | "sudah" | "tutup" | "nonaktif";
+  pertanyaan: { key: string; label: string }[];
 };
 const jam = (s: string) => new Date(s).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).replace(":", ".");
 const tgl = (s: string) => new Date(s).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
@@ -28,6 +28,29 @@ export function PresensiClient({ token }: { token: string }) {
   const [checkIn, setCheckIn] = useState<string | null>(null);
   const [pesan, setPesan] = useState("");
   const onTtd = useCallback((v: string | null) => setTtd(v), []);
+  const [isiOtomatis, setIsiOtomatis] = useState(false);
+
+  /** FR-B5: isi nama/jabatan/unit dari NIP yang pernah tercatat (hanya kolom yang masih kosong). */
+  async function cariNip(e: React.FocusEvent<HTMLInputElement>) {
+    const id = e.currentTarget.value.trim();
+    const form = e.currentTarget.form;
+    if (kategori !== "internal" || id.length < 5 || !form) return;
+    try {
+      const r = await api<{ data: { nama: string; jabatan: string; unit: string } | null }>(`/api/h/${token}/nip?id=${encodeURIComponent(id)}`, { cache: "no-store" });
+      if (!r.data) return;
+      let terisi = false;
+      for (const k of ["nama", "jabatan", "unit"] as const) {
+        const el = form.elements.namedItem(k) as HTMLInputElement | null;
+        if (el && !el.value.trim() && r.data[k]) {
+          el.value = r.data[k];
+          terisi = true;
+        }
+      }
+      setIsiOtomatis(terisi);
+    } catch {
+      /* abaikan: peserta tetap bisa mengisi manual */
+    }
+  }
 
   const muat = useCallback(async () => {
     try {
@@ -68,7 +91,7 @@ export function PresensiClient({ token }: { token: string }) {
     }
   }
   async function kirimSurvey(lewati: boolean) {
-    if (!lewati && SURVEY_PERTANYAAN.some((q) => !nilai[q.key])) return setErr("Beri nilai untuk semua pertanyaan, atau lewati survey.");
+    if (!lewati && (st?.pertanyaan ?? []).some((q) => !nilai[q.key])) return setErr("Beri nilai untuk semua pertanyaan, atau lewati survey.");
     setBusy(true);
     setErr("");
     try {
@@ -115,7 +138,8 @@ export function PresensiClient({ token }: { token: string }) {
                   ))}
                 </div>
               </div>
-              <label className="block"><span className="mb-1 block text-sm font-medium">NIP / NIM / ID{kategori === "internal" ? "" : " (jika ada)"}</span><input name="idNomor" inputMode={kategori === "internal" ? "numeric" : "text"} autoComplete="off" required={kategori === "internal"} className="field-input min-h-11" /></label>
+              <label className="block"><span className="mb-1 block text-sm font-medium">NIP / NIM / ID{kategori === "internal" ? "" : " (jika ada)"}</span><input name="idNomor" inputMode={kategori === "internal" ? "numeric" : "text"} autoComplete="off" required={kategori === "internal"} onBlur={cariNip} className="field-input min-h-11" /></label>
+              {isiOtomatis && <p className="-mt-2 text-xs text-emerald-700">Nama, jabatan, dan unit diisi otomatis dari data sebelumnya. Periksa dan ubah bila perlu.</p>}
               <label className="block"><span className="mb-1 block text-sm font-medium">Nama lengkap</span><input name="nama" autoComplete="name" required minLength={2} className="field-input min-h-11" /></label>
               <div className="grid grid-cols-1 gap-4 min-[380px]:grid-cols-2">
                 <label className="block"><span className="mb-1 block text-sm font-medium">Jabatan</span><input name="jabatan" autoComplete="organization-title" className="field-input min-h-11" /></label>
@@ -133,7 +157,7 @@ export function PresensiClient({ token }: { token: string }) {
             <div className="space-y-5">
               {checkIn && <Alert tone="success">✓ Kehadiran Anda tercatat pukul {jam(checkIn)}</Alert>}
               <p className="text-sm text-slate-600">Seberapa puas Anda dengan rapat ini? 1 = sangat kurang, 5 = sangat baik.</p>
-              {SURVEY_PERTANYAAN.map((q) => (
+              {(st?.pertanyaan ?? []).map((q) => (
                 <fieldset key={q.key}>
                   <legend className="mb-1 text-sm font-medium">{q.label}</legend>
                   <div className="flex gap-1" role="radiogroup">

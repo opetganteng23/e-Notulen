@@ -4,11 +4,14 @@ import { DokumenFinal, Rapat } from "@/models";
 import { sha256 } from "@/lib/token";
 import { Alert, Badge, LinkButton } from "@/components/ui";
 import { SignBox } from "@/components/final/FinalActions";
+import { PosisiTtd } from "@/components/final/PosisiTtd";
+import { posisiSigner } from "@/lib/sign/flow";
+import type { Kotak, Posisi } from "@/lib/sign/stamp";
 import { fmtHariTanggal, fmtWaktu } from "@/lib/time";
 
 export const metadata = { title: "Tanda tangan" };
 
-type Signer = { userId: unknown; nama: string; peran: string; status: string; tokenHash: string; signedAt?: Date };
+type Signer = { _id: unknown; userId: unknown; nama: string; jabatan?: string; peran: string; status: string; tokenHash: string; signedAt?: Date; posisi?: Posisi | null; posisiTerkunci?: boolean; posisiOleh?: string | null };
 
 export default async function SignPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -45,7 +48,20 @@ export default async function SignPage({ params }: { params: Promise<{ token: st
               ) : s.status === "rejected" ? (
                 <Alert tone="warn">Anda sudah menolak dokumen ini.</Alert>
               ) : (
-                <SignBox rapatId={String(r._id)} token={token} nama={u.nama} peran={s.peran === "penyetuju" ? "Penyetuju (Disetujui oleh)" : "Notulis (Dibuat oleh)"} />
+                <div className="space-y-3">
+                  <PosisiTtd
+                    rapatId={String(r._id)}
+                    signerId={String(s._id)}
+                    pdfUrl={`/api/rapat/${String(r._id)}/pdf?versi=${dok.versi}&jenis=draft`}
+                    awal={posisiSigner(s as never, dok.kotak as Record<string, Kotak>)}
+                    terkunci={!!s.posisiTerkunci}
+                    nama={s.nama}
+                    jabatan={s.jabatan ?? ""}
+                    bolehAtur
+                    oleh={s.posisiOleh}
+                  />
+                  <SignBox rapatId={String(r._id)} token={token} nama={u.nama} peran={s.peran === "penyetuju" ? "Penyetuju (Disetujui oleh)" : "Notulis (Dibuat oleh)"} terkunci={!!s.posisiTerkunci} />
+                </div>
               )}
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span>Status saya: <Badge tone={s.status === "signed" ? "green" : "amber"}>{s.status}</Badge></span>

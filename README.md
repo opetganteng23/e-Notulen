@@ -34,7 +34,7 @@ Agar HP peserta bisa memindai QR saat uji lokal, set `APP_URL` ke alamat IP lapt
 1. Push repo ke GitHub lalu *Import Project* di Vercel.
 2. Buat MongoDB Atlas cluster di region **Singapore (ap-southeast-1)**; izinkan akses dari `0.0.0.0/0` (Vercel tidak punya IP tetap).
 3. Di Vercel → Storage, buat **Blob store** dan hubungkan ke project (mengisi `BLOB_READ_WRITE_TOKEN`).
-4. Isi env: `MONGODB_URI`, `AUTH_SECRET`, `APP_URL` (domain Vercel), `SIGNING_P12_BASE64`, `SIGNING_P12_PASSPHRASE`, dan SMTP bila ingin email. **Jangan** isi `CHROME_PATH`.
+4. Isi env: `MONGODB_URI`, `AUTH_SECRET`, `APP_URL` (domain Vercel), `SIGNING_P12_BASE64`, `SIGNING_P12_PASSPHRASE`, SMTP bila ingin email, dan `CRON_SECRET` (string acak) untuk pengingat email tindak lanjut harian (Vercel Cron 08.00 WIB). **Jangan** isi `CHROME_PATH`.
 5. Deploy, lalu jalankan seed sekali dari laptop dengan `MONGODB_URI` produksi: `npm run seed`.
 
 `vercel.json` mengatur region fungsi ke `sin1` (Singapura). Pembuatan PDF memakai Chromium; jika build melebihi batas ukuran fungsi 250 MB, aktifkan *large functions* (env `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`) atau ganti ke `@sparticuz/chromium-min`.

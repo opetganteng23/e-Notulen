@@ -4,6 +4,7 @@ import { Rapat, Kehadiran, SurveyToken, Unit } from "@/models";
 import { HttpError } from "@/lib/http";
 import { presensiAktif, alasanTutup, surveyMasihBuka } from "@/lib/presensi";
 import { cekOtomatis } from "@/lib/status";
+import { labelSurvey } from "@/lib/survey";
 
 export const DEVICE_COOKIE = "enot_dev";
 export const svCookie = (rapatId: string) => `enot_sv_${rapatId}`;
@@ -58,6 +59,7 @@ export async function statusPublik(token: string) {
     alasan: aktif ? null : alasanTutup(r.presensi ?? {}, r.status),
     sudah: h ? { nama: h.nama, checkInAt: h.checkInAt } : null,
     survey,
+    pertanyaan: labelSurvey(r.surveyLabel),
   };
 }
 export type StatusPublik = Awaited<ReturnType<typeof statusPublik>>;

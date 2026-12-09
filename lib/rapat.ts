@@ -27,6 +27,21 @@ export function isPenyetuju(u: SessionUser, r: { penyetujuId: unknown }) {
 export function isAdminUnit(u: SessionUser, r: { unitId: unknown }) {
   return punya(u, "admin") && String(r.unitId) === u.unitId;
 }
+/**
+ * NFR-4: data pribadi peserta (NIP/ID lengkap, email, gambar TTD) hanya untuk peran yang berwenang:
+ * admin unit, notulis & penyetuju rapat ini, dan auditor. Peran lain (mis. PIC) melihat nama, jabatan, unit, jam.
+ */
+export function bolehDataPribadi(u: SessionUser, r: { unitId: unknown; notulisId: unknown; penyetujuId: unknown }) {
+  return punya(u, "auditor") || isAdminUnit(u, r) || isNotulis(u, r) || isPenyetuju(u, r);
+}
+/** Samarkan NIP/ID: sisakan 2 karakter awal dan 2 akhir. */
+export function samarkanId(s: string | null | undefined) {
+  const v = (s ?? "").trim();
+  if (!v) return "";
+  if (v.length <= 4) return "•".repeat(v.length);
+  return v.slice(0, 2) + "•".repeat(Math.min(v.length - 4, 8)) + v.slice(-2);
+}
+
 /** Boleh mengubah isi (notulensi, foto, peserta manual): notulis rapat atau admin unit. */
 export function bolehEdit(u: SessionUser, r: { unitId: unknown; notulisId: unknown }) {
   return isNotulis(u, r) || isAdminUnit(u, r);

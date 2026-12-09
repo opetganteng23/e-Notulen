@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Alert, Button } from "@/components/ui";
 import { api } from "@/lib/api-client";
 
-export function SignBox({ rapatId, token, nama, peran }: { rapatId: string; token?: string; nama: string; peran: string }) {
+export function SignBox({ rapatId, token, nama, peran, terkunci = true }: { rapatId: string; token?: string; nama: string; peran: string; terkunci?: boolean }) {
   const router = useRouter();
   const [setuju, setSetuju] = useState(false);
   const [tolak, setTolak] = useState(false);
@@ -28,6 +28,7 @@ export function SignBox({ rapatId, token, nama, peran }: { rapatId: string; toke
   if (ok) return <Alert tone="success">{ok}</Alert>;
   return (
     <div className="space-y-3">
+      {!terkunci && <p className="text-xs text-slate-500">Langkah 2: tombol tanda tangan aktif setelah posisi kotak tanda tangan Anda dikunci.</p>}
       {err && <Alert tone="error">{err}</Alert>}
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" className="mt-1 h-4 w-4 accent-[#b91c1c]" checked={setuju} onChange={(e) => setSetuju(e.target.checked)} />
@@ -35,7 +36,7 @@ export function SignBox({ rapatId, token, nama, peran }: { rapatId: string; toke
       </label>
       {!tolak ? (
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button disabled={busy || !setuju} onClick={() => kirim("setuju")} className="flex-1">{busy ? "Memproses…" : "Tanda tangani"}</Button>
+          <Button disabled={busy || !setuju || !terkunci} onClick={() => kirim("setuju")} className="flex-1">{busy ? "Memproses…" : "Tanda tangani"}</Button>
           <Button variant="danger" disabled={busy} onClick={() => setTolak(true)}>Tolak</Button>
         </div>
       ) : (
@@ -62,7 +63,8 @@ export function UploadTtd({ rapatId }: { rapatId: string }) {
     const fd = new FormData();
     fd.set("file", f);
     const r = await fetch(`/api/rapat/${rapatId}/upload-ttd`, { method: "POST", body: fd });
-    if (!r.ok) setErr((await r.json().catch(() => ({}))).error || "Gagal unggah");
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) setErr(data.error || "Gagal unggah");
     setBusy(false);
     router.refresh();
   }

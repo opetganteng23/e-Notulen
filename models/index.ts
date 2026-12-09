@@ -14,6 +14,7 @@ const UnitSchema = new Schema(
     induk: { type: String, default: "Telkom University" },
     alamat: { type: String, default: "Jl. Telekomunikasi No. 1, Terusan Buahbatu, Bandung 40257" },
     counterNomor: { type: Map, of: Number, default: {} }, // tahun -> nomor terakhir
+    surveyPertanyaan: { type: [String], default: [] }, // FR-I8: 5 label pertanyaan survey unit (kosong = bawaan)
   },
   { timestamps: true },
 );
@@ -81,6 +82,7 @@ const RapatSchema = new Schema(
       override: { type: String, enum: ["auto", "buka", "tutup"], default: "auto" },
     },
     opsi: { ttdPeserta: { type: Boolean, default: false }, survey: { type: Boolean, default: true } },
+    surveyLabel: { type: [String], default: [] }, // salinan template survey unit saat rapat dibuat (FR-I8)
     ringkasan: { type: String, default: "" },
     poin: { type: [PoinSchema], default: [] },
     revisiCatatan: { type: [RevisiCatatanSchema], default: [] },
@@ -178,6 +180,11 @@ const SignerSchema = new Schema({
   ua: String,
   verCode: String,
   alasanTolak: String,
+  // Alur AILO E-Sign: posisi kotak diseret di pratinjau, dikunci, baru distempel saat menandatangani.
+  posisi: { type: new Schema({ page: Number, posX: Number, posY: Number, size: Number }, { _id: false }), default: null },
+  posisiTerkunci: { type: Boolean, default: false },
+  posisiOleh: { type: String, default: null },
+  distempel: { type: Boolean, default: false },
 });
 const DokumenFinalSchema = new Schema(
   {
@@ -189,10 +196,11 @@ const DokumenFinalSchema = new Schema(
     pdfDraftKey: String,
     hashDraft: String,
     halaman: Number,
+    pdfKerjaKey: { type: String, default: null }, // draft + stempel TTD yang sudah masuk (sebelum PAdES)
     pdfFinalKey: { type: String, default: null },
     hashFinal: { type: String, default: null },
     sumberFinal: { type: String, enum: ["esign", "upload", null], default: null },
-    uploadTtd: { type: new Schema({ key: String, hash: String, namaFile: String, oleh: String, at: Date, status: String, catatan: String }, { _id: false }), default: null },
+    uploadTtd: { type: new Schema({ key: String, hash: String, namaFile: String, oleh: String, at: Date, status: String, catatan: String, cek: { type: Schema.Types.Mixed, default: null } }, { _id: false }), default: null },
     signers: { type: [SignerSchema], default: [] },
     kotak: { type: Schema.Types.Mixed, default: null }, // posisi kotak TTD per peran
     status: { type: String, enum: ["menunggu_ttd", "berlaku", "digantikan", "dibatalkan"], default: "menunggu_ttd" },
@@ -218,6 +226,18 @@ const TindakLanjutSchema = new Schema(
   { timestamps: true },
 );
 export const TindakLanjut = model("TindakLanjut", TindakLanjutSchema);
+
+/* ---------- Pengingat email tindak lanjut (FR-G3), mencegah email ganda ---------- */
+const PengingatSchema = new Schema(
+  {
+    poinId: { type: Schema.Types.ObjectId, required: true },
+    kunci: { type: String, required: true }, // "menjelang" | "lewat:<minggu>"
+    ke: { type: String, default: "" },
+  },
+  { timestamps: { createdAt: "at", updatedAt: false } },
+);
+PengingatSchema.index({ poinId: 1, kunci: 1 }, { unique: true });
+export const Pengingat = model("PengingatTL", PengingatSchema);
 
 /* ---------- Log aktivitas (append-only) ---------- */
 const LogSchema = new Schema(

@@ -5,12 +5,15 @@ import { DokumenFinal, Log, Rapat } from "@/models";
 import { Alert, Badge, Card, LinkButton, PageHeader, StatusBadge } from "@/components/ui";
 import { Stepper } from "@/components/rapat/Stepper";
 import { BukaRevisi, ProsesUlang, SignBox, UploadTtd, VerifikasiUpload } from "@/components/final/FinalActions";
+import { PosisiTtd } from "@/components/final/PosisiTtd";
+import { posisiSigner } from "@/lib/sign/flow";
+import type { Kotak, Posisi } from "@/lib/sign/stamp";
 import { bolehEdit, bolehLihat, isAdminUnit } from "@/lib/rapat";
 import { fmtWaktu } from "@/lib/time";
 
 export const metadata = { title: "Finalisasi" };
 
-type Signer = { _id: unknown; peran: string; userId: unknown; nama: string; jabatan: string; status: string; signedAt?: Date; alasanTolak?: string };
+type Signer = { _id: unknown; peran: string; userId: unknown; nama: string; jabatan: string; status: string; signedAt?: Date; alasanTolak?: string; posisi?: Posisi | null; posisiTerkunci?: boolean; posisiOleh?: string | null };
 
 export default async function Finalisasi({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -53,13 +56,29 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
           <Card title="2. Tanda tangan elektronik">
             <ul className="mb-3 space-y-2 text-sm">
               {signers.map((s) => (
-                <li key={String(s._id)} className="flex items-start justify-between gap-2 rounded-lg border border-slate-200 p-2">
+                <li key={String(s._id)} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-slate-200 p-2">
                   <div><div className="font-medium">{s.peran === "penyetuju" ? "Disetujui oleh" : "Dibuat oleh"}: {s.nama}</div><div className="text-xs text-slate-500">{s.jabatan}{s.signedAt && ` · ${fmtWaktu(s.signedAt)}`}{s.alasanTolak && ` · ditolak: ${s.alasanTolak}`}</div></div>
-                  <Badge tone={s.status === "signed" ? "green" : s.status === "rejected" ? "red" : "amber"}>{s.status === "signed" ? "✓ TTD" : s.status === "rejected" ? "Ditolak" : "Menunggu"}</Badge>
+                  <Badge tone={s.status === "signed" ? "green" : s.status === "rejected" ? "red" : "amber"}>{s.status === "signed" ? "✓ TTD" : s.status === "rejected" ? "Ditolak" : s.posisiTerkunci ? "Posisi terkunci" : "Menunggu"}</Badge>
+                  {r.status === "menunggu_ttd" && s.status === "pending" && (String(s.userId) === u.id || bolehEdit(u, r)) && (
+                    <div className="basis-full">
+                      <PosisiTtd
+                        rapatId={id}
+                        signerId={String(s._id)}
+                        pdfUrl={pdfUrl(dok.versi, "draft")}
+                        awal={posisiSigner(s as never, dok.kotak as Record<string, Kotak>)}
+                        terkunci={!!s.posisiTerkunci}
+                        nama={s.nama}
+                        jabatan={s.jabatan}
+                        bolehAtur
+                        atasNama={String(s.userId) !== u.id}
+                        oleh={s.posisiOleh}
+                      />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
-            {r.status === "menunggu_ttd" && saya && <SignBox rapatId={id} nama={u.nama} peran={saya.peran === "penyetuju" ? "Penyetuju" : "Notulis"} />}
+            {r.status === "menunggu_ttd" && saya && <SignBox rapatId={id} nama={u.nama} peran={saya.peran === "penyetuju" ? "Penyetuju" : "Notulis"} terkunci={!!(saya as Signer).posisiTerkunci} />}
             {r.status === "menunggu_ttd" && signers.length > 0 && signers.every((s) => s.status === "signed") && bolehEdit(u, r) && <ProsesUlang rapatId={id} />}
             {r.status === "menunggu_ttd" && !saya && <p className="text-xs text-slate-500">Undangan tanda tangan dikirim lewat email. Penanda tangan juga bisa login dan membuka halaman ini.</p>}
             {r.status === "closed" && dok.sumberFinal === "esign" && <Alert tone="success">Semua tanda tangan lengkap. Rapat Closed otomatis.</Alert>}
@@ -74,7 +93,12 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
                   {dok.uploadTtd?.status === "menunggu_verifikasi" ? (
                     <div className="space-y-2">
                       <div className="rounded-lg bg-slate-50 p-2"><a className="text-brand hover:underline" href={pdfUrl(dok.versi, "upload")} target="_blank" rel="noreferrer">{dok.uploadTtd.namaFile}</a><div className="text-xs text-slate-500">diunggah {dok.uploadTtd.oleh} · {fmtWaktu(dok.uploadTtd.at!)}</div></div>
-                      <Alert tone="warn">Periksa: nomor dokumen &quot;{dok.nomorDokumen}&quot; dan versi {dok.versi} di footer, dan TTD lengkap.</Alert>
+                      {(() => {
+                        const cek = dok.uploadTtd.cek as { status?: string; pesan?: string } | null | undefined;
+                        if (cek?.status === "cocok") return <Alert tone="success">Cek otomatis: {cek.pesan} Pastikan TTD lengkap sebelum verifikasi.</Alert>;
+                        if (cek?.status === "versi_lain" || cek?.status === "dokumen_lain") return <Alert tone="error">Peringatan: {cek.pesan}</Alert>;
+                        return <Alert tone="warn">{cek?.pesan ?? "Periksa manual."} Yang benar: &quot;{dok.nomorDokumen}&quot; versi {dok.versi}, dan TTD lengkap.</Alert>;
+                      })()}
                       {isAdminUnit(u, r) ? <VerifikasiUpload rapatId={id} /> : <p className="text-xs text-slate-500">Menunggu verifikasi admin.</p>}
                     </div>
                   ) : (

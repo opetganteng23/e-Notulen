@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { requireApiUser } from "@/lib/auth";
 import { HttpError, ok, route } from "@/lib/http";
 import { Kehadiran } from "@/models";
-import { bolehEdit, rapatUntuk } from "@/lib/rapat";
+import { bolehDataPribadi, bolehEdit, rapatUntuk, samarkanId } from "@/lib/rapat";
 import { buatIdKey } from "@/lib/presensi";
 import { checkinInput } from "@/lib/validasi";
 import { catat } from "@/lib/log";
@@ -13,9 +13,23 @@ export const GET = route<{ id: string }>(async (_req, { params }) => {
   await db();
   const r = await rapatUntuk(u, id);
   const list = await Kehadiran.find({ rapatId: r._id, dihapus: null }).sort({ checkInAt: 1 }).lean();
+  const pribadi = bolehDataPribadi(u, r);
   return ok({
     total: list.length,
-    list: list.map((h) => ({ id: String(h._id), nama: h.nama, idNomor: h.idNomor, jabatan: h.jabatan, unit: h.unit, email: h.email, kategori: h.kategori, checkInAt: h.checkInAt, sumber: h.sumber, perangkatSama: h.perangkatSama, ttd: !!h.ttdKey })),
+    pribadi,
+    list: list.map((h) => ({
+      id: String(h._id),
+      nama: h.nama,
+      idNomor: pribadi ? h.idNomor : samarkanId(h.idNomor),
+      jabatan: h.jabatan,
+      unit: h.unit,
+      email: pribadi ? h.email : "",
+      kategori: h.kategori,
+      checkInAt: h.checkInAt,
+      sumber: h.sumber,
+      perangkatSama: h.perangkatSama,
+      ttd: pribadi && !!h.ttdKey,
+    })),
   });
 });
 

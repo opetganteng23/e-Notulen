@@ -1,24 +1,45 @@
+import { Types } from "mongoose";
 import { requirePageUser } from "@/lib/auth";
-import { Unit } from "@/models";
-import { PageHeader } from "@/components/ui";
+import { Kehadiran, Rapat, Unit } from "@/models";
+import { Alert, PageHeader } from "@/components/ui";
 import { RapatForm } from "@/components/rapat/RapatForm";
 import { opsiPengguna } from "@/lib/users";
-import { dateToWibYmd } from "@/lib/time";
+import { dateToWibHm, dateToWibYmd } from "@/lib/time";
 
 export const metadata = { title: "Buat rapat" };
 
-export default async function NewRapat() {
+export default async function NewRapat({ searchParams }: { searchParams: Promise<{ dari?: string }> }) {
   const u = await requirePageUser(["admin"]);
+  const { dari } = await searchParams;
   const [unit, opsi] = await Promise.all([Unit.findById(u.unitId).lean(), opsiPengguna(u.unitId)]);
+  // FR-A5: duplikasi rapat sebelumnya sebagai template (agenda, peserta, materi, petugas, tempat, opsi).
+  const src = dari && Types.ObjectId.isValid(dari) ? await Rapat.findOne({ _id: new Types.ObjectId(dari), unitId: new Types.ObjectId(u.unitId) }).lean() : null;
+  let undangan: string[] = src?.undangan?.filter(Boolean) ?? [];
+  if (src && !undangan.length) {
+    const hadir = await Kehadiran.find({ rapatId: src._id, dihapus: null }, { nama: 1 }).sort({ checkInAt: 1 }).lean();
+    undangan = [...new Set(hadir.map((h) => h.nama.trim()).filter(Boolean))];
+  }
+  const ada = (id: unknown, list: { id: string }[]) => (list.some((x) => x.id === String(id)) ? String(id) : "");
+  const awal = src
+    ? {
+        namaRtm: src.namaRtm,
+        tanggal: dateToWibYmd(new Date()),
+        jamMulai: dateToWibHm(src.mulai),
+        jamSelesai: dateToWibHm(src.selesai),
+        tempat: { jenis: (src.tempat?.jenis ?? "ruang") as "ruang" | "zoom" | "hybrid", ruang: src.tempat?.ruang ?? "", linkZoom: src.tempat?.linkZoom ?? "" },
+        agenda: src.agenda ?? "",
+        materi: src.materi ?? [],
+        notulisId: ada(src.notulisId, opsi.notulis) || (opsi.notulis[0]?.id ?? ""),
+        penyetujuId: ada(src.penyetujuId, opsi.penyetuju) || (opsi.penyetuju[0]?.id ?? ""),
+        undangan,
+        opsi: { ttdPeserta: !!src.opsi?.ttdPeserta, survey: src.opsi?.survey !== false },
+      }
+    : { namaRtm: "", tanggal: dateToWibYmd(new Date()), jamMulai: "09:00", jamSelesai: "10:00", tempat: { jenis: "ruang" as const, ruang: "", linkZoom: "" }, agenda: "", materi: [], notulisId: opsi.notulis[0]?.id ?? "", penyetujuId: opsi.penyetuju[0]?.id ?? "", undangan: [], opsi: { ttdPeserta: false, survey: true } };
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader title="Buat rapat baru" back={{ href: "/dashboard", label: "Dashboard" }} />
-      <RapatForm
-        unit={unit?.nama ?? ""}
-        notulis={opsi.notulis}
-        penyetuju={opsi.penyetuju}
-        awal={{ namaRtm: "", tanggal: dateToWibYmd(new Date()), jamMulai: "09:00", jamSelesai: "10:00", tempat: { jenis: "ruang", ruang: "", linkZoom: "" }, agenda: "", materi: [], notulisId: opsi.notulis[0]?.id ?? "", penyetujuId: opsi.penyetuju[0]?.id ?? "", undangan: [], opsi: { ttdPeserta: false, survey: true } }}
-      />
+      <PageHeader title={src ? "Buat rapat dari template" : "Buat rapat baru"} back={{ href: src ? `/rapat/${src._id}` : "/dashboard", label: src ? src.namaRtm : "Dashboard" }} />
+      {src && <div className="mb-4"><Alert tone="info">Isian disalin dari &quot;{src.namaRtm}&quot; (agenda, materi, peserta undangan, notulis, penyetuju, tempat). Periksa tanggal dan nama rapat sebelum menyimpan.</Alert></div>}
+      <RapatForm unit={unit?.nama ?? ""} notulis={opsi.notulis} penyetuju={opsi.penyetuju} awal={awal} />
     </div>
   );
 }
