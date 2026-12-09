@@ -1,10 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Poppins } from "next/font/google";
 import { Ikon, type NamaIkon } from "@/components/icons";
 
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 
 const POIN: { ikon: NamaIkon; judul: string; isi: string }[] = [
   { ikon: "scan", judul: "Presensi lewat QR", isi: "Peserta cukup pindai QR dan isi identitas, tanpa akun." },
@@ -18,7 +16,7 @@ const POIN: { ikon: NamaIkon; judul: string; isi: string }[] = [
  */
 export function AuthLayout({ judul, sub, children, kembali }: { judul: string; sub?: string; children: ReactNode; kembali?: { href: string; label: string } }) {
   return (
-    <div className={`${poppins.className} grid min-h-dvh grid-rows-[auto_1fr] bg-white lg:grid-cols-[minmax(320px,42%)_1fr] lg:grid-rows-1`}>
+    <div className={`grid min-h-dvh grid-rows-[auto_1fr] bg-white lg:grid-cols-[minmax(320px,42%)_1fr] lg:grid-rows-1`}>
       <aside className="relative flex flex-col justify-between gap-6 bg-gradient-to-br from-[#091828] to-[#152f58] px-5 py-4 text-white sm:px-8 lg:px-[clamp(2rem,4vw,4rem)] lg:py-[clamp(1.5rem,5dvh,3.5rem)]">
         <Link href="/" className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded bg-white p-1"><Image src="/img/ailo-logo.png" alt="AILO" width={32} height={32} priority className="h-8 w-8" /></span>
@@ -44,7 +42,7 @@ export function AuthLayout({ judul, sub, children, kembali }: { judul: string; s
         <p className="hidden text-xs text-white/45 lg:block">CoE AILO, Telkom University</p>
       </aside>
 
-      <main className="flex items-center justify-center px-5 py-[clamp(1.25rem,4dvh,3rem)] sm:px-8">
+      <main className="flex items-start justify-center px-5 sm:items-center py-[clamp(1.25rem,4dvh,3rem)] sm:px-8">
         <div className="w-full max-w-[34rem]">
           {kembali && (
             <Link href={kembali.href} className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-ailo">

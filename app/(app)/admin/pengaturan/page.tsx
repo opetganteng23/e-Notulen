@@ -11,9 +11,9 @@ export default async function PengaturanPage() {
   const unit = await Unit.findById(u.unitId).lean();
   const now = unit?.surveyPertanyaan ?? [];
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-6xl">
       <PageHeader title="Pengaturan" subtitle={unit?.nama} />
-      <SurveyTemplateForm bawaan={SURVEY_PERTANYAAN.map((q) => q.label)} awal={SURVEY_PERTANYAAN.map((_, i) => now[i] ?? "")} />
+      <div className="max-w-3xl"><SurveyTemplateForm bawaan={SURVEY_PERTANYAAN.map((q) => q.label)} awal={SURVEY_PERTANYAAN.map((_, i) => now[i] ?? "")} /></div>
     </div>
   );
 }

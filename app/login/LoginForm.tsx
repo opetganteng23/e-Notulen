@@ -37,7 +37,7 @@ export function LoginForm({ next }: { next: string }) {
         </div>
       )}
       <label className="block">
-        <span className="mb-1.5 block text-[0.85rem] font-medium text-slate-700">Alamat Email</span>
+        <span className="mb-1.5 block text-[0.85rem] font-medium text-slate-700">Alamat email</span>
         <input name="email" type="email" autoComplete="username" placeholder="nama@email.com" required autoFocus className={input} />
       </label>
       <label className="block">

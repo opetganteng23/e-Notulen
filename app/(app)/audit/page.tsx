@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Types } from "@/lib/odm";
 import { punya, requirePageUser } from "@/lib/auth";
 import { DokumenFinal, Rapat, Unit, poinOf } from "@/models";
-import { Card, LinkButton, PageHeader, StatusBadge } from "@/components/ui";
+import { Button, Card, LinkButton, PageHeader, StatusBadge } from "@/components/ui";
+import { Ikon } from "@/components/icons";
 import { dateToWibYmd, fmtTanggalPendek, wibToDate } from "@/lib/time";
 import { statusTerkini } from "@/lib/tindak";
 import { scopeRapat } from "@/lib/rapat";
@@ -52,12 +53,12 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
           <button className="min-h-11 sm:min-h-10 self-end rounded-md bg-brand px-4 text-sm font-medium text-white">Terapkan</button>
         </form>
       </Card>
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
-        <div className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{rapat.length}</div><div className="text-xs text-slate-600">RTM pada periode</div></div>
-        <div className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{closed.length}</div><div className="text-xs text-slate-600">Closed (siap audit)</div></div>
-        {Object.entries(rekap).map(([k, v]) => <div key={k} className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{v}</div><div className="text-xs text-slate-600">Tindak lanjut {k}</div></div>)}
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-5">
+        <div className="rounded-md border border-slate-200 bg-white p-4"><div className="text-3xl font-bold tracking-tight text-brand">{rapat.length}</div><div className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">RTM pada periode</div></div>
+        <div className="rounded-md border border-slate-200 bg-white p-4"><div className="text-3xl font-bold tracking-tight text-brand">{closed.length}</div><div className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Closed (siap audit)</div></div>
+        {Object.entries(rekap).map(([k, v]) => <div key={k} className="rounded-md border border-slate-200 bg-white p-4"><div className="text-3xl font-bold tracking-tight text-brand">{v}</div><div className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Tindak lanjut {k}</div></div>)}
       </div>
-      <Card title={`Rapat ${fmtTanggalPendek(dari)} sampai ${fmtTanggalPendek(sampai)}`} actions={closed.length ? <LinkButton href={`/api/audit/zip?${q}`}>Unduh ZIP periode ini</LinkButton> : undefined}>
+      <Card title={`Rapat ${fmtTanggalPendek(dari)} sampai ${fmtTanggalPendek(sampai)}`} actions={closed.length ? <LinkButton href={`/api/audit/zip?${q}`}><Ikon nama="unduh" size={18} />Unduh ZIP periode ini</LinkButton> : <span className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">Belum ada rapat Closed pada periode ini</span><Button disabled><Ikon nama="unduh" size={18} />Unduh ZIP periode ini</Button></span>}>
         {!rapat.length ? <p className="py-6 text-center text-sm text-slate-500">Tidak ada rapat pada periode ini.</p> : (
           <ul className="divide-y divide-slate-100">
             {rapat.map((r) => {
@@ -70,7 +71,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
                   </div>
                   <div className="flex items-center gap-3">
                     <StatusBadge status={r.status} />
-                    {d?.pdfFinalKey ? <a className="inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline" href={`/api/rapat/${r._id}/pdf?versi=${d.versi}&dl=1`}>Unduh PDF</a> : <span className="text-xs text-slate-400">belum final</span>}
+                    {d?.pdfFinalKey ? <a className="inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline" href={`/api/rapat/${r._id}/pdf?versi=${d.versi}&dl=1`}>Unduh PDF</a> : <span className="text-xs text-slate-500">Belum final</span>}
                   </div>
                 </li>
               );

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Types } from "@/lib/odm";
-import { punya, requirePageUser } from "@/lib/auth";
+import { getUser, punya, requirePageUser } from "@/lib/auth";
 import { Rapat, User, Kehadiran, SurveyRespon, SurveyToken, Log, DokumenFinal, Masukan, poinOf } from "@/models";
-import { Alert, Badge, Card, LinkButton, PageHeader, StatusBadge, cx } from "@/components/ui";
+import { Alert, Badge, Card, LinkButton, StatusBadge, cx } from "@/components/ui";
+import { LABEL_STATUS, labelPeran, type StatusRapat } from "@/lib/klasifikasi";
 import { Ikon } from "@/components/icons";
 import { Stepper } from "@/components/rapat/Stepper";
 import { RapatActions } from "@/components/rapat/RapatActions";
@@ -11,6 +12,7 @@ import { NotulensiEditor, type PoinC } from "@/components/rapat/NotulensiEditor"
 import { HadirPanel } from "@/components/rapat/HadirPanel";
 import { FotoPanel } from "@/components/rapat/FotoPanel";
 import { QrPanel } from "@/components/rapat/QrPanel";
+import { KelolaMenu, type ItemKelola } from "@/components/rapat/KelolaMenu";
 import { LiveCount } from "@/components/rapat/LiveCount";
 import { bolehDataPribadi, bolehEdit, bolehLihat, checklist, hitungBukti, isAdminUnit, isNotulis, isPenyetuju } from "@/lib/rapat";
 import { cekOtomatis } from "@/lib/status";
@@ -26,6 +28,15 @@ const TABS = [
   { k: "dokumen", l: "Dokumen", ikon: "dokumen" },
 ] as const;
 const KELOLA_JUDUL: Record<string, string> = { qr: "QR presensi", survey: "Survey kepuasan", log: "Log aktivitas" };
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const u = await getUser();
+  if (!u || !Types.ObjectId.isValid(id)) return { title: "Ruang rapat" };
+  const r = await Rapat.findById(id).lean();
+  if (!r || !(await bolehLihat(u, r))) return { title: "Ruang rapat" };
+  return { title: r.namaRtm };
+}
 
 export default async function RuangRapat({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { id } = await params;
@@ -81,7 +92,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
     const bolehPdf = bolehDataPribadi(u, r);
     const sg = (dok?.signers ?? []) as { _id: unknown; peran: string; nama?: string; status: string }[];
     konten = !dok ? (
-      <Alert>Dokumen PDF dibuat otomatis setelah penyetuju menyetujui notulensi. Status rapat saat ini: <b>{r.status}</b>.</Alert>
+      <Alert>Dokumen PDF dibuat otomatis setelah penyetuju menyetujui notulensi. Status rapat saat ini: <b>{LABEL_STATUS[r.status as StatusRapat] ?? r.status}</b>.</Alert>
     ) : (
       <div className="space-y-4">
         <div className="rounded-md border border-slate-200 p-3">
@@ -91,7 +102,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
         <ul className="divide-y divide-slate-200 rounded-md border border-slate-200">
           {sg.map((s) => (
             <li key={String(s._id)} className="flex items-center justify-between gap-3 p-3 text-sm">
-              <div className="min-w-0"><div className="truncate font-medium">{s.nama}</div><div className="text-xs capitalize text-slate-500">{s.peran}</div></div>
+              <div className="min-w-0"><div className="truncate font-medium">{s.nama}</div><div className="text-xs text-slate-500">{labelPeran(s.peran)}</div></div>
               <Badge tone={s.status === "signed" ? "green" : s.status === "rejected" ? "red" : "amber"}>{s.status === "signed" ? "Sudah tanda tangan" : s.status === "rejected" ? "Menolak" : "Menunggu"}</Badge>
             </li>
           ))}
@@ -162,31 +173,41 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
     );
   }
 
+  const meta = [
+    `${fmtHariTanggal(r.mulai)} · ${fmtJam(r.mulai)}-${fmtJam(r.selesai)} WIB`,
+    `Tempat: ${tempat || "-"}`,
+    `Notulis: ${notulis?.nama ?? "-"}`,
+    `Penyetuju: ${penyetuju?.nama ?? "-"}`,
+    ...(r.nomorDokumen ? [`${r.nomorDokumen} v${r.versiAktif}`] : []),
+  ];
+  const kelola: ItemKelola[] = [
+    ...(lihatQr ? [{ href: `/rapat/${id}?tab=qr`, label: "QR presensi", ikon: "qr" as const }] : []),
+    ...(punya(u, "admin", "notulis", "penyetuju", "auditor") ? [{ href: `/rapat/${id}?tab=survey`, label: "Survey kepuasan", ikon: "survey" as const }] : []),
+    ...(lihatLog ? [{ href: `/rapat/${id}?tab=log`, label: "Log aktivitas", ikon: "riwayat" as const }] : []),
+    ...(isAdminUnit(u, r) && ["draft", "berlangsung"].includes(r.status) ? [{ href: `/rapat/${id}/edit`, label: "Ubah identitas", ikon: "ubah" as const, pisah: true }] : []),
+    ...(isAdminUnit(u, r) ? [{ href: `/rapat/new?dari=${id}`, label: "Duplikat sebagai template", ikon: "tambah" as const }] : []),
+  ];
+
   return (
     <div className="mx-auto max-w-[1500px]">
-      <PageHeader
-        back={{ href: "/dashboard", label: "Dashboard" }}
-        title={<span className="flex flex-wrap items-center gap-2">{r.namaRtm} <StatusBadge status={r.status} /></span>}
-        subtitle={`${fmtHariTanggal(r.mulai)} · ${fmtJam(r.mulai)}-${fmtJam(r.selesai)} WIB · ${tempat || "-"} · Notulis: ${notulis?.nama ?? "-"} · Penyetuju: ${penyetuju?.nama ?? "-"}${r.nomorDokumen ? ` · ${r.nomorDokumen} v${r.versiAktif}` : ""}`}
-        actions={
-          (lihatQr || lihatLog || isAdminUnit(u, r) || punya(u, "admin", "notulis", "penyetuju", "auditor")) ? (
-            <details className="group relative">
-              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 sm:min-h-10">
-                <Ikon nama="atur" size={18} />Kelola<Ikon nama="buka" size={16} className="transition group-open:rotate-180" />
-              </summary>
-              <div className="absolute right-0 z-20 mt-1 w-64 rounded-md border border-slate-200 bg-white py-1 shadow-lg">
-                {lihatQr && <Link href={`/rapat/${id}?tab=qr`} className="flex min-h-11 items-center gap-3 px-4 text-sm hover:bg-slate-50"><Ikon nama="qr" size={18} />QR presensi</Link>}
-                {punya(u, "admin", "notulis", "penyetuju", "auditor") && <Link href={`/rapat/${id}?tab=survey`} className="flex min-h-11 items-center gap-3 px-4 text-sm hover:bg-slate-50"><Ikon nama="survey" size={18} />Survey kepuasan</Link>}
-                {lihatLog && <Link href={`/rapat/${id}?tab=log`} className="flex min-h-11 items-center gap-3 px-4 text-sm hover:bg-slate-50"><Ikon nama="riwayat" size={18} />Log aktivitas</Link>}
-                {isAdminUnit(u, r) && ["draft", "berlangsung"].includes(r.status) && <Link href={`/rapat/${id}/edit`} className="flex min-h-11 items-center gap-3 border-t border-slate-100 px-4 text-sm hover:bg-slate-50"><Ikon nama="ubah" size={18} />Ubah identitas</Link>}
-                {isAdminUnit(u, r) && <Link href={`/rapat/new?dari=${id}`} className="flex min-h-11 items-center gap-3 px-4 text-sm hover:bg-slate-50"><Ikon nama="tambah" size={18} />Duplikat sebagai template</Link>}
-              </div>
-            </details>
-          ) : undefined
-        }
-      />
+      <header className="mb-4 sm:mb-6">
+        <Link href="/dashboard" className="mb-1 inline-flex min-h-11 items-center gap-1 text-sm text-slate-600 hover:text-brand"><Ikon nama="kembali" size={16} />Dashboard</Link>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="flex min-w-0 flex-wrap items-center gap-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl"><span className="min-w-0 break-words">{r.namaRtm}</span> <StatusBadge status={r.status} /></h1>
+          {kelola.length > 0 && <div className="shrink-0"><KelolaMenu items={kelola} /></div>}
+        </div>
+        <p className="mt-1 hidden text-sm text-slate-600 sm:block">{meta.join(" · ")}</p>
+        <details className="group mt-1 sm:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm text-slate-600">
+            <span className="min-w-0 truncate">{meta[0]}</span>
+            <span className="shrink-0 font-medium text-brand">Detail</span>
+            <Ikon nama="buka" size={16} className="shrink-0 text-brand transition group-open:rotate-180" />
+          </summary>
+          <ul className="space-y-0.5 pb-1 text-sm text-slate-600">{meta.slice(1).map((m) => <li key={m}>{m}</li>)}</ul>
+        </details>
+      </header>
       <div className="mb-4"><Stepper status={r.status} /></div>
-      <div className={cx("grid gap-4", tab === "notulensi" ? "2xl:grid-cols-[minmax(0,1fr)_300px]" : "lg:grid-cols-[minmax(0,1fr)_300px]")}>
+      <div className="grid items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           {KELOLA_JUDUL[tab] ? (
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -205,7 +226,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
           )}
           <div className="rounded-md border border-slate-200 bg-white p-3 sm:p-4">{konten}</div>
         </div>
-        <aside className={cx("space-y-4", tab === "notulensi" && "md:grid md:grid-cols-2 md:gap-4 md:space-y-0 2xl:block 2xl:space-y-4")}>
+        <aside className="grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-1">
           {lihatQr && ["draft", "berlangsung"].includes(r.status) && tab !== "qr" && (
             <Card title="QR presensi">
               <QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} jadwal={jadwal} kecil />

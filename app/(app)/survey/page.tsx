@@ -66,10 +66,10 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
         </form>
       </Card>
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <div className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{rk.jumlahRapat}</div><div className="text-xs text-slate-600">Rapat dengan survey</div></div>
-        <div className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{rk.responden} / {rk.totalHadir}</div><div className="text-xs text-slate-600">Responden / kehadiran</div></div>
-        <div className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{rk.indeks !== null ? `${rk.indeks}%` : "-"}</div><div className="text-xs text-slate-600">Indeks kepuasan</div></div>
-        <div className="rounded-md border bg-white p-3"><div className="text-2xl font-semibold">{rk.perRapat.filter((r) => r.responden >= MIN_RESPONDEN).length}</div><div className="text-xs text-slate-600">Rapat dengan rincian (≥ {MIN_RESPONDEN} responden)</div></div>
+        <div className="rounded-md border border-slate-200 bg-white p-4"><div className="text-3xl font-bold tracking-tight text-brand">{rk.jumlahRapat}</div><div className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Rapat dengan survey</div></div>
+        <div className="rounded-md border border-slate-200 bg-white p-4"><div className="text-3xl font-bold tracking-tight text-brand">{rk.responden} / {rk.totalHadir}</div><div className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Responden / kehadiran</div></div>
+        <div className="rounded-md border border-slate-200 bg-white p-4"><div className="text-3xl font-bold tracking-tight text-brand">{rk.indeks !== null ? `${rk.indeks}%` : "-"}</div><div className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Indeks kepuasan</div></div>
+        <div className="rounded-md border border-slate-200 bg-white p-4"><div className="text-3xl font-bold tracking-tight text-brand">{rk.perRapat.filter((r) => r.responden >= MIN_RESPONDEN).length}</div><div className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Rapat dengan rincian (≥ {MIN_RESPONDEN} responden)</div></div>
       </div>
       {!rk.tampil ? (
         <Card><div role="status" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><b>Rincian periode ini disembunyikan demi anonimitas.</b> {pesanAnonimitas(rk.responden)}</div></Card>
@@ -108,15 +108,16 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
             ))}
           </ul>
           <div className="hidden md:block">
-            <table className="w-full text-sm">
-              <thead><tr className="border-b text-left text-xs uppercase text-slate-500"><th className="py-2 pr-2">Rapat</th><th className="py-2 pr-2">Responden</th><th className="py-2 pr-2">Indeks</th><th className="py-2">Masukan (tanpa nama)</th></tr></thead>
+            <table className="w-full table-fixed border-collapse text-sm">
+              <colgroup><col style={{ width: "30%" }} /><col style={{ width: "13%" }} /><col style={{ width: "19%" }} /><col style={{ width: "38%" }} /></colgroup>
+              <thead><tr className="border-b border-slate-300 bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-600"><th scope="col" className="px-3 py-2.5">Rapat</th><th scope="col" className="px-3 py-2.5">Responden</th><th scope="col" className="px-3 py-2.5">Indeks</th><th scope="col" className="px-3 py-2.5">Masukan (tanpa nama)</th></tr></thead>
               <tbody>
                 {rk.perRapat.map((r) => (
-                  <tr key={r.id} className="border-b border-slate-100 align-top">
-                    <td className="py-2 pr-2"><Link className="text-brand" href={`/rapat/${r.id}?tab=survey`}>{r.nama}</Link></td>
-                    <td className="py-2 pr-2 whitespace-nowrap">{r.responden} / {r.hadir}</td>
-                    <td className="py-2 pr-2">{r.indeks !== null ? `${r.indeks}%` : <span className="text-xs text-slate-500" title={pesanAnonimitas(r.responden)}>Disembunyikan: kurang dari {MIN_RESPONDEN} responden agar jawaban tidak bisa ditebak</span>}</td>
-                    <td className="py-2 text-xs text-slate-600">{r.masukan.length ? <ul className="list-disc pl-4">{r.masukan.map((m, i) => <li key={i}>{m}</li>)}</ul> : "-"}</td>
+                  <tr key={r.id} className="border-b border-slate-200 align-top last:border-0 hover:bg-brand-soft/50">
+                    <td className="break-words px-3 py-2.5"><Link className="font-medium text-brand hover:underline" href={`/rapat/${r.id}?tab=survey`}>{r.nama}</Link></td>
+                    <td className="px-3 py-2.5">{r.responden} / {r.hadir}</td>
+                    <td className="px-3 py-2.5">{r.indeks !== null ? <b>{r.indeks}%</b> : <span className="text-xs text-slate-500" title={pesanAnonimitas(r.responden)}>Disembunyikan: kurang dari {MIN_RESPONDEN} responden</span>}</td>
+                    <td className="px-3 py-2.5 text-xs text-slate-600">{r.masukan.length ? <ul className="list-disc space-y-0.5 pl-4">{r.masukan.map((m, i) => <li key={i} className="break-words">{m}</li>)}</ul> : "-"}</td>
                   </tr>
                 ))}
               </tbody>

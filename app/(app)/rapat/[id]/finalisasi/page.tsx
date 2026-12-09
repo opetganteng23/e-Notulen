@@ -1,3 +1,4 @@
+import { LABEL_STATUS, type StatusRapat } from "@/lib/klasifikasi";
 import { notFound } from "next/navigation";
 import { Types } from "@/lib/odm";
 import { requirePageUser } from "@/lib/auth";
@@ -36,10 +37,10 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
       <PageHeader back={{ href: `/rapat/${id}`, label: r.namaRtm }} title={<span className="flex flex-wrap items-center gap-2">{r.namaRtm} · Finalisasi <StatusBadge status={r.status} /></span>} subtitle={dok ? `${dok.nomorDokumen} · versi ${dok.versi} · ${dok.halaman} halaman` : undefined} />
       <div className="mb-4"><Stepper status={r.status} /></div>
       {!dok ? (
-        <Alert>PDF final dibuat otomatis setelah penyetuju menyetujui notulensi. Status saat ini: {r.status}.</Alert>
+        <Alert>PDF final dibuat otomatis setelah penyetuju menyetujui notulensi. Status saat ini: {LABEL_STATUS[r.status as StatusRapat] ?? r.status}.</Alert>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-3">
-          <Card title="1. Dokumen PDF" className="lg:col-span-1">
+        <div className="grid items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+          <Card title="1. Dokumen PDF">
             <div className="space-y-3 text-sm">
               <div className="rounded-md bg-slate-50 p-3">
                 <div className="font-semibold">{dok.nomorDokumen} · v{dok.versi}</div>
@@ -90,7 +91,7 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
             {r.status === "menunggu_ttd" && !saya && <p className="text-xs text-slate-500">Undangan tanda tangan dikirim lewat email. Penanda tangan juga bisa login dan membuka halaman ini.</p>}
             {r.status === "closed" && dok.sumberFinal === "esign" && <Alert tone="success">Semua tanda tangan lengkap. Rapat Closed otomatis.</Alert>}
           </Card>
-          <Card title="3. Closed / arsip">
+          <Card title="3. Closed / arsip" className="lg:col-span-2 2xl:col-span-1">
             <div className="space-y-3 text-sm">
               {r.status === "closed" ? (
                 <Alert tone="success">Closed {dok.closedAt && fmtWaktu(dok.closedAt)} · {dok.diverifikasiOleh}. Isi rapat terkunci; perubahan hanya lewat &quot;Buka revisi&quot; oleh admin.</Alert>
@@ -121,14 +122,14 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
           </Card>
         </div>
       )}
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
         {doks.length > 1 && (
           <Card title="Riwayat versi">
             <ul className="space-y-2 text-sm">
               {doks.map((d) => (
                 <li key={String(d._id)} className="flex flex-wrap items-center justify-between gap-2">
                   <span>v{d.versi} · {d.nomorDokumen}</span>
-                  <span className="flex items-center gap-2"><Badge tone={d.status === "berlaku" ? "green" : d.status === "menunggu_ttd" ? "amber" : "slate"}>{d.status}</Badge>{bolehPdf && <a className="text-brand hover:underline" href={pdfUrl(d.versi)} target="_blank" rel="noreferrer">PDF</a>}</span>
+                  <span className="flex items-center gap-2"><Badge tone={d.status === "berlaku" ? "green" : d.status === "menunggu_ttd" ? "amber" : "slate"}>{({ berlaku: "Berlaku", menunggu_ttd: "Menunggu TTD", diganti: "Diganti" } as Record<string, string>)[d.status] ?? d.status.charAt(0).toUpperCase() + d.status.slice(1)}</Badge>{bolehPdf && <a className="text-brand hover:underline" href={pdfUrl(d.versi)} target="_blank" rel="noreferrer">PDF</a>}</span>
                 </li>
               ))}
             </ul>

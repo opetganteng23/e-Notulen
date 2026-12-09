@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Poppins } from "next/font/google";
 import { getUser } from "@/lib/auth";
 import { LandingNav } from "@/components/landing/LandingNav";
 import { VerifyForm } from "@/components/landing/VerifyForm";
 
-const poppins = Poppins({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], display: "swap" });
 
 export const metadata: Metadata = {
   title: { absolute: "e-Notulen AILO | Notulensi Rapat Tinjauan Manajemen Digital" },
@@ -72,7 +70,7 @@ export default async function Home() {
   const tahun = new Date().getFullYear();
 
   return (
-    <div className={`lp-root ${poppins.className} min-h-dvh bg-cloud text-slate-600 antialiased`}>
+    <div className={`lp-root min-h-dvh bg-cloud text-slate-600 antialiased`}>
       <LandingNav masuk={masuk} />
 
       <main>
@@ -116,12 +114,12 @@ export default async function Home() {
             </div>
 
             {/* Ilustrasi: ruang rapat digital */}
-            <div aria-hidden className="relative mx-auto w-full max-w-[460px] pb-14 pt-12 lg:max-w-none lg:pl-6">
+            <div aria-hidden className="relative mx-auto w-full max-w-[460px] pb-[6.5rem] pt-[5.75rem] sm:pb-14 sm:pt-12 lg:max-w-none lg:pl-6">
               <div className={`relative mx-auto w-[min(420px,92%)] rounded-xl border border-slate-200 bg-white ${SHADOW}`}>
                 <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
                   <div className="min-w-0">
                     <div className="text-[0.62rem] font-semibold uppercase tracking-wider text-ailo">Ruang Rapat</div>
-                    <div className="truncate text-sm font-semibold text-slate-900">RTM Semester II 2026</div>
+                    <div className="text-sm font-semibold leading-snug text-slate-900">RTM Semester II 2026</div>
                     <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[0.66rem] text-slate-500">
                       <span className="flex items-center gap-1"><Ico d={I.calendar} size={11} />8 Des 2026 · 09.00</span>
                       <span className="flex items-center gap-1"><Ico d={I.pin} size={11} />R. Rapat CoE</span>
@@ -318,7 +316,7 @@ export default async function Home() {
         <section className="pb-16 text-center sm:pb-24">
           <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
             <h2 className="text-[1.6rem] font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">{u ? `Selamat datang kembali, ${u.nama.split(" ")[0]}` : "Siap merapikan notulensi RTM?"}</h2>
-            <p className="mt-2.5">{u ? "Lanjutkan rapat dan tindak lanjut Anda di dashboard." : "Masuk dengan akun yang diberikan admin untuk mulai menjadwalkan rapat."}</p>
+            <p className="mt-2.5">{u ? "Lanjutkan rapat dan tindak lanjut Anda di dashboard." : "Masuk dengan akun Anda, atau daftar akun staf (aktif setelah disetujui admin) untuk mulai menjadwalkan rapat."}</p>
             <div className="mt-7 flex justify-center">
               <Link href={masuk.href} className="lp-btn lp-btn-primary lp-btn-lg w-full sm:w-auto">
                 {masuk.label}

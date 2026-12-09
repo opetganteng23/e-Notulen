@@ -124,20 +124,20 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
   }
 
   return (
-    <div className="space-y-5">
+    <div className="@container space-y-5">
       {err && <Alert tone="error">{err}</Alert>}
       {zoom && <Alert>Rapat Zoom: unggah screenshot galeri peserta sebagai bukti foto.</Alert>}
       {editable && (
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 @md:grid-cols-2">
           <label className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-slate-300 bg-white p-5 text-center text-sm hover:border-brand">
-            <span className="text-2xl">📷</span>
-            <span className="font-medium">Ambil / pilih foto</span>
+            <Ikon nama="foto" size={28} className="mb-1 text-brand" />
+            <span className="font-semibold text-slate-800">Ambil / pilih foto</span>
             <span className="text-xs text-slate-500">JPG, PNG, HEIC · bisa banyak sekaligus · otomatis dikompres</span>
             <input type="file" accept="image/*,.heic,.heif" multiple className="sr-only" onChange={(e) => { unggah(e.target.files, "foto"); e.target.value = ""; }} />
           </label>
           <label className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-slate-300 bg-white p-5 text-center text-sm hover:border-brand">
-            <span className="text-2xl">📎</span>
-            <span className="font-medium">Unggah materi (PDF/PPT)</span>
+            <Ikon nama="berkas" size={28} className="mb-1 text-brand" />
+            <span className="font-semibold text-slate-800">Unggah materi (PDF/PPT)</span>
             <span className="text-xs text-slate-500">Maks. 4 MB per file · PDF digabung ke PDF final</span>
             <input type="file" accept=".pdf,.ppt,.pptx,application/pdf" multiple className="sr-only" onChange={(e) => { unggah(e.target.files, "materi"); e.target.value = ""; }} />
           </label>
@@ -149,7 +149,7 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
         {!foto.length ? (
           <p className="text-sm text-slate-500">Belum ada foto. Minimal 1 foto wajib sebelum review.</p>
         ) : (
-          <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-3 @sm:grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-4">
             {foto.map((f, i) => (
               <li
                 key={f.id}
@@ -183,7 +183,7 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
         {!materi.length ? (
           <p className="text-sm text-slate-500">Belum ada materi.</p>
         ) : (
-          <ul className="divide-y rounded-md border border-slate-200 bg-white text-sm">
+          <ul className="divide-y divide-slate-200 rounded-md border border-slate-200 bg-white text-sm">
             {materi.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-2 p-3">
                 <a href={`/api/file/lampiran/${m.id}`} target="_blank" className="min-w-0 truncate text-brand hover:underline" rel="noreferrer">{m.namaFile}</a>

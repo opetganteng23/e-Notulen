@@ -39,3 +39,5 @@ export const LABEL_STATUS: Record<StatusRapat, string> = {
 };
 export const ROLES = ["admin", "notulis", "penyetuju", "pic", "auditor"] as const;
 export type Role = (typeof ROLES)[number];
+export const LABEL_PERAN: Record<string, string> = { admin: "Admin", notulis: "Notulis", penyetuju: "Penyetuju", pic: "PIC", auditor: "Auditor", peserta: "Peserta" };
+export const labelPeran = (r: string) => LABEL_PERAN[r] ?? r.charAt(0).toUpperCase() + r.slice(1);

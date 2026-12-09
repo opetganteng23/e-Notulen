@@ -83,15 +83,15 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
       <PageHeader
         title="Rapat Tinjauan Manajemen"
         subtitle="Satu rapat = satu paket bukti: notulensi, daftar hadir, foto, survey, dan PDF bertanda tangan."
-        actions={punya(u, "admin") ? <LinkButton href="/rapat/new"><Ikon nama="tambah" size={18} />Buat rapat</LinkButton> : undefined}
+        actions={punya(u, "admin") ? <LinkButton href="/rapat/new" className="whitespace-nowrap"><Ikon nama="tambah" size={18} />Buat rapat</LinkButton> : undefined}
       />
       {sp.err === "akses" && <div className="mb-4"><Alert tone="error">Anda tidak punya akses ke halaman itu.</Alert></div>}
 
-      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 sm:gap-3">
+      <div className="-mx-4 mb-4 grid auto-cols-[minmax(7.5rem,1fr)] grid-flow-col gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid-flow-row sm:grid-cols-5 sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0" aria-label="Jumlah rapat per status">
         {STATUS_RAPAT.map((s) => (
-          <Link key={s} href={tautan({ status: sp.status === s ? undefined : s })} className={cx("rounded-md border bg-white p-4 transition hover:border-brand", sp.status === s ? "border-brand ring-2 ring-brand/20" : "border-slate-200")}>
+          <Link key={s} href={tautan({ status: sp.status === s ? undefined : s })} className={cx("rounded-md border bg-white p-3 transition hover:border-brand md:p-4", sp.status === s ? "border-brand ring-2 ring-brand/20" : "border-slate-200")}>
             <div className="text-3xl font-bold tracking-tight text-brand">{jumlah(s)}</div>
-            <div className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">{LABEL_STATUS[s]}</div>
+            <div className="mt-0.5 whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-slate-500">{LABEL_STATUS[s]}</div>
           </Link>
         ))}
       </div>
@@ -119,49 +119,74 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
             <p className="py-8 text-center text-sm text-slate-500">{periode || sp.status || sp.q ? "Tidak ada rapat yang cocok dengan filter." : "Belum ada rapat."}</p>
           ) : (
             <>
-              {/* Kartu: HP & tablet */}
-              <ul className="space-y-3 md:hidden">
-                {rapat.map((r) => {
-                  const a = aksi(r);
-                  return (
-                    <li key={String(r._id)} className="rounded-md border border-slate-200 p-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <Link href={`/rapat/${r._id}`} className="font-medium text-slate-900 hover:text-brand">{r.namaRtm}</Link>
-                        <StatusBadge status={r.status} />
-                      </div>
-                      <div className="mt-1 text-xs text-slate-500">{fmtTanggalPendek(r.mulai)} · {r.agenda?.slice(0, 60)}</div>
-                      <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-                        <Badge tone={r.poin.length ? "green" : "slate"}>Notulensi {r.poin.length ? "ada" : "kosong"}</Badge>
-                        <Badge>Hadir {cnt(hadir, r._id)}</Badge>
-                        <Badge tone={cnt(foto, r._id) ? "slate" : "amber"}>Foto {cnt(foto, r._id)}</Badge>
-                        <Badge>Survey {cnt(survey, r._id)}</Badge>
-                        <Badge tone={r.status === "closed" ? "green" : "slate"}>{ttdInfo(r)}</Badge>
-                      </div>
-                      <LinkButton href={a.href} variant="secondary" className="mt-3 w-full">{a.label}</LinkButton>
-                    </li>
-                  );
-                })}
-              </ul>
-              {/* Tabel: desktop */}
-              <div className="scroll-x hidden md:block">
-                <table className="w-full text-sm">
+              {/* Lebar kartu daftar berubah mengikuti sidebar dan panel samping, jadi pakai container query */}
+              <div className="@container">
+                {/* Kartu: ruang sempit (HP, tablet, laptop dengan panel samping) */}
+                <ul className="space-y-3 @2xl:hidden">
+                  {rapat.map((r) => {
+                    const a = aksi(r);
+                    return (
+                      <li key={String(r._id)} className="rounded-md border border-slate-200 p-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <Link href={`/rapat/${r._id}`} className="min-w-0 break-words font-medium text-slate-900 hover:text-brand">{r.namaRtm}</Link>
+                          <StatusBadge status={r.status} />
+                        </div>
+                        <div className="mt-1 line-clamp-2 text-xs text-slate-500">{fmtTanggalPendek(r.mulai)}{r.agenda && ` · ${r.agenda}`}</div>
+                        <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                          <Badge tone={r.poin.length ? "green" : "slate"}>Notulensi {r.poin.length ? "ada" : "kosong"}</Badge>
+                          <Badge>Hadir {cnt(hadir, r._id)}</Badge>
+                          <Badge tone={cnt(foto, r._id) ? "slate" : "amber"}>Foto {cnt(foto, r._id)}</Badge>
+                          <Badge>Survey {cnt(survey, r._id)}</Badge>
+                          <Badge tone={r.status === "closed" ? "green" : "slate"}>{ttdInfo(r)}</Badge>
+                        </div>
+                        <LinkButton href={a.href} variant="secondary" className="mt-3 w-full">{a.label}</LinkButton>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {/* Tabel: ruang lebar, kolom proporsional tanpa scroll horizontal */}
+                <table className="hidden w-full table-fixed border-collapse text-sm @2xl:table">
+                  <colgroup>
+                    <col style={{ width: "34%" }} />
+                    <col style={{ width: "13%" }} />
+                    <col style={{ width: "15%" }} />
+                    <col style={{ width: "24%" }} />
+                    <col style={{ width: "14%" }} />
+                  </colgroup>
                   <thead>
-                    <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
-                      <th className="py-2 pr-3">Rapat</th><th className="py-2 pr-3">Tanggal</th><th className="py-2 pr-3">Status</th><th className="py-2 pr-3">Kelengkapan bukti</th><th className="py-2 text-right">Aksi</th>
+                    <tr className="border-b border-slate-300 bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+                      <th scope="col" className="px-3 py-2.5">Rapat</th>
+                      <th scope="col" className="px-3 py-2.5">Tanggal</th>
+                      <th scope="col" className="px-3 py-2.5">Status</th>
+                      <th scope="col" className="px-3 py-2.5">Kelengkapan bukti</th>
+                      <th scope="col" className="px-3 py-2.5 text-right">Aksi</th>
                     </tr>
                   </thead>
                   <tbody>
                     {rapat.map((r) => {
                       const a = aksi(r);
                       return (
-                        <tr key={String(r._id)} className="border-b border-slate-100 align-top last:border-0">
-                          <td className="py-3 pr-3"><Link href={`/rapat/${r._id}`} className="font-medium hover:text-brand">{r.namaRtm}</Link><div className="max-w-xs truncate text-xs text-slate-500">{r.agenda}</div></td>
-                          <td className="whitespace-nowrap py-3 pr-3">{fmtTanggalPendek(r.mulai)}</td>
-                          <td className="py-3 pr-3"><StatusBadge status={r.status} /></td>
-                          <td className="py-3 pr-3 text-xs text-slate-600">
-                            {r.status === "closed" ? <span className="font-medium text-emerald-700">Lengkap</span> : `Notulensi ${r.poin.length ? "ada" : "kosong"} · Hadir ${cnt(hadir, r._id)} · Foto ${cnt(foto, r._id)} · Survey ${cnt(survey, r._id)} · ${ttdInfo(r)}`}
+                        <tr key={String(r._id)} className="border-b border-slate-200 align-top last:border-0 hover:bg-brand-soft/50">
+                          <td className="px-3 py-3">
+                            <Link href={`/rapat/${r._id}`} className="break-words font-medium text-slate-900 hover:text-brand">{r.namaRtm}</Link>
+                            {r.agenda && <div className="mt-0.5 truncate text-xs text-slate-500" title={r.agenda}>{r.agenda}</div>}
                           </td>
-                          <td className="py-3 text-right"><Link href={a.href} className="whitespace-nowrap font-medium text-brand hover:underline">{a.label}</Link></td>
+                          <td className="px-3 py-3 text-slate-700">{fmtTanggalPendek(r.mulai)}</td>
+                          <td className="px-3 py-3"><StatusBadge status={r.status} /></td>
+                          <td className="px-3 py-3 text-xs text-slate-600">
+                            {r.status === "closed" ? (
+                              <span className="font-medium text-emerald-700">Lengkap</span>
+                            ) : (
+                              <div className="flex flex-wrap gap-1">
+                                <Badge tone={r.poin.length ? "green" : "slate"}>Notulensi {r.poin.length ? "ada" : "kosong"}</Badge>
+                                <Badge>Hadir {cnt(hadir, r._id)}</Badge>
+                                <Badge tone={cnt(foto, r._id) ? "slate" : "amber"}>Foto {cnt(foto, r._id)}</Badge>
+                                <Badge>Survey {cnt(survey, r._id)}</Badge>
+                                <Badge>{ttdInfo(r)}</Badge>
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-3 py-3 text-right"><Link href={a.href} className="font-medium text-brand hover:underline">{a.label}</Link></td>
                         </tr>
                       );
                     })}

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { Alert, Badge, Button, cx } from "@/components/ui";
 import { api } from "@/lib/api-client";
 
@@ -109,7 +109,8 @@ export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan }: { ra
         </form>
       )}
 
-      <ul className="space-y-2 md:hidden">
+      <div className="@container">
+      <ul className="space-y-2 @2xl:hidden">
         {list.map((h, i) => (
           <li key={h.id} className="rounded-md border border-slate-200 bg-white p-3">
             <div className="flex items-start justify-between gap-2">
@@ -129,24 +130,58 @@ export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan }: { ra
           </li>
         ))}
       </ul>
-      <div className="scroll-x hidden md:block">
-        <table className="w-full text-sm">
-          <thead><tr className="border-b text-left text-xs uppercase text-slate-500"><th className="py-2 pr-2">No</th><th className="py-2 pr-2">Nama</th><th className="py-2 pr-2">NIP/ID</th><th className="py-2 pr-2">Jabatan / Unit</th><th className="py-2 pr-2">Jam</th><th className="py-2 pr-2">TTD</th><th className="py-2 pr-2">Sumber</th>{admin && bolehTambah && <th />}</tr></thead>
-          <tbody>
-            {list.map((h, i) => (
-              <tr key={h.id} className={cx("border-b border-slate-100 align-top", h.perangkatSama && "bg-red-50/40")}>
-                <td className="py-2 pr-2">{i + 1}</td>
-                <td className="py-2 pr-2 font-medium">{h.nama}{h.perangkatSama && <div className="text-xs font-normal text-red-600">perangkat sama dengan entri lain</div>}{formAksi(h)}</td>
-                <td className="py-2 pr-2">{h.idNomor || "-"}</td>
-                <td className="py-2 pr-2">{h.jabatan}{h.unit && ` / ${h.unit}`}</td>
-                <td className="py-2 pr-2">{jam(h.checkInAt)}</td>
-                <td className="py-2 pr-2">{h.ttd ? <img src={`/api/file/ttd/${h.id}`} alt="TTD" className="h-6" /> : "-"}</td>
-                <td className="py-2 pr-2"><Badge tone={h.sumber === "manual" ? "amber" : "blue"}>{h.sumber === "manual" ? "Manual" : "QR"}</Badge></td>
-                {admin && bolehTambah && <td className="whitespace-nowrap py-2 text-right text-sm"><button className="mr-3 text-brand" onClick={() => setAksi({ id: h.id, mode: "koreksi" })}>Koreksi</button><button className="text-red-600" onClick={() => setAksi({ id: h.id, mode: "hapus" })}>Hapus</button></td>}
+      <table className="hidden w-full table-fixed border-collapse text-sm @2xl:table">
+        <colgroup>
+          <col style={{ width: "5%" }} />
+          <col style={{ width: "24%" }} />
+          <col style={{ width: "14%" }} />
+          <col style={{ width: "23%" }} />
+          <col style={{ width: "8%" }} />
+          <col style={{ width: "10%" }} />
+          <col style={{ width: "9%" }} />
+          {admin && bolehTambah && <col />}
+        </colgroup>
+        <thead>
+          <tr className="border-b border-slate-300 bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+            <th scope="col" className="px-2 py-2.5 text-center">No</th>
+            <th scope="col" className="px-2 py-2.5">Nama</th>
+            <th scope="col" className="px-2 py-2.5">NIP/ID</th>
+            <th scope="col" className="px-2 py-2.5">Jabatan / unit</th>
+            <th scope="col" className="px-2 py-2.5">Jam</th>
+            <th scope="col" className="px-2 py-2.5">TTD</th>
+            <th scope="col" className="px-2 py-2.5">Sumber</th>
+            {admin && bolehTambah && <th scope="col" className="px-2 py-2.5"><span className="sr-only">Aksi</span></th>}
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((h, i) => (
+            <Fragment key={h.id}>
+              <tr className={cx("border-b border-slate-200 align-top hover:bg-brand-soft/50", h.perangkatSama ? "bg-red-50/50" : "even:bg-slate-50/70")}>
+                <td className="px-2 py-2.5 text-center text-slate-500">{i + 1}</td>
+                <td className="break-words px-2 py-2.5 font-medium text-slate-900">{h.nama}{h.perangkatSama && <div className="text-xs font-normal text-red-600">Perangkat sama dengan entri lain</div>}</td>
+                <td className="break-words px-2 py-2.5 text-slate-700">{h.idNomor || "-"}</td>
+                <td className="break-words px-2 py-2.5 text-slate-700">{h.jabatan}{h.unit && ` / ${h.unit}`}</td>
+                <td className="px-2 py-2.5 text-slate-700">{jam(h.checkInAt)}</td>
+                <td className="px-2 py-2.5">{h.ttd ? <img src={`/api/file/ttd/${h.id}`} alt={`TTD ${h.nama}`} className="h-7 max-w-full object-contain" /> : <span className="text-slate-400">-</span>}</td>
+                <td className="px-2 py-2.5"><Badge tone={h.sumber === "manual" ? "amber" : "blue"}>{h.sumber === "manual" ? "Manual" : "QR"}</Badge></td>
+                {admin && bolehTambah && (
+                  <td className="px-2 py-1.5 text-right text-sm">
+                    <div className="flex flex-col items-end">
+                      <button className="min-h-8 rounded px-2 font-medium text-brand hover:bg-brand-soft" onClick={() => setAksi({ id: h.id, mode: "koreksi" })}>Koreksi</button>
+                      <button className="min-h-8 rounded px-2 font-medium text-red-700 hover:bg-red-50" onClick={() => setAksi({ id: h.id, mode: "hapus" })}>Hapus</button>
+                    </div>
+                  </td>
+                )}
               </tr>
-            ))}
-          </tbody>
-        </table>
+              {aksi?.id === h.id && (
+                <tr className="border-b border-slate-200">
+                  <td colSpan={admin && bolehTambah ? 8 : 7} className="px-2 pb-3">{formAksi(h)}</td>
+                </tr>
+              )}
+            </Fragment>
+          ))}
+        </tbody>
+      </table>
       </div>
       {!list.length && <p className="py-6 text-center text-sm text-slate-500">Belum ada peserta yang check-in.</p>}
       {undangan.filter((x) => x.trim()).length > 0 && (

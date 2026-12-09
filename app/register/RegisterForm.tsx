@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api-client";
+import { Ikon } from "@/components/icons";
 
 const input = "w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-[0.9rem] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-ailo focus:ring-2 focus:ring-ailo/20";
 
@@ -9,6 +10,7 @@ export function RegisterForm({ next = "/dashboard" }: { next?: string }) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [selesai, setSelesai] = useState(false);
+  const [lihat, setLihat] = useState(false);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -47,16 +49,25 @@ export function RegisterForm({ next = "/dashboard" }: { next?: string }) {
         </div>
       )}
       {[
-        { n: "nama", l: "Nama Lengkap", t: "text", p: "Nama sesuai identitas", req: true, ac: "name" },
-        { n: "email", l: "Alamat Email", t: "email", p: "nama@email.com", req: true, ac: "username" },
+        { n: "nama", l: "Nama lengkap", t: "text", p: "Nama sesuai identitas", req: true, ac: "name" },
+        { n: "email", l: "Alamat email", t: "email", p: "nama@email.com", req: true, ac: "username" },
         { n: "nip", l: "NIP / ID (opsional)", t: "text", p: "Nomor induk", req: false, ac: "off" },
         { n: "jabatan", l: "Jabatan (opsional)", t: "text", p: "Contoh: Staf AILO", req: false, ac: "organization-title" },
         { n: "password", l: "Password", t: "password", p: "Minimal 8 karakter", req: true, ac: "new-password" },
-        { n: "ulang", l: "Ulangi Password", t: "password", p: "Ketik ulang password", req: true, ac: "new-password" },
+        { n: "ulang", l: "Ulangi password", t: "password", p: "Ketik ulang password", req: true, ac: "new-password" },
       ].map((x) => (
         <label key={x.n} className="block">
           <span className="mb-1 block text-[0.85rem] font-medium text-slate-700">{x.l}</span>
-          <input name={x.n} type={x.t} placeholder={x.p} required={x.req} autoComplete={x.ac} minLength={x.t === "password" ? 8 : undefined} className={input} />
+          {x.t === "password" ? (
+            <span className="relative block">
+              <input name={x.n} type={lihat ? "text" : "password"} placeholder={x.p} required={x.req} autoComplete={x.ac} minLength={8} className={`${input} pr-11`} />
+              <button type="button" onClick={() => setLihat((v) => !v)} aria-label={lihat ? "Sembunyikan password" : "Tampilkan password"} aria-pressed={lihat} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-ailo">
+                <Ikon nama={lihat ? "sembunyi" : "lihat"} size={16} />
+              </button>
+            </span>
+          ) : (
+            <input name={x.n} type={x.t} placeholder={x.p} required={x.req} autoComplete={x.ac} className={input} />
+          )}
         </label>
       ))}
       <button type="submit" disabled={busy} className="mt-1 w-full sm:col-span-2 rounded-md bg-ailo px-[18px] py-3 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(26,58,107,0.55)] transition hover:-translate-y-px hover:bg-ailo-600 disabled:translate-y-0 disabled:opacity-70">

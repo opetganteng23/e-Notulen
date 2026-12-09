@@ -6,6 +6,8 @@ import { KLASIFIKASI } from "@/lib/klasifikasi";
 import { api } from "@/lib/api-client";
 
 type Opt = { id: string; nama: string; jabatan: string };
+type Kunci = "namaRtm" | "tanggal" | "jamSelesai" | "materi" | "notulisId" | "penyetujuId";
+const URUTAN: Kunci[] = ["namaRtm", "tanggal", "jamSelesai", "materi", "notulisId", "penyetujuId"];
 export type RapatAwal = {
   id?: string;
   namaRtm: string;
@@ -26,23 +28,41 @@ export function RapatForm({ awal, notulis, penyetuju, unit }: { awal: RapatAwal;
   const router = useRouter();
   const [v, setV] = useState(awal);
   const [err, setErr] = useState("");
+  const [salah, setSalah] = useState<Partial<Record<Kunci, string>>>({});
   const [busy, setBusy] = useState(false);
-  const set = <K extends keyof RapatAwal>(k: K, val: RapatAwal[K]) => setV((x) => ({ ...x, [k]: val }));
+  const set = <K extends keyof RapatAwal>(k: K, val: RapatAwal[K]) => {
+    setV((x) => ({ ...x, [k]: val }));
+    if (salah[k as Kunci]) setSalah((x) => ({ ...x, [k]: undefined }));
+  };
 
   async function simpan(bukaRuang: boolean) {
     setErr("");
-    if (!v.namaRtm.trim() || !v.tanggal) return setErr("Nama rapat dan tanggal wajib diisi.");
-    if (!v.materi.length) return setErr("Pilih minimal satu materi rapat.");
-    if (!v.notulisId || !v.penyetujuId) return setErr("Pilih notulis dan penyetuju.");
+    const e: Partial<Record<Kunci, string>> = {};
+    if (!v.namaRtm.trim()) e.namaRtm = "Nama rapat wajib diisi.";
+    if (!v.tanggal) e.tanggal = "Tanggal rapat wajib diisi.";
+    if (v.jamMulai && v.jamSelesai && v.jamSelesai <= v.jamMulai) e.jamSelesai = "Jam selesai harus setelah jam mulai.";
+    if (!v.materi.length) e.materi = "Pilih minimal satu materi rapat.";
+    if (!v.notulisId) e.notulisId = "Pilih notulis.";
+    if (!v.penyetujuId) e.penyetujuId = "Pilih penyetuju.";
+    setSalah(e);
+    const pertama = URUTAN.find((k) => e[k]);
+    if (pertama) {
+      // Gulir dan fokus ke kolom pertama yang salah, agar pesan tidak tersembunyi di luar layar
+      const el = document.getElementById(`f-${pertama}`);
+      el?.scrollIntoView({ block: "center", behavior: "smooth" });
+      (el?.matches("input,select,textarea") ? el : el?.querySelector<HTMLElement>("input,select,textarea"))?.focus({ preventScroll: true });
+      return;
+    }
     setBusy(true);
     try {
       const body = { ...v, bukaRuang };
       const res = v.id ? await api<{ id: string }>(`/api/rapat/${v.id}`, { method: "PATCH", json: body }) : await api<{ id: string }>("/api/rapat", { method: "POST", json: body });
       router.push(`/rapat/${res.id}`);
       router.refresh();
-    } catch (e) {
-      setErr((e as Error).message);
+    } catch (x) {
+      setErr((x as Error).message);
       setBusy(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
   const toggleMateri = (no: number) => set("materi", v.materi.includes(no) ? v.materi.filter((x) => x !== no) : [...v.materi, no].sort((a, b) => a - b));
@@ -55,10 +75,10 @@ export function RapatForm({ awal, notulis, penyetuju, unit }: { awal: RapatAwal;
           <Card title="Identitas rapat">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="SOTK" className="sm:col-span-2"><input className="field-input" value={unit} disabled /></Field>
-              <Field label="Nama RTM" className="sm:col-span-2"><input className="field-input" value={v.namaRtm} onChange={(e) => set("namaRtm", e.target.value)} placeholder="Rapat RTM II 2026" /></Field>
-              <Field label="Tanggal" className="sm:col-span-2"><input type="date" className="field-input" value={v.tanggal} onChange={(e) => set("tanggal", e.target.value)} /></Field>
+              <Field label="Nama RTM" error={salah.namaRtm} className="sm:col-span-2"><input id="f-namaRtm" aria-invalid={!!salah.namaRtm} required className="field-input" value={v.namaRtm} onChange={(e) => set("namaRtm", e.target.value)} placeholder="Rapat RTM II 2026" /></Field>
+              <Field label="Tanggal" error={salah.tanggal} className="sm:col-span-2"><input id="f-tanggal" aria-invalid={!!salah.tanggal} required type="date" className="field-input" value={v.tanggal} onChange={(e) => set("tanggal", e.target.value)} /></Field>
               <Field label="Mulai (WIB)"><input type="time" className="field-input" value={v.jamMulai} onChange={(e) => set("jamMulai", e.target.value)} /></Field>
-              <Field label="Selesai (WIB)"><input type="time" className="field-input" value={v.jamSelesai} onChange={(e) => set("jamSelesai", e.target.value)} /></Field>
+              <Field label="Selesai (WIB)" error={salah.jamSelesai}><input id="f-jamSelesai" aria-invalid={!!salah.jamSelesai} type="time" className="field-input" value={v.jamSelesai} onChange={(e) => set("jamSelesai", e.target.value)} /></Field>
               <div className="sm:col-span-2">
                 <span className="mb-1 block text-sm font-medium text-slate-700">Tempat</span>
                 <div className="mb-2 grid grid-cols-3 gap-2">
@@ -67,19 +87,21 @@ export function RapatForm({ awal, notulis, penyetuju, unit }: { awal: RapatAwal;
                   ))}
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  {v.tempat.jenis !== "zoom" && <input className="field-input" placeholder="Nama ruang" value={v.tempat.ruang} onChange={(e) => set("tempat", { ...v.tempat, ruang: e.target.value })} />}
-                  {v.tempat.jenis !== "ruang" && <input className="field-input" placeholder="Link Zoom" value={v.tempat.linkZoom} onChange={(e) => set("tempat", { ...v.tempat, linkZoom: e.target.value })} />}
+                  {v.tempat.jenis !== "zoom" && <input aria-label="Nama ruang" className="field-input" placeholder="Nama ruang" value={v.tempat.ruang} onChange={(e) => set("tempat", { ...v.tempat, ruang: e.target.value })} />}
+                  {v.tempat.jenis !== "ruang" && <input aria-label="Link Zoom" className="field-input" placeholder="Link Zoom" value={v.tempat.linkZoom} onChange={(e) => set("tempat", { ...v.tempat, linkZoom: e.target.value })} />}
                 </div>
               </div>
               <Field label="Agenda" className="sm:col-span-2"><textarea rows={3} className="field-input" value={v.agenda} onChange={(e) => set("agenda", e.target.value)} /></Field>
             </div>
           </Card>
           <Card title="Materi rapat">
+            <div id="f-materi" tabIndex={-1} className="outline-none" />
+            {salah.materi && <p className="mb-2 text-sm font-medium text-red-700" role="alert">{salah.materi}</p>}
             <p className="mb-3 text-sm text-slate-600">Boleh pilih lebih dari satu. Pilihan ini menjadi isi dropdown Klasifikasi RTM di notulensi.</p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2 sm:auto-rows-fr sm:grid-cols-2">
               {KLASIFIKASI.map((k) => (
                 <label key={k.no} className={cx("flex cursor-pointer items-start gap-2 rounded-md border p-2.5 text-sm", v.materi.includes(k.no) ? "border-brand bg-brand-soft" : "border-slate-200 bg-white")}>
-                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand" checked={v.materi.includes(k.no)} onChange={() => toggleMateri(k.no)} />
+                  <input type="checkbox" aria-invalid={!!salah.materi} className="mt-0.5 h-4 w-4 shrink-0 accent-brand" checked={v.materi.includes(k.no)} onChange={() => toggleMateri(k.no)} />
                   <span>{k.no}. {k.label}</span>
                 </label>
               ))}
@@ -89,14 +111,14 @@ export function RapatForm({ awal, notulis, penyetuju, unit }: { awal: RapatAwal;
         <div className="space-y-4">
           <Card title="Orang">
             <div className="space-y-4">
-              <Field label="Notulis (Dibuat oleh)">
-                <select className="field-input" value={v.notulisId} onChange={(e) => set("notulisId", e.target.value)}>
+              <Field label="Notulis (Dibuat oleh)" error={salah.notulisId}>
+                <select id="f-notulisId" aria-invalid={!!salah.notulisId} className="field-input" value={v.notulisId} onChange={(e) => set("notulisId", e.target.value)}>
                   <option value="">Pilih notulis</option>
                   {notulis.map((n) => <option key={n.id} value={n.id}>{n.nama}{n.jabatan ? ` · ${n.jabatan}` : ""}</option>)}
                 </select>
               </Field>
-              <Field label="Penyetuju (Disetujui oleh)">
-                <select className="field-input" value={v.penyetujuId} onChange={(e) => set("penyetujuId", e.target.value)}>
+              <Field label="Penyetuju (Disetujui oleh)" error={salah.penyetujuId}>
+                <select id="f-penyetujuId" aria-invalid={!!salah.penyetujuId} className="field-input" value={v.penyetujuId} onChange={(e) => set("penyetujuId", e.target.value)}>
                   <option value="">Pilih penyetuju</option>
                   {penyetuju.map((n) => <option key={n.id} value={n.id}>{n.nama}{n.jabatan ? ` · ${n.jabatan}` : ""}</option>)}
                 </select>

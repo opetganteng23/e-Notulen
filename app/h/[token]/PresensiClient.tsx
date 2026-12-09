@@ -109,6 +109,7 @@ export function PresensiClient({ token }: { token: string }) {
           {st && step === "form" && st.aktif && (
             <form onSubmit={kirim} className="space-y-4">
               {pesan && <Alert tone="info">{pesan}</Alert>}
+              <p className="text-xs text-slate-500">Kolom bertanda <span className="text-red-600">*</span> wajib diisi.</p>
               <div>
                 <span className="mb-1 block text-sm font-medium">Kategori</span>
                 <div className="grid grid-cols-3 gap-2">
@@ -117,15 +118,15 @@ export function PresensiClient({ token }: { token: string }) {
                   ))}
                 </div>
               </div>
-              <label className="block"><span className="mb-1 block text-sm font-medium">NIP / NIM / ID{kategori === "internal" ? "" : " (jika ada)"}</span><input name="idNomor" inputMode={kategori === "internal" ? "numeric" : "text"} autoComplete="off" required={kategori === "internal"} className="field-input min-h-11" /></label>
-              <label className="block"><span className="mb-1 block text-sm font-medium">Nama lengkap</span><input name="nama" autoComplete="name" required minLength={2} className="field-input min-h-11" /></label>
+              <label className="block"><span className="mb-1 block text-sm font-medium">NIP / NIM / ID{kategori === "internal" ? <span className="text-red-600" aria-hidden> *</span> : " (jika ada)"}</span><input name="idNomor" inputMode={kategori === "internal" ? "numeric" : "text"} autoComplete="off" required={kategori === "internal"} className="field-input min-h-11" /></label>
+              <label className="block"><span className="mb-1 block text-sm font-medium">Nama lengkap<span className="text-red-600" aria-hidden> *</span></span><input name="nama" autoComplete="name" required minLength={2} className="field-input min-h-11" /></label>
               <div className="grid grid-cols-1 gap-4 min-[380px]:grid-cols-2">
                 <label className="block"><span className="mb-1 block text-sm font-medium">Jabatan</span><input name="jabatan" autoComplete="organization-title" className="field-input min-h-11" /></label>
                 <label className="block"><span className="mb-1 block text-sm font-medium">Unit / instansi</span><input name="unit" autoComplete="organization" className="field-input min-h-11" /></label>
               </div>
               <label className="block"><span className="mb-1 block text-sm font-medium">Email (opsional)</span><input name="email" type="email" autoComplete="email" className="field-input min-h-11" /></label>
               <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-              {st.rapat.ttdPeserta && <div><span className="mb-1 block text-sm font-medium">Tanda tangan</span><SignaturePad onChange={onTtd} /></div>}
+              {st.rapat.ttdPeserta && <div><span className="mb-1 block text-sm font-medium">Tanda tangan<span className="text-red-600" aria-hidden> *</span></span><SignaturePad onChange={onTtd} /></div>}
               <Button type="submit" disabled={busy} className="min-h-12 w-full text-base">{busy ? "Mengirim…" : "Kirim kehadiran"}</Button>
               <p className="text-center text-xs text-slate-500">Data dipakai hanya untuk daftar hadir rapat ini.</p>
             </form>

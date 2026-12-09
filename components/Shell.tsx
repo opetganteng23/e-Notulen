@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { cx } from "@/components/ui";
 import { Ikon, type NamaIkon } from "@/components/icons";
+import { labelPeran } from "@/lib/klasifikasi";
 
 export type NavItem = { href: string; label: string; ikon: NamaIkon; grup: "utama" | "kelola"; bawah?: boolean };
 
@@ -20,9 +21,10 @@ export function Shell({ user, nav, unit, children }: { user: { nama: string; rol
     router.replace("/login");
     router.refresh();
   }
-  const aktif = (href: string) => path === href || (href !== "/dashboard" && path.startsWith(href));
+  // Ruang rapat (/rapat/...) termasuk menu "Rapat", kecuali halaman Buat rapat yang punya menu sendiri.
+  const aktif = (href: string) => path === href || (href !== "/dashboard" && path.startsWith(href)) || (href === "/dashboard" && path.startsWith("/rapat/") && !path.startsWith("/rapat/new"));
   const inisial = user.nama.trim().split(/\s+/).slice(0, 2).map((x) => x[0]?.toUpperCase()).join("");
-  const peran = user.roles.length ? user.roles.join(", ") : "peserta";
+  const peran = user.roles.length ? user.roles.map(labelPeran).join(", ") : "Peserta";
 
   const brand = (
     <Link href="/dashboard" className="flex min-h-11 items-center gap-3">
@@ -57,7 +59,7 @@ export function Shell({ user, nav, unit, children }: { user: { nama: string; rol
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-white/15 text-xs font-bold text-white">{inisial || "?"}</span>
         <div className="min-w-0">
           <div className="truncate text-sm font-semibold text-white">{user.nama}</div>
-          <div className="truncate text-xs capitalize text-white/60">{peran}</div>
+          <div className="truncate text-xs text-white/60">{peran}</div>
         </div>
       </div>
       <button onClick={logout} className="mt-3 flex w-full items-center gap-2 rounded px-2 py-2 text-sm text-white/75 hover:bg-white/10 hover:text-white">
@@ -86,7 +88,7 @@ export function Shell({ user, nav, unit, children }: { user: { nama: string; rol
       </main>
 
       {/* Navigasi bawah mobile: tujuan utama dalam jangkauan jempol */}
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 grid border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" style={{ gridTemplateColumns: `repeat(${bawah.length + 1}, minmax(0, 1fr))` }} aria-label="Menu utama">
+      <nav className="nav-bawah no-print fixed inset-x-0 bottom-0 z-30 grid border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" style={{ gridTemplateColumns: `repeat(${bawah.length + 1}, minmax(0, 1fr))` }} aria-label="Menu utama">
         {bawah.map((n) => (
           <Link key={n.href} href={n.href} aria-current={aktif(n.href) ? "page" : undefined} className={cx("flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", aktif(n.href) ? "text-brand" : "text-slate-500")}>
             <Ikon nama={n.ikon} size={22} />

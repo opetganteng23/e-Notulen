@@ -63,7 +63,12 @@ export default async function TindakLanjutPage({ searchParams }: { searchParams:
         </div>
       </form>
       <Card title={`${rows.length} poin`}>
-        {!rows.length ? <p className="py-6 text-center text-sm text-slate-500">Tidak ada poin.</p> : (
+        {!rows.length ? (
+          <div className="py-6 text-center text-sm text-slate-500">
+            <p className="font-medium text-slate-700">{aktifFilter ? "Tidak ada poin yang cocok dengan filter." : "Belum ada poin tindak lanjut."}</p>
+            <p className="mx-auto mt-1 max-w-xl">Poin muncul di sini setelah notulensi disetujui (status Menunggu TTD atau Closed).{sp.saya || sp.pic ? " Poin yang belum diberi PIC tidak ikut filter PIC; minta notulis mengisi kolom PIC di notulensi." : " Poin tanpa PIC tetap tampil dengan PIC kosong."}</p>
+          </div>
+        ) : (
           <ul className="divide-y divide-slate-100">
             {rows.map(({ r, p, status, catatan, pic }) => {
               const lewat = p.target && new Date(p.target) < now && status !== "Selesai";
@@ -77,7 +82,7 @@ export default async function TindakLanjutPage({ searchParams }: { searchParams:
                     <div className="text-sm text-slate-600">{p.rencanaTindakan}</div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
                       <Badge tone={status === "Selesai" ? "green" : status === "On Progress" ? "blue" : "amber"}>{status}</Badge>
-                      <span>PIC: {pic || "-"}</span>·<span className={lewat ? "font-medium text-red-600" : ""}>Target {p.target ? fmtTanggalPendek(p.target) : "-"}{lewat && " (lewat)"}</span>·<Link className="inline-flex min-h-11 items-center text-brand" href={`/rapat/${r._id}`}>{r.namaRtm}</Link>
+                      <span>PIC: {pic || <span className="font-medium text-amber-700">belum ditentukan</span>}</span>·<span className={lewat ? "font-medium text-red-600" : ""}>Target {p.target ? fmtTanggalPendek(p.target) : "-"}{lewat && " (lewat)"}</span>·<Link className="inline-flex min-h-11 items-center text-brand" href={`/rapat/${r._id}`}>{r.namaRtm}</Link>
                       {nBukti > 0 && <Badge tone="green">{nBukti} bukti</Badge>}
                     </div>
                     {catatan && <div className="mt-1 text-xs text-slate-600">Catatan terakhir: {catatan}</div>}
