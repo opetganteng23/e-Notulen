@@ -70,9 +70,9 @@ export function Shell({ user, nav, unit, children }: { user: { nama: string; rol
   const sisa = nav.filter((n) => !n.bawah);
 
   return (
-    <div className="min-h-screen bg-slate-100 lg:flex">
+    <div className="min-h-dvh bg-slate-100 lg:flex">
       {/* Sidebar desktop */}
-      <aside className="no-print hidden w-64 shrink-0 flex-col bg-[#0f2340] lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <aside className="no-print hidden w-64 shrink-0 flex-col bg-[#0f2340] lg:sticky lg:top-0 lg:flex lg:h-dvh">
         <div className="border-b border-white/10 p-5">{brand}</div>
         <div className="flex-1 overflow-y-auto py-5">{daftar()}</div>
         {akun}
@@ -82,7 +82,7 @@ export function Shell({ user, nav, unit, children }: { user: { nama: string; rol
       <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between bg-[#0f2340] px-4 lg:hidden">{brand}</header>
 
       <main className="min-w-0 flex-1 px-4 pb-24 pt-5 sm:px-6 sm:pt-6 lg:px-10 lg:pb-10 lg:pt-8">
-        <div className="mx-auto w-full max-w-[1280px]">{children}</div>
+        <div className="mx-auto w-full max-w-[1600px]">{children}</div>
       </main>
 
       {/* Navigasi bawah mobile: tujuan utama dalam jangkauan jempol */}

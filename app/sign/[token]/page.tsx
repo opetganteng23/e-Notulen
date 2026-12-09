@@ -23,7 +23,7 @@ export default async function SignPage({ params }: { params: Promise<{ token: st
   const r = dok ? await Rapat.findById(dok.rapatId).lean() : null;
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-dvh bg-slate-50">
       <div className="mx-auto w-full max-w-lg px-4 py-6 sm:py-12">
         <Link href="/dashboard" className="mb-4 flex items-center gap-2">
           <Image src="/img/ailo-logo.png" alt="AILO" width={32} height={32} className="h-8 w-8" />

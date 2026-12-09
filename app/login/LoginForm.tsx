@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api-client";
 
-const input = "w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-[0.9rem] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-ailo focus:ring-2 focus:ring-ailo/20";
+const input = "w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-[0.9rem] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-ailo focus:ring-2 focus:ring-ailo/20";
 
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();

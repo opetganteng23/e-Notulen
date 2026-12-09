@@ -169,6 +169,29 @@ export const Kehadiran = new Model<KehadiranT>({
   ddl: [uniq(`${f("rapatId")}, ${f("idKey")}`, "rapat_idkey", tanpa("dihapus")), idx(`${f("rapatId")}, ${f("deviceId")}`, "rapat_dev"), idx(f("userId"), "user")],
 });
 
+/* ---------- Masukan peserta atas notulen (diperiksa notulis sebelum tampil) ---------- */
+export type MasukanT = {
+  rapatId: Oid;
+  kehadiranId: Oid;
+  nama: string; // nama peserta saat check-in (hanya terlihat pengelola rapat)
+  poinNo: number | null; // nomor poin yang dimaksud, null = umum
+  teks: string;
+  status: "baru" | "diterima" | "ditolak";
+  catatanNotulis: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+export const Masukan = new Model<MasukanT>({
+  tabel: "c_masukan",
+  timestamps: "penuh",
+  defaults: () => ({ poinNo: null, status: "baru", catatanNotulis: "" }),
+  dates: ["createdAt", "updatedAt"],
+  ids: ["rapatId", "kehadiranId"],
+  arrays: [],
+  numbers: ["poinNo"],
+  ddl: [idx(f("rapatId"), "rapat"), idx(f("kehadiranId"), "kehadiran")],
+});
+
 /* ---------- Survey (tidak tertaut ke peserta) ---------- */
 export type SurveyTokenT = { rapatId: Oid; kehadiranId: Oid; dipakaiAt: Date | null; dilewati: boolean };
 export const SurveyToken = new Model<SurveyTokenT>({

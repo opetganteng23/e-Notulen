@@ -72,7 +72,7 @@ export default async function Home() {
   const tahun = new Date().getFullYear();
 
   return (
-    <div className={`lp-root ${poppins.className} min-h-screen bg-cloud text-slate-600 antialiased`}>
+    <div className={`lp-root ${poppins.className} min-h-dvh bg-cloud text-slate-600 antialiased`}>
       <LandingNav masuk={masuk} />
 
       <main>
@@ -99,7 +99,7 @@ export default async function Home() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link href={masuk.href} className="lp-btn lp-btn-primary lp-btn-lg">
                   {masuk.label}
-                  <Ico d={I.arrow} size={18} />
+                  
                 </Link>
                 <a href="#fitur" className="lp-btn lp-btn-ghost lp-btn-lg">
                   Lihat Fitur
@@ -322,7 +322,7 @@ export default async function Home() {
             <div className="mt-7 flex justify-center">
               <Link href={masuk.href} className="lp-btn lp-btn-primary lp-btn-lg w-full sm:w-auto">
                 {masuk.label}
-                <Ico d={I.arrow} size={18} />
+                
               </Link>
             </div>
           </div>

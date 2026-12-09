@@ -19,6 +19,9 @@ function secret() {
   return new TextEncoder().encode(s);
 }
 
+/** Kunci penandatangan token sesi (dipakai juga untuk sesi peserta per rapat). */
+export const kunciSesi = () => secret();
+
 export type SessionUser = {
   id: string;
   nama: string;

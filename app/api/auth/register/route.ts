@@ -10,7 +10,7 @@ import { daftarInput } from "@/lib/validasi";
 /**
  * Pendaftaran mandiri: akun dibuat TANPA peran. Akun tanpa peran tidak melihat apa pun kecuali rapat yang
  * ia hadiri (check-in lewat QR), jadi aman langsung aktif agar peserta baru bisa daftar, masuk, lalu scan.
- * Peran (notulis, PIC, dst.) tetap hanya diberikan admin. Set DAFTAR_PERLU_SETUJU=1 untuk mewajibkan persetujuan admin lebih dulu.
+ * Peran (notulis, PIC, dst.) tetap hanya diberikan admin. Bawaan: perlu persetujuan admin (peserta rapat tidak butuh akun). Set DAFTAR_LANGSUNG_AKTIF=1 untuk akun langsung aktif tanpa peran.
  */
 export const POST = route(async (req) => {
   const b = daftarInput.parse(await req.json());
@@ -20,7 +20,7 @@ export const POST = route(async (req) => {
   const unit = await Unit.findOne({}).sort({ createdAt: 1 }).lean();
   if (!unit) throw new HttpError(503, "Layanan belum siap. Hubungi admin.");
   const email = b.email.toLowerCase();
-  const perluSetuju = process.env.DAFTAR_PERLU_SETUJU === "1";
+  const perluSetuju = process.env.DAFTAR_LANGSUNG_AKTIF !== "1";
   let baru;
   try {
     baru = await User.create({ nama: b.nama, email, nip: b.nip || null, jabatan: b.jabatan, unitId: unit._id, roles: [], aktif: !perluSetuju, menunggu: perluSetuju, passwordHash: await hashPassword(b.password) });

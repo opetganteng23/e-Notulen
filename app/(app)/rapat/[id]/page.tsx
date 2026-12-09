@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Types } from "@/lib/odm";
 import { punya, requirePageUser } from "@/lib/auth";
-import { Rapat, User, Kehadiran, SurveyRespon, SurveyToken, Log, DokumenFinal, poinOf } from "@/models";
+import { Rapat, User, Kehadiran, SurveyRespon, SurveyToken, Log, DokumenFinal, Masukan, poinOf } from "@/models";
 import { Alert, Badge, Card, LinkButton, PageHeader, StatusBadge, cx } from "@/components/ui";
 import { Ikon } from "@/components/icons";
 import { Stepper } from "@/components/rapat/Stepper";
@@ -209,6 +209,12 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
           {lihatQr && ["draft", "berlangsung"].includes(r.status) && tab !== "qr" && (
             <Card title="QR presensi">
               <QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} jadwal={jadwal} kecil />
+            </Card>
+          )}
+          {bolehEdit(u, r) && (
+            <Card title="Masukan peserta">
+              <p className="text-sm text-slate-600">{await Masukan.countDocuments({ rapatId: r._id, status: "baru" })} masukan menunggu diperiksa.</p>
+              <LinkButton href={`/rapat/${id}/masukan`} variant="secondary" className="mt-3 w-full">Buka masukan peserta</LinkButton>
             </Card>
           )}
           <Card title="Kehadiran">

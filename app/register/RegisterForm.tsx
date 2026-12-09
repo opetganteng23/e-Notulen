@@ -3,9 +3,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api-client";
 
-const input = "w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-[0.9rem] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-ailo focus:ring-2 focus:ring-ailo/20";
+const input = "w-full rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-base sm:text-[0.9rem] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-ailo focus:ring-2 focus:ring-ailo/20";
 
-export function RegisterForm() {
+export function RegisterForm({ next = "/dashboard" }: { next?: string }) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [selesai, setSelesai] = useState(false);
@@ -29,15 +29,15 @@ export function RegisterForm() {
         <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-md bg-emerald-50 text-emerald-600">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><polyline points="20 6 9 17 4 12" /></svg>
         </span>
-        <h3 className="mb-1 text-lg font-semibold text-slate-900">Akun berhasil dibuat</h3>
-        <p className="mb-5 text-[0.9rem] text-slate-600">Anda sudah bisa masuk. Untuk hadir di rapat, masuk lalu pindai QR presensi. Peran khusus seperti notulis atau PIC diberikan oleh admin.</p>
-        <Link href="/login" className="inline-block w-full rounded-md bg-ailo px-[18px] py-3 text-sm font-semibold text-white transition hover:bg-ailo-600">Ke halaman login</Link>
+        <h3 className="mb-1 text-lg font-semibold text-slate-900">Pendaftaran terkirim</h3>
+        <p className="mb-5 text-[0.9rem] text-slate-600">Admin akan meninjau akun Anda dan memberi peran. Anda bisa masuk setelah akun diaktifkan. Peserta rapat tidak perlu akun.</p>
+        <Link href={`/login?next=${encodeURIComponent(next)}`} className="inline-block w-full rounded-md bg-ailo px-[18px] py-3 text-sm font-semibold text-white transition hover:bg-ailo-600">Ke halaman login</Link>
       </div>
     );
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form onSubmit={submit} className="grid gap-x-4 gap-y-[clamp(0.6rem,2dvh,1rem)] sm:grid-cols-2">
       {err && (
-        <div role="alert" className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-[0.85rem] text-red-700">
+        <div role="alert" className="sm:col-span-2 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-[0.85rem] text-red-700">
           <svg className="mt-0.5 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
             <circle cx="12" cy="12" r="10" />
             <line x1="12" y1="8" x2="12" y2="12" />
@@ -55,15 +55,15 @@ export function RegisterForm() {
         { n: "ulang", l: "Ulangi Password", t: "password", p: "Ketik ulang password", req: true, ac: "new-password" },
       ].map((x) => (
         <label key={x.n} className="block">
-          <span className="mb-1.5 block text-[0.85rem] font-medium text-slate-700">{x.l}</span>
+          <span className="mb-1 block text-[0.85rem] font-medium text-slate-700">{x.l}</span>
           <input name={x.n} type={x.t} placeholder={x.p} required={x.req} autoComplete={x.ac} minLength={x.t === "password" ? 8 : undefined} className={input} />
         </label>
       ))}
-      <button type="submit" disabled={busy} className="mt-1 w-full rounded-md bg-ailo px-[18px] py-3 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(26,58,107,0.55)] transition hover:-translate-y-px hover:bg-ailo-600 disabled:translate-y-0 disabled:opacity-70">
+      <button type="submit" disabled={busy} className="mt-1 w-full sm:col-span-2 rounded-md bg-ailo px-[18px] py-3 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(26,58,107,0.55)] transition hover:-translate-y-px hover:bg-ailo-600 disabled:translate-y-0 disabled:opacity-70">
         {busy ? "Memproses…" : "Daftar"}
       </button>
-      <p className="text-center text-sm text-slate-500">
-        Sudah punya akun? <Link href="/login" className="font-medium text-ailo hover:underline">Masuk</Link>
+      <p className="text-sm text-slate-500 sm:col-span-2">
+        Sudah punya akun? <Link href={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-ailo hover:underline">Masuk</Link>
       </p>
     </form>
   );
