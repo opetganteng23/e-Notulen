@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import { Types } from "@/lib/odm";
 import { db } from "@/lib/db";
 import { requireApiUser } from "@/lib/auth";
 import { HttpError, ok, route } from "@/lib/http";

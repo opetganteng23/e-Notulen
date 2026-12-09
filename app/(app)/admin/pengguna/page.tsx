@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import { Types } from "@/lib/odm";
 import { requirePageUser } from "@/lib/auth";
 import { User } from "@/models";
 import { PageHeader } from "@/components/ui";

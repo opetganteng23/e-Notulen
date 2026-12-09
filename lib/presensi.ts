@@ -63,7 +63,7 @@ export function surveyMasihBuka(selesai: Date, now = new Date()) {
   return now.getTime() <= selesai.getTime() + SURVEY_BATAS_JAM * 60 * MENIT;
 }
 
-/** Pembatas laju sederhana per kunci di memori (per instance). Cadangan bila MongoDB bermasalah; lihat lib/laju.ts. */
+/** Pembatas laju sederhana per kunci di memori (per instance). Cadangan bila database bermasalah; lihat lib/laju.ts. */
 const buckets = new Map<string, number[]>();
 export function batasLaju(kunci: string, maks: number, perMs: number, now = Date.now()) {
   const arr = (buckets.get(kunci) ?? []).filter((t) => now - t < perMs);

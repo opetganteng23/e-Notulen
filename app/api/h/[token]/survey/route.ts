@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { Types } from "mongoose";
+import { Types } from "@/lib/odm";
 import { db } from "@/lib/db";
 import { HttpError, ok, route } from "@/lib/http";
 import { SurveyRespon, SurveyToken } from "@/models";

@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { Types } from "mongoose";
+import { Types } from "@/lib/odm";
 import { requirePageUser } from "@/lib/auth";
 import { Rapat, Unit } from "@/models";
 import { PageHeader } from "@/components/ui";

@@ -6,7 +6,7 @@ import { HttpError, route } from "@/lib/http";
 import { DokumenFinal, Rapat } from "@/models";
 import { bacaFile } from "@/lib/storage";
 import { wibToDate } from "@/lib/time";
-import { Types } from "mongoose";
+import { Types } from "@/lib/odm";
 
 export const maxDuration = 300;
 

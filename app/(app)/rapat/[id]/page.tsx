@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Types } from "mongoose";
+import { Types } from "@/lib/odm";
 import { punya, requirePageUser } from "@/lib/auth";
 import { Rapat, User, Kehadiran, SurveyRespon, SurveyToken, Log, poinOf } from "@/models";
 import { Card, LinkButton, PageHeader, StatusBadge, cx } from "@/components/ui";

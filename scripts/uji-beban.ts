@@ -92,7 +92,7 @@ async function main() {
   const live2 = await admin.j<{ total: number }>(`/api/rapat/${id}/live`);
   ok(live2.total === JUMLAH, `jumlah tetap ${JUMLAH} setelah kirim ulang`);
 
-  // Pembatas laju per perangkat (5/menit) berlaku lewat penghitung bersama di MongoDB.
+  // Pembatas laju per perangkat (5/menit) berlaku lewat penghitung bersama di database (Neon).
   const hp = new Klien();
   await hp.req(`/api/h/${token}`);
   const kode: number[] = [];

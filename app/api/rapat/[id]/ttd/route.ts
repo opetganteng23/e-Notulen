@@ -5,7 +5,7 @@ import { clientIp, HttpError, ok, route } from "@/lib/http";
 import { rapatUntuk } from "@/lib/rapat";
 import { cobaSelesaikan, tandaTangani, tolakTtd } from "@/lib/sign/flow";
 import { isAdminUnit, bolehEdit } from "@/lib/rapat";
-import type { Types } from "mongoose";
+import type { Types } from "@/lib/odm";
 import { DokumenFinal } from "@/models";
 import { sha256 } from "@/lib/token";
 

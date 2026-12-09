@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Types } from "mongoose";
+import { Types } from "@/lib/odm";
 import { requirePageUser } from "@/lib/auth";
 import { Rapat } from "@/models";
 import { bolehLihat } from "@/lib/rapat";

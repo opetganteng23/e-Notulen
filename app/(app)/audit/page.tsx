@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Types } from "mongoose";
+import { Types } from "@/lib/odm";
 import { punya, requirePageUser } from "@/lib/auth";
 import { DokumenFinal, Rapat, Unit, poinOf } from "@/models";
 import { Card, LinkButton, PageHeader, StatusBadge } from "@/components/ui";

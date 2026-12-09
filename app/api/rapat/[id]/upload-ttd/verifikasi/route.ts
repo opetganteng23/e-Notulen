@@ -4,7 +4,7 @@ import { requireApiUser } from "@/lib/auth";
 import { HttpError, ok, route } from "@/lib/http";
 import { isAdminUnit, rapatUntuk } from "@/lib/rapat";
 import { verifikasiUpload } from "@/lib/sign/flow";
-import type { Types } from "mongoose";
+import type { Types } from "@/lib/odm";
 
 export const POST = route<{ id: string }>(async (req, { params }) => {
   const u = await requireApiUser(["admin"]);

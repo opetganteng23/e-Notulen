@@ -3,7 +3,7 @@ import { requireApiUser } from "@/lib/auth";
 import { HttpError, ok, route } from "@/lib/http";
 import { bolehEdit, rapatUntuk } from "@/lib/rapat";
 import { unggahTtdBasah } from "@/lib/sign/flow";
-import type { Types } from "mongoose";
+import type { Types } from "@/lib/odm";
 
 /** Jalur TTD basah (opsional): notulis/admin unggah PDF bertanda tangan. */
 export const POST = route<{ id: string }>(async (req, { params }) => {

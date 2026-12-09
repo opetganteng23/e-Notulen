@@ -1,4 +1,4 @@
-import type { Types } from "mongoose";
+import type { Types } from "@/lib/odm";
 import { TindakLanjut } from "@/models";
 
 /** Status terkini tiap poin: entri tindakLanjut terakhir, atau status saat rapat. */

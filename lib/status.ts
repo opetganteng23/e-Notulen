@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import { Types } from "@/lib/odm";
 import { HttpError } from "@/lib/http";
 import type { SessionUser } from "@/lib/auth";
 import { Rapat, DokumenFinal } from "@/models";

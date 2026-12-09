@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import { Types } from "@/lib/odm";
 import { requirePageUser } from "@/lib/auth";
 import { Kehadiran, Rapat, Unit } from "@/models";
 import { Alert, PageHeader } from "@/components/ui";

@@ -1,5 +1,5 @@
 import { Log } from "@/models";
-import type { Types } from "mongoose";
+import type { Types } from "@/lib/odm";
 
 type Entri = { rapatId?: Types.ObjectId | string | null; userId?: Types.ObjectId | string | null; aktor: string; aksi: string; detail?: string };
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — Database pindah ke Neon (PostgreSQL)
+
+- Database diganti dari MongoDB (Mongoose) ke Neon/PostgreSQL. Env `MONGODB_URI` diganti `DATABASE_URL`. Tanpa `DATABASE_URL` di lokal, aplikasi memakai PGlite (`.data/pglite`).
+- `lib/odm.ts`: lapisan dokumen ber-API mirip Mongoose di atas tabel JSONB, sehingga kode aplikasi tidak berubah. Update bersyarat (transisi status, tanda tangan, nomor dokumen) tetap atomik lewat penguncian baris. Indeks unik dan parsial dipertahankan; kode bentrok tetap 11000.
+- Pembatas laju: indeks TTL Mongo diganti pembersihan baris kedaluwarsa secara berkala.
+- Data lama di MongoDB tidak ikut dipindahkan; jalankan `npm run seed` pada database baru.
+- Uji baru `tests/odm-postgres.test.ts` (Postgres nyata via PGlite).
+
 ## 0.3.0 — 9 Desember 2026
 
 Menutup 8 butir "Sebagian" dari audit ulang System Requirement.

@@ -1,15 +1,13 @@
 // Isi data awal: unit AILO + pengguna contoh tiap peran. Jalankan: npm run seed
-import mongoose from "mongoose";
+import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 import { Unit, User, Rapat } from "@/models";
 import { tokenBase62 } from "@/lib/token";
 import { jendelaDefault } from "@/lib/presensi";
 
 async function main() {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("MONGODB_URI belum diatur");
-  await mongoose.connect(uri);
-  await Promise.all([Unit.syncIndexes(), User.syncIndexes(), Rapat.syncIndexes()]);
+  if (!process.env.DATABASE_URL) console.warn("DATABASE_URL kosong: memakai PGlite lokal (.data/pglite).");
+  await db(); // membuat tabel & indeks bila belum ada
   const unit =
     (await Unit.findOne({ kode: "AILO" })) ??
     (await Unit.create({ kode: "AILO", nama: "Direktorat CoE AILO", induk: "Telkom University", alamat: "Jl. Telekomunikasi No. 1, Terusan Buahbatu, Bandung 40257" }));
@@ -39,9 +37,11 @@ async function main() {
     });
   }
   console.log(`Seed selesai. Login: admin@ailo.test / indra@ailo.test / agus@ailo.test / auditor@ailo.test, kata sandi: ${pass}`);
-  await mongoose.disconnect();
 }
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+main().then(
+  () => process.exit(0),
+  (e) => {
+    console.error(e);
+    process.exit(1);
+  },
+);

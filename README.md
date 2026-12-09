@@ -2,16 +2,16 @@
 
 Satu Rapat Tinjauan Manajemen = satu paket bukti: notulensi, daftar hadir lewat QR, survey kepuasan, foto, PDF bernomor dokumen, dan tanda tangan elektronik sampai status **Closed**.
 
-Stack: Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · MongoDB (Mongoose) · pdf-lib + Chromium (puppeteer-core / @sparticuz/chromium) · @signpdf (PAdES) · Vercel Blob.
+Stack: Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · Neon (PostgreSQL) · pdf-lib + Chromium (puppeteer-core / @sparticuz/chromium) · @signpdf (PAdES) · Vercel Blob.
 
 ## Menjalankan di komputer sendiri
 
-Prasyarat: Node.js 20+ dan MongoDB (Atlas gratis atau lokal) serta Google Chrome.
+Prasyarat: Node.js 20+, database Neon (gratis di neon.com) atau tanpa apa-apa untuk uji lokal (otomatis memakai PGlite di `.data/pglite`), serta Google Chrome.
 
 ```bash
 npm install
 copy .env.example .env.local        # Windows  (macOS/Linux: cp .env.example .env.local)
-# isi MONGODB_URI, AUTH_SECRET, APP_URL, CHROME_PATH
+# isi DATABASE_URL (opsional untuk lokal), AUTH_SECRET, APP_URL, CHROME_PATH
 npm run cert -- "passphrase-anda"   # salin dua baris SIGNING_* yang dicetak ke .env.local
 npm run seed                        # unit AILO + akun contoh; tambah "-- --contoh" untuk 1 rapat contoh
 npm run dev                         # buka http://localhost:3000
@@ -32,10 +32,10 @@ Agar HP peserta bisa memindai QR saat uji lokal, set `APP_URL` ke alamat IP lapt
 ## Deploy ke Vercel
 
 1. Push repo ke GitHub lalu *Import Project* di Vercel.
-2. Buat MongoDB Atlas cluster di region **Singapore (ap-southeast-1)**; izinkan akses dari `0.0.0.0/0` (Vercel tidak punya IP tetap).
+2. Buat project Neon di region **Singapore (ap-southeast-1)**, lalu salin connection string **Pooled** (host berakhiran `-pooler`) sebagai `DATABASE_URL`. Tabel dibuat otomatis saat aplikasi pertama kali berjalan.
 3. Di Vercel → Storage, buat **Blob store** dan hubungkan ke project (mengisi `BLOB_READ_WRITE_TOKEN`).
-4. Isi env: `MONGODB_URI`, `AUTH_SECRET`, `APP_URL` (domain Vercel), `SIGNING_P12_BASE64`, `SIGNING_P12_PASSPHRASE`, SMTP bila ingin email, dan `CRON_SECRET` (string acak) untuk pengingat email tindak lanjut harian (Vercel Cron 08.00 WIB). **Jangan** isi `CHROME_PATH`.
-5. Deploy, lalu jalankan seed sekali dari laptop dengan `MONGODB_URI` produksi: `npm run seed`.
+4. Isi env: `DATABASE_URL`, `AUTH_SECRET`, `APP_URL` (domain Vercel), `SIGNING_P12_BASE64`, `SIGNING_P12_PASSPHRASE`, SMTP bila ingin email, dan `CRON_SECRET` (string acak) untuk pengingat email tindak lanjut harian (Vercel Cron 08.00 WIB). **Jangan** isi `CHROME_PATH`.
+5. Deploy, lalu jalankan seed sekali dari laptop dengan `DATABASE_URL` produksi: `npm run seed`.
 
 `vercel.json` mengatur region fungsi ke `sin1` (Singapura). Pembuatan PDF memakai Chromium; jika build melebihi batas ukuran fungsi 250 MB, aktifkan *large functions* (env `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`) atau ganti ke `@sparticuz/chromium-min`.
 
@@ -67,7 +67,7 @@ lib/status.ts     satu-satunya tempat status rapat berubah
 lib/finalisasi.ts snapshot, nomor dokumen, PDF draft, undangan TTD
 lib/pdf/*         template HTML, render Chromium, penanda kotak TTD, footer + QR
 lib/sign/*        port dari AILO E-Sign: stempel QR + PAdES (.p12 dari env)
-models/index.ts   skema Mongoose
+models/index.ts   model dokumen di Postgres (lib/odm.ts = lapisan query, lib/pg.ts = driver Neon/PGlite)
 ```
 
 ## Pengujian

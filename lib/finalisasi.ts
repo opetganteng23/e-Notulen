@@ -1,5 +1,5 @@
-import type { HydratedDocument, Types } from "mongoose";
-import { Unit, User, Kehadiran, SurveyRespon, Lampiran, DokumenFinal, Rapat, type RapatDoc } from "@/models";
+import type { Doc, Types } from "@/lib/odm";
+import { Unit, User, Kehadiran, SurveyRespon, Lampiran, DokumenFinal, Rapat, type RapatDoc, type RapatT } from "@/models";
 import type { SessionUser } from "@/lib/auth";
 import { HttpError } from "@/lib/http";
 import type { Snapshot } from "@/lib/snapshot";
@@ -15,7 +15,7 @@ import { catat } from "@/lib/log";
 async function nomorDokumen(unitId: Types.ObjectId, tahun: number) {
   const u = await Unit.findOneAndUpdate({ _id: unitId }, { $inc: { [`counterNomor.${tahun}`]: 1 } }, { returnDocument: "after" });
   if (!u) throw new HttpError(500, "Unit tidak ditemukan");
-  const n = (u.counterNomor as unknown as Map<string, number>).get(String(tahun)) ?? 1;
+  const n = u.counterNomor?.[String(tahun)] ?? 1;
   return `RTM-${u.kode}/${tahun}/${String(n).padStart(3, "0")}`;
 }
 
@@ -65,7 +65,7 @@ export async function susunSnapshot(r: RapatDoc, nomor: string, kode: string, ve
 }
 
 /** Setujui: kunci isi, nomor dokumen, snapshot, PDF draft + hash, undangan TTD, status Menunggu TTD. */
-export async function buatVersiFinal(r: HydratedDocument<RapatDoc>, u: SessionUser) {
+export async function buatVersiFinal(r: Doc<RapatT>, u: SessionUser) {
   const versi = r.versiAktif;
   const lama = await DokumenFinal.findOne({ rapatId: r._id, versi });
   if (lama) {
