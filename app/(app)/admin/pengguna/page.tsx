@@ -12,7 +12,7 @@ export default async function Pengguna() {
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader title="Pengguna" subtitle="Akun admin, notulis, penyetuju, PIC, dan auditor. Peserta rapat tidak perlu akun." />
-      <PenggunaClient list={list.map((x) => ({ id: String(x._id), nama: x.nama, email: x.email, nip: x.nip ?? "", jabatan: x.jabatan ?? "", roles: x.roles as string[], aktif: x.aktif }))} />
+      <PenggunaClient list={list.map((x) => ({ id: String(x._id), nama: x.nama, email: x.email, nip: x.nip ?? "", jabatan: x.jabatan ?? "", roles: x.roles as string[], aktif: x.aktif, menunggu: !!x.menunggu }))} />
     </div>
   );
 }

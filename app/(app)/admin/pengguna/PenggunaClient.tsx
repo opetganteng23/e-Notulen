@@ -5,7 +5,7 @@ import { Alert, Badge, Button, Card } from "@/components/ui";
 import { ROLES } from "@/lib/klasifikasi";
 import { api } from "@/lib/api-client";
 
-type U = { id: string; nama: string; email: string; nip: string; jabatan: string; roles: string[]; aktif: boolean };
+type U = { id: string; nama: string; email: string; nip: string; jabatan: string; roles: string[]; aktif: boolean; menunggu?: boolean };
 const kosong: U = { id: "", nama: "", email: "", nip: "", jabatan: "", roles: [], aktif: true };
 
 export function PenggunaClient({ list }: { list: U[] }) {
@@ -32,7 +32,7 @@ export function PenggunaClient({ list }: { list: U[] }) {
     <div className="space-y-4">
       {!edit && <Button onClick={() => setEdit({ ...kosong })}>+ Tambah pengguna</Button>}
       {edit && (
-        <Card title={edit.id ? `Ubah ${edit.nama}` : "Pengguna baru"}>
+        <Card title={edit.menunggu ? `Setujui pendaftar: ${edit.nama} (pilih peran, lalu Simpan)` : edit.id ? `Ubah ${edit.nama}` : "Pengguna baru"}>
           <form onSubmit={simpan} className="grid gap-3 sm:grid-cols-2">
             {err && <div className="sm:col-span-2"><Alert tone="error">{err}</Alert></div>}
             <input className="field-input" placeholder="Nama" value={edit.nama} onChange={(e) => setEdit({ ...edit, nama: e.target.value })} required />
@@ -57,9 +57,9 @@ export function PenggunaClient({ list }: { list: U[] }) {
           <li key={x.id} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0"><div className="font-medium">{x.nama}</div><div className="truncate text-xs text-slate-500">{x.email}{x.jabatan && ` · ${x.jabatan}`}</div></div>
-              <button className="text-sm text-brand" onClick={() => { setEdit({ ...x }); setPw(""); }}>Ubah</button>
+              <button className="text-sm text-brand" onClick={() => { setEdit({ ...x, aktif: x.menunggu ? true : x.aktif }); setPw(""); }}>{x.menunggu ? "Tinjau" : "Ubah"}</button>
             </div>
-            <div className="mt-2 flex flex-wrap gap-1">{x.roles.map((r) => <Badge key={r}>{r}</Badge>)}{!x.aktif && <Badge tone="red">nonaktif</Badge>}</div>
+            <div className="mt-2 flex flex-wrap gap-1">{x.roles.map((r) => <Badge key={r}>{r}</Badge>)}{x.menunggu ? <Badge tone="amber">menunggu persetujuan</Badge> : !x.aktif && <Badge tone="red">nonaktif</Badge>}</div>
           </li>
         ))}
       </ul>

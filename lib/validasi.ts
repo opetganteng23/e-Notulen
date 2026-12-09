@@ -58,3 +58,11 @@ export const userInput = z.object({
   password: z.string().min(8).max(100).optional(),
   aktif: z.boolean().default(true),
 });
+
+export const daftarInput = z.object({
+  nama: z.string().trim().min(2, "minimal 2 karakter").max(120),
+  email: z.string().trim().email("tidak valid"),
+  nip: z.string().trim().max(40).default(""),
+  jabatan: z.string().trim().max(120).default(""),
+  password: z.string().min(8, "minimal 8 karakter").max(100),
+});

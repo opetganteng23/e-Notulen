@@ -29,6 +29,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
           <h2 className="mb-5 text-[1.3rem] font-semibold text-slate-900">Masuk ke Akun Anda</h2>
           <LoginForm next={aman} />
+          <p className="mt-5 text-center text-sm text-slate-500">
+            Belum punya akun? <Link href="/register" className="font-medium text-ailo hover:underline">Daftar sekarang</Link>
+          </p>
         </div>
         <p className="mt-4 text-center text-xs text-white/70">Peserta rapat tidak perlu login: cukup pindai QR presensi.</p>
       </div>

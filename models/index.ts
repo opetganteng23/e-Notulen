@@ -39,6 +39,7 @@ export type UserT = {
   roles: Role[];
   passwordHash: string;
   aktif: boolean;
+  menunggu?: boolean; // mendaftar sendiri, belum disetujui admin
   createdAt: Date;
   updatedAt: Date;
 };

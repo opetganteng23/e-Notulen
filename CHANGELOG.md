@@ -7,6 +7,7 @@
 - Pembatas laju: indeks TTL Mongo diganti pembersihan baris kedaluwarsa secara berkala.
 - Data lama di MongoDB tidak ikut dipindahkan; jalankan `npm run seed` pada database baru.
 - Penyimpanan file: tanpa `BLOB_READ_WRITE_TOKEN`, foto/TTD/PDF disimpan di tabel `berkas` di Neon (key `pg:`); dengan token tetap memakai Vercel Blob. File lama tetap terbaca.
+- Registrasi mandiri `/register`: akun baru nonaktif tanpa peran sampai admin menyetujui di menu Pengguna (badge "menunggu persetujuan"); admin dapat email pendaftar baru; dibatasi 5 pendaftaran/jam per IP. Login tampil mengikuti AILO E-Sign.
 - Uji baru `tests/odm-postgres.test.ts` (Postgres nyata via PGlite).
 
 ## 0.3.0 — 9 Desember 2026
