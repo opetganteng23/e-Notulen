@@ -33,7 +33,7 @@ Agar HP peserta bisa memindai QR saat uji lokal, set `APP_URL` ke alamat IP lapt
 
 1. Push repo ke GitHub lalu *Import Project* di Vercel.
 2. Buat project Neon di region **Singapore (ap-southeast-1)**, lalu salin connection string **Pooled** (host berakhiran `-pooler`) sebagai `DATABASE_URL`. Tabel dibuat otomatis saat aplikasi pertama kali berjalan.
-3. Di Vercel → Storage, buat **Blob store** dan hubungkan ke project (mengisi `BLOB_READ_WRITE_TOKEN`).
+3. (Opsional) Di Vercel → Storage, buat **Blob store** dan hubungkan ke project (mengisi `BLOB_READ_WRITE_TOKEN`). Tanpa ini, file disimpan di Neon.
 4. Isi env: `DATABASE_URL`, `AUTH_SECRET`, `APP_URL` (domain Vercel), `SIGNING_P12_BASE64`, `SIGNING_P12_PASSPHRASE`, SMTP bila ingin email, dan `CRON_SECRET` (string acak) untuk pengingat email tindak lanjut harian (Vercel Cron 08.00 WIB). **Jangan** isi `CHROME_PATH`.
 5. Deploy, lalu jalankan seed sekali dari laptop dengan `DATABASE_URL` produksi: `npm run seed`.
 
