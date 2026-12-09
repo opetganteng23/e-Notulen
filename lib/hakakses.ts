@@ -10,3 +10,6 @@ export function tolakAuditorBaru(rolesBaru: readonly string[], rolesLama: readon
     throw new HttpError(403, "Peran auditor (lintas unit) tidak bisa diubah dari halaman ini. Hubungi pengelola sistem.");
   }
 }
+
+/** Admin unit otomatis memenuhi syarat menjadi notulis di rapat unitnya (boleh memilih dirinya sendiri). */
+export const bisaJadiNotulis = (roles: readonly string[]) => roles.includes("notulis") || roles.includes("admin");

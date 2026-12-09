@@ -15,7 +15,7 @@ export default async function EditRapat({ params }: { params: Promise<{ id: stri
   const r = await Rapat.findById(id).lean();
   if (!r || !isAdminUnit(u, r)) notFound();
   if (!["draft", "berlangsung"].includes(r.status)) redirect(`/rapat/${id}`);
-  const [unit, opsi] = await Promise.all([Unit.findById(u.unitId).lean(), opsiPengguna(u.unitId)]);
+  const [unit, opsi] = await Promise.all([Unit.findById(u.unitId).lean(), opsiPengguna(u.unitId, u.id)]);
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader title="Ubah identitas rapat" back={{ href: `/rapat/${id}`, label: r.namaRtm }} />

@@ -7,6 +7,7 @@ import { wibToDate } from "@/lib/time";
 import { jendelaDefault } from "@/lib/presensi";
 import { isAdminUnit, rapatUntuk } from "@/lib/rapat";
 import { catat } from "@/lib/log";
+import { bisaJadiNotulis } from "@/lib/hakakses";
 
 /** Ubah identitas rapat: hanya admin unit, hanya saat Draft/Berlangsung. */
 export const PATCH = route<{ id: string }>(async (req, { params }) => {
@@ -21,7 +22,7 @@ export const PATCH = route<{ id: string }>(async (req, { params }) => {
   const selesai = wibToDate(b.tanggal, b.jamSelesai);
   if (selesai <= mulai) throw new HttpError(400, "Jam selesai harus setelah jam mulai.");
   const [n, p] = await Promise.all([User.findById(b.notulisId), User.findById(b.penyetujuId)]);
-  if (!n?.roles.includes("notulis") || !p?.roles.includes("penyetuju") || String(n.unitId) !== u.unitId || String(p.unitId) !== u.unitId) throw new HttpError(400, "Notulis/penyetuju tidak valid.");
+  if (!n || !bisaJadiNotulis(n.roles) || !p?.roles.includes("penyetuju") || String(n.unitId) !== u.unitId || String(p.unitId) !== u.unitId) throw new HttpError(400, "Notulis/penyetuju tidak valid.");
   // FR-B2: jam QR yang diatur admin dipertahankan selama jam rapat tidak berubah.
   const jamSama = +new Date(r.mulai) === +mulai && +new Date(r.selesai) === +selesai;
   const pakaiKustom = jamSama && !!r.presensi?.jendelaKustom;

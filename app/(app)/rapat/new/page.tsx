@@ -11,7 +11,7 @@ export const metadata = { title: "Buat rapat" };
 export default async function NewRapat({ searchParams }: { searchParams: Promise<{ dari?: string }> }) {
   const u = await requirePageUser(["admin"]);
   const { dari } = await searchParams;
-  const [unit, opsi] = await Promise.all([Unit.findById(u.unitId).lean(), opsiPengguna(u.unitId)]);
+  const [unit, opsi] = await Promise.all([Unit.findById(u.unitId).lean(), opsiPengguna(u.unitId, u.id)]);
   // FR-A5: duplikasi rapat sebelumnya sebagai template (agenda, peserta, materi, petugas, tempat, opsi).
   const src = dari && Types.ObjectId.isValid(dari) ? await Rapat.findOne({ _id: new Types.ObjectId(dari), unitId: new Types.ObjectId(u.unitId) }).lean() : null;
   let undangan: string[] = src?.undangan?.filter(Boolean) ?? [];
