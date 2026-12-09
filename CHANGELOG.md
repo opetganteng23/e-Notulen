@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 — 9 Desember 2026
+
+Menutup 8 butir "Sebagian" dari audit ulang System Requirement.
+
+- NFR-4: PDF risalah (memuat NIP lengkap dan TTD peserta) hanya bisa dibuka/diunduh admin unit, notulis & penyetuju rapat itu, dan auditor. PIC mendapat penjelasan dan tetap memantau tugas di Tindak lanjut. Unduhan PDF dicatat di log.
+- NFR-5: autosave notulensi mencatat ke log apa yang berubah (poin, kolom, tambah/hapus/urutan, ringkasan; bukan isinya). Duplikat persis dalam 5 menit tidak ditulis ulang. Perubahan caption dan urutan foto juga dicatat.
+- NFR-2: pembatas laju presensi, cek NIP, dan login kini memakai penghitung bersama di MongoDB (koleksi `bataslajus`, TTL otomatis) sehingga berlaku di semua instance Vercel; cadangan di memori bila DB bermasalah. Skrip `scripts/uji-beban.ts` (200 check-in serentak). Hasil uji lokal (next start + MongoDB lokal): 200/200 berhasil dalam ±0,9 detik (p95 ±0,9 detik; dengan TTD ±1,0 detik), tidak ada entri ganda, batas 5/menit per perangkat berlaku lintas dua instance.
+- FR-G3: PIC yang dipilih dari daftar hadir menerima email pengingat memakai email yang diisi saat presensi (atau email yang diketik notulis di editor).
+- FR-B2: admin unit bisa mengatur jam buka/tutup QR presensi (maks. 24 jam sebelum/sesudah rapat), kembali ke bawaan, dan jam kustom dipertahankan bila identitas diubah tanpa mengubah jam rapat. Halaman presensi menyebut jam buka bila belum dibuka.
+- FR-I5: batas minimal 3 responden dipertahankan; tampilan rapat, rekap survey, dan PDF kini menjelaskan alasannya dan berapa responden lagi yang dibutuhkan.
+- Dashboard: filter Periode (bulan/semester/tahun ini, dua tahun sebelumnya), Status, dan Cari sesuai wireframe; kartu status dan tombol paket audit mengikuti periode.
+- FR-D1: foto HEIC/HEIF dari Chrome/Edge/Firefox laptop dikonversi di browser dengan `heic-to` (libheif, dimuat hanya saat ada file HEIC) lalu dikompres menjadi JPEG.
+- Perbaikan: stempel TTD gagal (posisi NaN) ketika posisi yang dikunci dibaca dari subdokumen Mongoose. Ditemukan saat uji e2e; `scripts/uji-e2e.ts` diperbarui untuk alur kunci posisi, cek akses PIC ke PDF, dan log perubahan.
+
 ## 0.2.0 — 9 Desember 2026
 
 Menutup celah hasil audit terhadap System Requirement.

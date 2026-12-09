@@ -4,7 +4,7 @@ import { punya, requirePageUser } from "@/lib/auth";
 import { Kehadiran, Rapat, SurveyRespon, Unit } from "@/models";
 import { Card, PageHeader } from "@/components/ui";
 import { dateToWibYmd, fmtTanggalPendek, wibToDate } from "@/lib/time";
-import { MIN_RESPONDEN, rekapLintas } from "@/lib/survey";
+import { MIN_RESPONDEN, pesanAnonimitas, rekapLintas } from "@/lib/survey";
 
 export const metadata = { title: "Rekap survey" };
 
@@ -71,7 +71,7 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
         <div className="rounded-xl border bg-white p-3"><div className="text-2xl font-semibold">{rk.perRapat.filter((r) => r.responden >= MIN_RESPONDEN).length}</div><div className="text-xs text-slate-600">Rapat dengan rincian (≥ {MIN_RESPONDEN} responden)</div></div>
       </div>
       {!rk.tampil ? (
-        <Card><p className="py-4 text-center text-sm text-slate-500">Rincian tampil setelah minimal {MIN_RESPONDEN} responden pada periode ini.</p></Card>
+        <Card><div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><b>Rincian periode ini disembunyikan demi anonimitas.</b> {pesanAnonimitas(rk.responden)}</div></Card>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card title={`Rata-rata per aspek · ${periode}`}>
@@ -101,7 +101,7 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
                   <tr key={r.id} className="border-b border-slate-100 align-top">
                     <td className="py-2 pr-2"><Link className="text-brand" href={`/rapat/${r.id}?tab=survey`}>{r.nama}</Link></td>
                     <td className="py-2 pr-2 whitespace-nowrap">{r.responden} / {r.hadir}</td>
-                    <td className="py-2 pr-2">{r.indeks !== null ? `${r.indeks}%` : <span className="text-xs text-slate-400">&lt; {MIN_RESPONDEN} responden</span>}</td>
+                    <td className="py-2 pr-2">{r.indeks !== null ? `${r.indeks}%` : <span className="text-xs text-slate-500" title={pesanAnonimitas(r.responden)}>Disembunyikan: kurang dari {MIN_RESPONDEN} responden agar jawaban tidak bisa ditebak</span>}</td>
                     <td className="py-2 text-xs text-slate-600">{r.masukan.length ? <ul className="list-disc pl-4">{r.masukan.map((m, i) => <li key={i}>{m}</li>)}</ul> : "-"}</td>
                   </tr>
                 ))}

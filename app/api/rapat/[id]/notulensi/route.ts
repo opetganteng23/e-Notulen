@@ -5,6 +5,8 @@ import { HttpError, ok, route } from "@/lib/http";
 import { notulensiInput } from "@/lib/validasi";
 import { Rapat } from "@/models";
 import { rapatUntuk } from "@/lib/rapat";
+import { catatRingkas } from "@/lib/log";
+import { ringkasPerubahanNotulensi } from "@/lib/perubahan";
 
 /** Autosave notulensi. Hanya saat Draft/Berlangsung; notulis rapat atau admin unit. */
 export const PUT = route<{ id: string }>(async (req, { params }) => {
@@ -40,5 +42,11 @@ export const PUT = route<{ id: string }>(async (req, { params }) => {
     { returnDocument: "after" },
   );
   if (!upd) throw new HttpError(409, "Notulensi terkunci.");
+  // NFR-5: catat apa yang berubah (bukan isinya), dirangkum agar autosave tidak membanjiri log.
+  const ubah = ringkasPerubahanNotulensi({ ringkasan: r.ringkasan, poin: (r.poin ?? []) as never[] }, { ringkasan: b.ringkasan, poin });
+  if (ubah.length) {
+    const detail = `Notulensi diubah: ${ubah.join("; ")}`;
+    await catatRingkas({ rapatId: r._id, userId: u.id, aktor: u.nama, aksi: "notulensi", detail: detail.length > 1000 ? detail.slice(0, 999) + "…" : detail });
+  }
   return ok({ savedAt: now.toISOString(), ids: (upd.poin as unknown as { _id: unknown }[]).map((p) => String(p._id)) });
 });

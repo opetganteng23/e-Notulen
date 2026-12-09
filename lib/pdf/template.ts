@@ -90,7 +90,7 @@ export function htmlRisalah(s: Snapshot, aset: { fontRegular: string; fontBold: 
   const survey = !sv
     ? `<p class="small">Survey tidak diaktifkan untuk rapat ini.</p>`
     : !sv.tampil
-      ? `<div class="stat"><div><b>${sv.responden} / ${sv.totalHadir}</b>Responden</div></div><p class="small">Responden kurang dari 3, rincian tidak ditampilkan untuk menjaga kerahasiaan jawaban.</p>`
+      ? `<div class="stat"><div><b>${sv.responden} / ${sv.totalHadir}</b>Responden</div></div><p class="small">Responden kurang dari 3, sehingga nilai rata-rata dan masukan tidak ditampilkan: dengan responden sesedikit ini jawaban perorangan bisa ditebak. Jawaban tetap tersimpan dan ikut dihitung pada rekap lintas rapat.</p>`
       : `<div class="stat"><div><b>${sv.responden} / ${sv.totalHadir}</b>Responden</div><div><b>${sv.indeks}%</b>Indeks kepuasan</div></div>
          ${sv.rata.map((r) => `<div class="bar"><span class="l">${esc(r.label)}</span><span class="t"><i style="width:${(r.nilai / 5) * 100}%"></i></span><b>${r.nilai.toFixed(1)} / 5</b></div>`).join("")}
          <h2>Masukan peserta (tanpa nama)</h2>${sv.masukan.length ? `<ol>${sv.masukan.map((m) => `<li>${esc(m)}</li>`).join("")}</ol>` : `<p class="small">Tidak ada masukan tertulis.</p>`}`;

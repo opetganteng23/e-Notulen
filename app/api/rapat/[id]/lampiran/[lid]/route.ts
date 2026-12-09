@@ -14,7 +14,12 @@ export const PATCH = route<{ id: string; lid: string }>(async (req, { params }) 
   await db();
   const r = await rapatUntuk(u, id, "edit");
   if (!["draft", "berlangsung"].includes(r.status)) throw new HttpError(409, "Lampiran terkunci.");
-  await Lampiran.updateOne({ _id: oid(lid), rapatId: r._id }, { $set: { caption } });
+  const l = await Lampiran.findOneAndUpdate({ _id: oid(lid), rapatId: r._id }, { $set: { caption } });
+  if (!l) throw new HttpError(404, "Lampiran tidak ditemukan.");
+  if ((l.caption ?? "") !== caption) {
+    const pendek = (s: string) => (s ? `"${s.length > 80 ? s.slice(0, 79) + "…" : s}"` : "(kosong)");
+    await catat({ rapatId: r._id, userId: u.id, aktor: u.nama, aksi: "lampiran", detail: `Caption ${l.jenis} ${l.namaFile} diubah: ${pendek(l.caption ?? "")} → ${pendek(caption)}` });
+  }
   return ok();
 });
 

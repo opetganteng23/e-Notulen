@@ -55,7 +55,7 @@ async function main() {
   });
   ok(!!id, "admin membuat rapat (draft)");
   const page = await (await notulis.req(`/rapat/${id}`)).text();
-  const token = /\/h\/([0-9A-Za-z]{12})/.exec(page)![1];
+  const token = /https?:\/\/[^"\s<]+?\/h\/([0-9A-Za-z]{12})/.exec(page)![1]; // bukan potongan base64 gambar QR
   ok(token.length === 12, "token QR 12 karakter: " + token);
 
   // Presensi publik (3 perangkat berbeda) + survey
@@ -95,6 +95,9 @@ async function main() {
   fd.set("file", new File([new Uint8Array(await QRCode.toBuffer("foto", { type: "png", width: 600 }))], "foto.png", { type: "image/png" }));
   await notulis.j(`/api/rapat/${id}/lampiran`, { method: "POST", body: fd });
   ok(true, "unggah foto");
+  const { list: lamp } = await notulis.j<{ list: { id: string }[] }>(`/api/rapat/${id}/lampiran`);
+  await notulis.j(`/api/rapat/${id}/lampiran/${lamp[0].id}`, { method: "PATCH", json: { caption: "Suasana rapat" } });
+  ok(true, "ubah caption foto");
   await notulis.j(`/api/rapat/${id}/transisi`, { method: "POST", json: { aksi: "ajukan_review" } });
   ok(true, "Berlangsung → Review");
   await notulis.j(`/api/rapat/${id}/notulensi`, { method: "PUT", json: { poin: [], ringkasan: "" } }, 409);
@@ -111,7 +114,14 @@ async function main() {
   const pdf1b = await (await penyetuju.req(`/api/rapat/${id}/pdf?jenis=draft`)).arrayBuffer();
   ok(createHash("sha256").update(Buffer.from(pdf1)).digest("hex") === createHash("sha256").update(Buffer.from(pdf1b)).digest("hex"), "unduh ulang menghasilkan file identik (FR-E5)");
 
-  // TTD
+  // TTD (alur AILO E-Sign): kunci posisi kotak dulu, baru tanda tangan
+  const halFin = (await (await notulis.req(`/rapat/${id}/finalisasi`)).text()).replace(/\\"/g, '"');
+  const pos = [...halFin.matchAll(/"signerId":"([0-9a-f]{24})","pdfUrl":"[^"]*","awal":\{"page":(\d+),"posX":([\d.]+),"posY":([\d.]+),"size":([\d.]+)\}/g)];
+  ok(pos.length === 2, `posisi awal dua kotak TTD terbaca dari halaman finalisasi`);
+  await penyetuju.j(`/api/rapat/${id}/ttd`, { method: "POST", json: { aksi: "setuju", setuju: true } }, 409);
+  ok(true, "tanda tangan ditolak sebelum posisi dikunci");
+  for (const m of pos) await notulis.j(`/api/rapat/${id}/ttd/posisi`, { method: "POST", json: { signerId: m[1], aksi: "kunci", posisi: { page: Number(m[2]), posX: Number(m[3]), posY: Number(m[4]), size: Number(m[5]) } } });
+  ok(true, "notulis mengunci posisi kedua kotak TTD (atas nama)");
   await penyetuju.j(`/api/rapat/${id}/ttd`, { method: "POST", json: { aksi: "setuju", setuju: true } });
   ok(true, "penyetuju tanda tangan");
   await auditor.j(`/api/rapat/${id}/ttd`, { method: "POST", json: { aksi: "setuju", setuju: true } }, 403);
@@ -122,6 +132,10 @@ async function main() {
   ok(fin.includes("Semua tanda tangan lengkap"), "halaman finalisasi: semua TTD lengkap, Closed otomatis");
   const pdfFinal = Buffer.from(await (await auditor.req(`/api/rapat/${id}/pdf`)).arrayBuffer());
   ok(pdfFinal.includes("/ByteRange") && pdfFinal.includes("adbe.pkcs7.detached"), "PDF final memuat tanda tangan PAdES");
+  const pic = await new Klien().login("fadhilah@ailo.test");
+  ok((await pic.req(`/api/rapat/${id}/pdf`)).status === 403, "PIC tidak bisa mengunduh PDF risalah (memuat NIP & TTD peserta, NFR-4)");
+  const log = await (await admin.req(`/rapat/${id}?tab=log`)).text();
+  ok(log.includes("Notulensi diubah") && log.includes("Caption"), "log aktivitas mencatat perubahan notulensi dan caption foto (NFR-5)");
   const kode = /\/verify\/([0-9A-F]{16})/.exec(fin)![1];
   const ver = await (await new Klien().req(`/verify/${kode}`)).text();
   ok(ver.includes("Dokumen sah dan berlaku"), "halaman verifikasi publik: berlaku");

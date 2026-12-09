@@ -80,6 +80,7 @@ const RapatSchema = new Schema(
       bukaAt: Date,
       tutupAt: Date,
       override: { type: String, enum: ["auto", "buka", "tutup"], default: "auto" },
+      jendelaKustom: { type: Boolean, default: false }, // FR-B2: jam buka/tutup diatur admin, bukan bawaan ±30 menit
     },
     opsi: { ttdPeserta: { type: Boolean, default: false }, survey: { type: Boolean, default: true } },
     surveyLabel: { type: [String], default: [] }, // salinan template survey unit saat rapat dibuat (FR-I8)
@@ -238,6 +239,18 @@ const PengingatSchema = new Schema(
 );
 PengingatSchema.index({ poinId: 1, kunci: 1 }, { unique: true });
 export const Pengingat = model("PengingatTL", PengingatSchema);
+
+/* ---------- Pembatas laju bersama antar-instance (NFR-2) ---------- */
+const BatasLajuSchema = new Schema(
+  {
+    _id: { type: String }, // "<kunci>:<nomor jendela>"
+    n: { type: Number, default: 0 },
+    exp: { type: Date, required: true },
+  },
+  { versionKey: false },
+);
+BatasLajuSchema.index({ exp: 1 }, { expireAfterSeconds: 0 }); // MongoDB menghapus jendela lama otomatis
+export const BatasLaju = model("BatasLaju", BatasLajuSchema);
 
 /* ---------- Log aktivitas (append-only) ---------- */
 const LogSchema = new Schema(

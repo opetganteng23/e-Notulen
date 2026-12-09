@@ -14,8 +14,8 @@ import { LiveCount } from "@/components/rapat/LiveCount";
 import { bolehEdit, bolehLihat, checklist, hitungBukti, isAdminUnit, isNotulis, isPenyetuju } from "@/lib/rapat";
 import { cekOtomatis } from "@/lib/status";
 import { presensiAktif } from "@/lib/presensi";
-import { rekapSurvey } from "@/lib/survey";
-import { dateToWibYmd, fmtHariTanggal, fmtJam, fmtWaktu } from "@/lib/time";
+import { pesanAnonimitas, rekapSurvey } from "@/lib/survey";
+import { dateToWibHm, dateToWibYmd, fmtHariTanggal, fmtJam, fmtWaktu } from "@/lib/time";
 import { linkPresensi, qrDataUrl } from "@/lib/qr";
 
 const TABS = [
@@ -48,7 +48,10 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
   const aktif = presensiAktif(r.presensi ?? {}, r.status);
   const link = linkPresensi(r.presensi!.token);
   const qr = await qrDataUrl(link);
-  const jendela = `${fmtJam(r.presensi!.bukaAt!)}–${fmtJam(r.presensi!.tutupAt!)} WIB`;
+  const bedaHari = dateToWibYmd(r.presensi!.bukaAt!) !== dateToWibYmd(r.mulai) || dateToWibYmd(r.presensi!.tutupAt!) !== dateToWibYmd(r.mulai);
+  const jendela = bedaHari ? `${fmtWaktu(r.presensi!.bukaAt!)} – ${fmtWaktu(r.presensi!.tutupAt!)} WIB` : `${fmtJam(r.presensi!.bukaAt!)}–${fmtJam(r.presensi!.tutupAt!)} WIB`;
+  // FR-B2: hanya admin unit yang boleh mengatur jam QR
+  const jadwal = editable && isAdminUnit(u, r) ? { buka: `${dateToWibYmd(r.presensi!.bukaAt!)}T${dateToWibHm(r.presensi!.bukaAt!)}`, tutup: `${dateToWibYmd(r.presensi!.tutupAt!)}T${dateToWibHm(r.presensi!.tutupAt!)}`, kustom: !!r.presensi?.jendelaKustom } : undefined;
   const cl = checklist(r, bukti);
   const terakhir = hadir.at(-1);
   const tempat = r.tempat?.jenis === "zoom" ? "Zoom" : r.tempat?.jenis === "hybrid" ? `${r.tempat?.ruang} + Zoom` : r.tempat?.ruang;
@@ -69,7 +72,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
   let konten: React.ReactNode = null;
   if (tab === "hadir") konten = <HadirPanel rapatId={id} bolehTambah={editable} admin={isAdminUnit(u, r)} live={aktif} undangan={r.undangan ?? []} />;
   else if (tab === "foto") konten = <FotoPanel rapatId={id} editable={editable} zoom={r.tempat?.jenis !== "ruang"} />;
-  else if (tab === "qr") konten = <div className="mx-auto max-w-sm"><QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} /></div>;
+  else if (tab === "qr") konten = <div className="mx-auto max-w-sm"><QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} jadwal={jadwal} /></div>;
   else if (tab === "survey") {
     const respon = await SurveyRespon.find({ rapatId: r._id }).lean();
     const s = rekapSurvey(respon, hadir.length, r.surveyLabel);
@@ -83,7 +86,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
             <div className="rounded-lg bg-slate-50 p-3"><div className="text-2xl font-semibold">{s.indeks !== null ? `${s.indeks}%` : "–"}</div><div className="text-xs text-slate-600">Indeks kepuasan</div></div>
           </div>
           {!s.tampil ? (
-            <p className="text-sm text-slate-500">Rincian tampil setelah minimal 3 responden, agar jawaban tidak bisa ditebak.</p>
+            <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><b>Rincian survey disembunyikan demi anonimitas.</b> {pesanAnonimitas(s.responden)}</div>
           ) : (
             <>
               <ul className="space-y-2">
@@ -121,7 +124,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
         ringkasan={r.ringkasan ?? ""}
         materi={r.materi ?? []}
         users={users.map((x) => ({ id: String(x._id), nama: x.nama }))}
-        hadir={hadir.map((h) => ({ id: String(h._id), nama: h.nama }))}
+        hadir={hadir.map((h) => ({ id: String(h._id), nama: h.nama, adaEmail: !!h.email }))}
         editable={editable}
         updatedAt={r.notulensiUpdatedAt ? new Date(r.notulensiUpdatedAt).toISOString() : null}
       />
@@ -158,7 +161,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
         <aside className={cx("space-y-4", tab === "notulensi" && "md:grid md:grid-cols-2 md:gap-4 md:space-y-0 2xl:block 2xl:space-y-4")}>
           {["draft", "berlangsung"].includes(r.status) && tab !== "qr" && (
             <Card title="QR presensi">
-              <QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} kecil />
+              <QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} jadwal={jadwal} kecil />
             </Card>
           )}
           <Card title="Kehadiran">

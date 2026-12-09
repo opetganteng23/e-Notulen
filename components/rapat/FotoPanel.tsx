@@ -5,16 +5,43 @@ import { api } from "@/lib/api-client";
 
 type L = { id: string; jenis: string; namaFile: string; mime: string; ukuran: number; caption: string; urutan: number };
 
-/** Kompres foto di browser: sisi panjang 1600 px, JPEG 80% (NFR-6). HEIC dikonversi browser yang mendukung. */
-async function kompres(file: File): Promise<Blob> {
-  const url = URL.createObjectURL(file);
+const isHeic = (f: File) => /image\/hei[cf]/i.test(f.type) || /\.(heic|heif)$/i.test(f.name);
+
+function muatGambar(blob: Blob): Promise<HTMLImageElement & { _url: string }> {
+  const url = URL.createObjectURL(blob);
+  return new Promise((res, rej) => {
+    const i = new Image() as HTMLImageElement & { _url: string };
+    i._url = url;
+    i.onload = () => res(i);
+    i.onerror = () => {
+      URL.revokeObjectURL(url);
+      rej(new Error("gagal dibaca"));
+    };
+    i.src = url;
+  });
+}
+
+/**
+ * Kompres foto di browser: sisi panjang 1600 px, JPEG 80% (NFR-6).
+ * HEIC/HEIF (foto iPhone): Safari membacanya langsung; di Chrome/Edge/Firefox laptop dikonversi dulu
+ * dengan libheif (paket heic-to, dimuat hanya saat ada file HEIC) sehingga server tetap menerima JPEG.
+ */
+async function kompres(file: File, onInfo?: (s: string) => void): Promise<Blob> {
+  let img: HTMLImageElement & { _url: string };
   try {
-    const img = await new Promise<HTMLImageElement>((res, rej) => {
-      const i = new Image();
-      i.onload = () => res(i);
-      i.onerror = () => rej(new Error(`Format foto ${file.name} tidak didukung browser ini. Ubah ke JPG/PNG dulu.`));
-      i.src = url;
-    });
+    img = await muatGambar(file);
+  } catch {
+    if (!isHeic(file)) throw new Error(`Format foto ${file.name} tidak didukung browser ini. Ubah ke JPG/PNG dulu.`);
+    onInfo?.(`Mengonversi HEIC ${file.name}…`);
+    try {
+      const { heicTo } = await import("heic-to");
+      const jpg = await heicTo({ blob: file, type: "image/jpeg", quality: 0.92 });
+      img = await muatGambar(jpg);
+    } catch {
+      throw new Error(`Foto HEIC ${file.name} gagal dikonversi. Coba ekspor ke JPG dari galeri, atau unggah dari Safari/iPhone.`);
+    }
+  }
+  try {
     const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
     const c = document.createElement("canvas");
     c.width = Math.round(img.naturalWidth * s);
@@ -22,7 +49,7 @@ async function kompres(file: File): Promise<Blob> {
     c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
     return await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("Gagal kompres"))), "image/jpeg", 0.8));
   } finally {
-    URL.revokeObjectURL(url);
+    URL.revokeObjectURL(img._url);
   }
 }
 
@@ -52,7 +79,7 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
         const fd = new FormData();
         fd.set("jenis", jenis);
         if (jenis === "foto") {
-          const b = await kompres(f);
+          const b = await kompres(f, setProgres);
           fd.set("file", new File([b], f.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }));
         } else fd.set("file", f);
         const res = await fetch(`/api/rapat/${rapatId}/lampiran`, { method: "POST", body: fd });
@@ -105,7 +132,7 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
             <span className="text-2xl">📷</span>
             <span className="font-medium">Ambil / pilih foto</span>
             <span className="text-xs text-slate-500">JPG, PNG, HEIC · bisa banyak sekaligus · otomatis dikompres</span>
-            <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { unggah(e.target.files, "foto"); e.target.value = ""; }} />
+            <input type="file" accept="image/*,.heic,.heif" multiple className="sr-only" onChange={(e) => { unggah(e.target.files, "foto"); e.target.value = ""; }} />
           </label>
           <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white p-5 text-center text-sm hover:border-brand">
             <span className="text-2xl">📎</span>

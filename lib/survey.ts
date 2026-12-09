@@ -1,6 +1,17 @@
 import { SURVEY_PERTANYAAN } from "@/lib/klasifikasi";
 
 export const MIN_RESPONDEN = 3;
+/**
+ * FR-I5: penjelasan mengapa rincian survey disembunyikan bila responden < 3.
+ * Dengan 1–2 responden, nilai rata-rata sama dengan (atau mudah dipecah menjadi) jawaban perorangan,
+ * sehingga peserta lain/notulis bisa menebak siapa memberi nilai berapa.
+ */
+export function pesanAnonimitas(responden: number, min = MIN_RESPONDEN) {
+  const kurang = Math.max(0, min - responden);
+  const awal = responden === 0 ? "Belum ada responden." : `Baru ${responden} responden.`;
+  return `${awal} Nilai rata-rata, indeks, dan masukan baru ditampilkan setelah minimal ${min} responden (kurang ${kurang} lagi). Dengan responden lebih sedikit, nilai rata-rata sama dengan jawaban perorangan sehingga bisa ditebak siapa memberi nilai berapa; jawaban yang sudah masuk tetap tersimpan dan ikut dihitung.`;
+}
+
 type Resp = { q1: number; q2: number; q3: number; q4: number; q5: number; masukan?: string };
 
 /**

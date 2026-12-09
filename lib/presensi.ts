@@ -1,10 +1,25 @@
 /** Logika presensi yang murni (mudah diuji). */
+import { fmtWaktu } from "@/lib/time";
 
 export const MENIT = 60_000;
 export const SURVEY_BATAS_JAM = 24;
 
 export function jendelaDefault(mulai: Date, selesai: Date) {
   return { bukaAt: new Date(mulai.getTime() - 30 * MENIT), tutupAt: new Date(selesai.getTime() + 30 * MENIT) };
+}
+
+/**
+ * FR-B2: validasi jam buka/tutup QR yang diatur admin. Jendela harus beririsan dengan jam rapat
+ * dan tidak lebih dari 24 jam sebelum mulai / sesudah selesai. Mengembalikan pesan galat atau null.
+ */
+export function cekJendela(buka: Date, tutup: Date, mulai: Date, selesai: Date) {
+  if (Number.isNaN(buka.getTime()) || Number.isNaN(tutup.getTime())) return "Jam buka/tutup tidak valid.";
+  if (tutup <= buka) return "Jam tutup harus setelah jam buka.";
+  if (buka > selesai) return "QR harus dibuka sebelum rapat selesai.";
+  if (tutup < mulai) return "QR harus ditutup setelah rapat dimulai.";
+  if (buka.getTime() < mulai.getTime() - 24 * 60 * MENIT) return "Jam buka paling awal 24 jam sebelum rapat.";
+  if (tutup.getTime() > selesai.getTime() + 24 * 60 * MENIT) return "Jam tutup paling lambat 24 jam setelah rapat.";
+  return null;
 }
 
 type PresensiState = { bukaAt?: Date | null; tutupAt?: Date | null; override?: string | null };
@@ -21,7 +36,7 @@ export function presensiAktif(p: PresensiState, statusRapat: string, now = new D
 export function alasanTutup(p: PresensiState, statusRapat: string, now = new Date()) {
   if (!["draft", "berlangsung"].includes(statusRapat)) return "Presensi sudah ditutup karena notulensi sedang direview.";
   if (p.override === "tutup") return "Presensi ditutup oleh admin.";
-  if (p.bukaAt && now < p.bukaAt) return "Presensi belum dibuka.";
+  if (p.bukaAt && now < p.bukaAt) return `Presensi belum dibuka. QR aktif mulai ${fmtWaktu(p.bukaAt)} WIB.`;
   return "Presensi sudah ditutup.";
 }
 
@@ -48,7 +63,7 @@ export function surveyMasihBuka(selesai: Date, now = new Date()) {
   return now.getTime() <= selesai.getTime() + SURVEY_BATAS_JAM * 60 * MENIT;
 }
 
-/** Pembatas laju sederhana per kunci (per instance). Bukan per IP. */
+/** Pembatas laju sederhana per kunci di memori (per instance). Cadangan bila MongoDB bermasalah; lihat lib/laju.ts. */
 const buckets = new Map<string, number[]>();
 export function batasLaju(kunci: string, maks: number, perMs: number, now = Date.now()) {
   const arr = (buckets.get(kunci) ?? []).filter((t) => now - t < perMs);

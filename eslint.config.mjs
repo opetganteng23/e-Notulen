@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     ".data/**",
+    // Worker pdf.js hasil salinan scripts/salin-pdf-worker.mjs (kode pihak ketiga yang sudah diminifikasi)
+    "public/pdfjs/**",
   ]),
 ]);
 

@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "crypto";
 import { db } from "@/lib/db";
 import { HttpError, ok, route } from "@/lib/http";
-import { Pengingat, Rapat, User, poinOf } from "@/models";
+import { Kehadiran, Pengingat, Rapat, User, poinOf } from "@/models";
 import { kunciPengingat, statusTerkini } from "@/lib/tindak";
 import { appUrl, kirimEmail } from "@/lib/mail";
 import { fmtTanggal } from "@/lib/time";
@@ -18,6 +18,7 @@ function izin(req: Request) {
 /**
  * Pengingat email ke PIC (FR-G3): dijalankan harian oleh Vercel Cron (lihat vercel.json).
  * Mengirim satu email per PIC berisi poin yang jatuh tempo ≤ 3 hari atau sudah lewat target (diulang tiap 7 hari).
+ * Alamat email: akun pengguna (PIC internal) → email yang diketik notulis → email peserta di daftar hadir.
  */
 export const GET = route(async (req) => {
   izin(req);
@@ -28,6 +29,9 @@ export const GET = route(async (req) => {
   const st = await statusTerkini(semua.map((x) => x.p._id));
   const userIds = semua.map((x) => x.p.pic?.userId).filter(Boolean);
   const users = new Map((await User.find({ _id: { $in: userIds }, aktif: true }, { nama: 1, email: 1 }).lean()).map((x) => [String(x._id), x]));
+  // PIC yang dipilih dari daftar hadir: pakai email yang diisi peserta saat check-in (bila ada).
+  const hadirIds = semua.map((x) => x.p.pic?.kehadiranId).filter(Boolean);
+  const hadir = new Map((await Kehadiran.find({ _id: { $in: hadirIds }, dihapus: null }, { nama: 1, email: 1 }).lean()).map((x) => [String(x._id), x]));
 
   type Item = { poinId: unknown; kunci: string; teks: string };
   const perPic = new Map<string, { nama: string; items: Item[] }>();
@@ -37,11 +41,12 @@ export const GET = route(async (req) => {
     if (!kunci) continue;
     if (await Pengingat.exists({ poinId: p._id, kunci })) continue;
     const usr = p.pic?.userId ? users.get(String(p.pic.userId)) : null;
-    const email = (usr?.email || p.pic?.email || "").trim().toLowerCase();
+    const hd = p.pic?.kehadiranId ? hadir.get(String(p.pic.kehadiranId)) : null;
+    const email = (usr?.email || p.pic?.email || hd?.email || "").trim().toLowerCase();
     if (!email) continue;
     const label = kunci === "menjelang" ? "jatuh tempo" : "LEWAT TARGET";
     const teks = `- [${label}] ${p.topik || "(tanpa topik)"} — target ${fmtTanggal(p.target!)}, status ${status}\n  Rencana: ${p.rencanaTindakan || "-"}\n  Rapat: ${r.namaRtm}`;
-    const g = perPic.get(email) ?? { nama: usr?.nama || p.pic?.nama || "", items: [] as Item[] };
+    const g = perPic.get(email) ?? { nama: usr?.nama || p.pic?.nama || hd?.nama || "", items: [] as Item[] };
     g.items.push({ poinId: p._id, kunci, teks });
     perPic.set(email, g);
   }

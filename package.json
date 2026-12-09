@@ -25,6 +25,7 @@
     "@vercel/blob": "^2.9.0",
     "archiver": "^8.0.0",
     "bcryptjs": "^3.0.3",
+    "heic-to": "^1.6.7",
     "jose": "^6.3.0",
     "jsqr": "^1.4.0",
     "mongoose": "^9.13.2",

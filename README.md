@@ -76,6 +76,7 @@ models/index.ts   skema Mongoose
 npm run lint && npm run typecheck && npm test   # unit test logika presensi/survey
 npm run build && npm start                       # lalu, di terminal lain:
 npx tsx --env-file=.env.local scripts/uji-e2e.ts # alur lengkap: presensi → survey → review → setujui → TTD → Closed → ZIP → revisi
+npx tsx scripts/uji-beban.ts http://localhost:3000 200   # uji beban 200 check-in serentak (jalankan pada `npm run build && npm start`)
 npm run uji:pdf                                  # render PDF contoh ke /tmp (butuh CHROME_PATH)
 ```
 

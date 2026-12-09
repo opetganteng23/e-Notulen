@@ -8,7 +8,7 @@ import { BukaRevisi, ProsesUlang, SignBox, UploadTtd, VerifikasiUpload } from "@
 import { PosisiTtd } from "@/components/final/PosisiTtd";
 import { posisiSigner } from "@/lib/sign/flow";
 import type { Kotak, Posisi } from "@/lib/sign/stamp";
-import { bolehEdit, bolehLihat, isAdminUnit } from "@/lib/rapat";
+import { bolehDataPribadi, bolehEdit, bolehLihat, isAdminUnit } from "@/lib/rapat";
 import { fmtWaktu } from "@/lib/time";
 
 export const metadata = { title: "Finalisasi" };
@@ -28,6 +28,7 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
   const dok = doks.find((d) => d.versi === r.versiAktif);
   const signers = (dok?.signers ?? []) as unknown as Signer[];
   const saya = signers.find((s) => String(s.userId) === u.id && s.status === "pending");
+  const bolehPdf = bolehDataPribadi(u, r); // NFR-4: PDF memuat NIP & TTD peserta
   const pdfUrl = (versi: number, jenis = "final", dl = false) => `/api/rapat/${id}/pdf?versi=${versi}&jenis=${jenis}${dl ? "&dl=1" : ""}`;
 
   return (
@@ -46,8 +47,14 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
                 <div className="mt-1 break-all text-[11px] text-slate-500">SHA-256 draft: {dok.hashDraft}</div>
               </div>
               <div className="flex flex-col gap-2">
-                <LinkButton href={pdfUrl(dok.versi, "draft")} target="_blank" variant="secondary">Lihat PDF (tanpa TTD)</LinkButton>
-                {dok.pdfFinalKey && <LinkButton href={pdfUrl(dok.versi, "final", true)}>Unduh PDF final bertanda tangan</LinkButton>}
+                {bolehPdf ? (
+                  <>
+                    <LinkButton href={pdfUrl(dok.versi, "draft")} target="_blank" variant="secondary">Lihat PDF (tanpa TTD)</LinkButton>
+                    {dok.pdfFinalKey && <LinkButton href={pdfUrl(dok.versi, "final", true)}>Unduh PDF final bertanda tangan</LinkButton>}
+                  </>
+                ) : (
+                  <Alert>PDF risalah memuat NIP dan tanda tangan peserta, jadi hanya bisa dibuka admin, notulis, penyetuju, dan auditor. Status tugas Anda ada di halaman Tindak lanjut; keaslian dokumen bisa dicek di halaman verifikasi publik.</Alert>
+                )}
                 <LinkButton href={`/verify/${dok.kodeVerifikasi}`} target="_blank" variant="ghost">Halaman verifikasi publik</LinkButton>
               </div>
               {dok.hashFinal && <div className="break-all text-[11px] text-slate-500">SHA-256 final: {dok.hashFinal}</div>}
@@ -92,7 +99,7 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
                   <p className="text-slate-600">Alternatif: bila penyetuju memilih TTD basah, unggah PDF hasil scan di sini lalu admin memverifikasi.</p>
                   {dok.uploadTtd?.status === "menunggu_verifikasi" ? (
                     <div className="space-y-2">
-                      <div className="rounded-lg bg-slate-50 p-2"><a className="text-brand hover:underline" href={pdfUrl(dok.versi, "upload")} target="_blank" rel="noreferrer">{dok.uploadTtd.namaFile}</a><div className="text-xs text-slate-500">diunggah {dok.uploadTtd.oleh} · {fmtWaktu(dok.uploadTtd.at!)}</div></div>
+                      <div className="rounded-lg bg-slate-50 p-2">{bolehPdf ? <a className="text-brand hover:underline" href={pdfUrl(dok.versi, "upload")} target="_blank" rel="noreferrer">{dok.uploadTtd.namaFile}</a> : <span>{dok.uploadTtd.namaFile}</span>}<div className="text-xs text-slate-500">diunggah {dok.uploadTtd.oleh} · {fmtWaktu(dok.uploadTtd.at!)}</div></div>
                       {(() => {
                         const cek = dok.uploadTtd.cek as { status?: string; pesan?: string } | null | undefined;
                         if (cek?.status === "cocok") return <Alert tone="success">Cek otomatis: {cek.pesan} Pastikan TTD lengkap sebelum verifikasi.</Alert>;
@@ -121,7 +128,7 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
               {doks.map((d) => (
                 <li key={String(d._id)} className="flex flex-wrap items-center justify-between gap-2">
                   <span>v{d.versi} · {d.nomorDokumen}</span>
-                  <span className="flex items-center gap-2"><Badge tone={d.status === "berlaku" ? "green" : d.status === "menunggu_ttd" ? "amber" : "slate"}>{d.status}</Badge><a className="text-brand hover:underline" href={pdfUrl(d.versi)} target="_blank" rel="noreferrer">PDF</a></span>
+                  <span className="flex items-center gap-2"><Badge tone={d.status === "berlaku" ? "green" : d.status === "menunggu_ttd" ? "amber" : "slate"}>{d.status}</Badge>{bolehPdf && <a className="text-brand hover:underline" href={pdfUrl(d.versi)} target="_blank" rel="noreferrer">PDF</a>}</span>
                 </li>
               ))}
             </ul>

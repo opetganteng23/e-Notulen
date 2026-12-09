@@ -34,3 +34,35 @@ export function tahunWib(d: Date | string) {
 
 export const sekarang = () => new Date();
 export const hariKeDepan = (n: number) => new Date(Date.now() + n * 864e5);
+
+/**
+ * Filter "Periode" di dashboard (wireframe): bulan ini, semester ini, tahun ini, atau satu tahun tertentu.
+ * Mengembalikan rentang tanggal WIB (YYYY-MM-DD, inklusif) atau null untuk "semua".
+ */
+export function rentangPeriode(kode: string | undefined, now = new Date()): { dari: string; sampai: string; label: string } | null {
+  const ymd = dateToWibYmd(now);
+  const y = Number(ymd.slice(0, 4));
+  const m = Number(ymd.slice(5, 7));
+  const akhirBulan = (th: number, bl: number) => String(new Date(Date.UTC(th, bl, 0)).getUTCDate()).padStart(2, "0");
+  const mm = String(m).padStart(2, "0");
+  if (kode === "bulan") return { dari: `${y}-${mm}-01`, sampai: `${y}-${mm}-${akhirBulan(y, m)}`, label: fmtTanggal(now, { day: undefined }) };
+  if (kode === "semester") return m <= 6 ? { dari: `${y}-01-01`, sampai: `${y}-06-30`, label: `Semester I ${y}` } : { dari: `${y}-07-01`, sampai: `${y}-12-31`, label: `Semester II ${y}` };
+  if (kode === "tahun") return { dari: `${y}-01-01`, sampai: `${y}-12-31`, label: `Tahun ${y}` };
+  if (kode && /^\d{4}$/.test(kode)) {
+    const t = Number(kode);
+    if (t >= 2000 && t <= y + 1) return { dari: `${t}-01-01`, sampai: `${t}-12-31`, label: `Tahun ${t}` };
+  }
+  return null;
+}
+
+export function opsiPeriode(now = new Date()) {
+  const y = Number(dateToWibYmd(now).slice(0, 4));
+  return [
+    { k: "", l: "Semua periode" },
+    { k: "bulan", l: "Bulan ini" },
+    { k: "semester", l: "Semester ini" },
+    { k: "tahun", l: `Tahun ini (${y})` },
+    { k: String(y - 1), l: `Tahun ${y - 1}` },
+    { k: String(y - 2), l: `Tahun ${y - 2}` },
+  ];
+}

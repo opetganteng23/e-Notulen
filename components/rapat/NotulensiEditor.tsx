@@ -35,7 +35,7 @@ export function NotulensiEditor(props: {
   ringkasan: string;
   materi: number[];
   users: Opt[];
-  hadir: Opt[];
+  hadir: (Opt & { adaEmail?: boolean })[];
   editable: boolean;
   updatedAt: string | null;
 }) {
@@ -152,6 +152,12 @@ export function NotulensiEditor(props: {
         {hadir.length > 0 && <optgroup label="Peserta hadir">{hadir.map((u) => <option key={u.id} value={`h:${u.id}`}>{u.nama}</option>)}</optgroup>}
         <option value="x">Lainnya (ketik nama)…</option>
       </select>
+      {p.pic.kehadiranId && (
+        <>
+          <input className="field-input" placeholder={hadir.find((h) => h.id === p.pic.kehadiranId)?.adaEmail ? "Email PIC (kosongkan: pakai email daftar hadir)" : "Email PIC untuk pengingat (opsional)"} type="email" value={p.pic.email} onChange={(e) => setP(i, { pic: { ...p.pic, email: e.target.value } })} disabled={!editable} />
+          <p className="text-[11px] text-slate-500">{hadir.find((h) => h.id === p.pic.kehadiranId)?.adaEmail ? "Pengingat tindak lanjut dikirim ke email yang diisi peserta saat presensi." : "Peserta ini tidak mengisi email saat presensi; isi email agar pengingat terkirim."}</p>
+        </>
+      )}
       {picValue(p.pic) === "x" && (
         <>
           <input className="field-input" placeholder="Nama PIC" value={p.pic.nama.trim() ? p.pic.nama : ""} onChange={(e) => setP(i, { pic: { ...p.pic, nama: e.target.value || " " } })} disabled={!editable} />

@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { HttpError, ok, route } from "@/lib/http";
 import { Kehadiran, SurveyToken } from "@/models";
 import { checkinInput } from "@/lib/validasi";
-import { batasLaju, buatIdKey, presensiAktif, alasanTutup } from "@/lib/presensi";
+import { buatIdKey, presensiAktif, alasanTutup } from "@/lib/presensi";
+import { batasLajuBersama } from "@/lib/laju";
 import { deviceId, rapatDariToken, svCookie } from "@/lib/publik";
 import { simpanFile } from "@/lib/storage";
 import { fmtJam } from "@/lib/time";
@@ -15,7 +16,7 @@ export const POST = route<{ token: string }>(async (req, { params }) => {
   if (!presensiAktif(r.presensi ?? {}, r.status)) throw new HttpError(403, alasanTutup(r.presensi ?? {}, r.status));
   const dev = await deviceId();
   // Batas laju per token & per perangkat, bukan per IP (peserta kampus berbagi IP)
-  if (!batasLaju(`tok:${token}`, 600, 60_000) || !batasLaju(`dev:${dev}`, 5, 60_000)) throw new HttpError(429, "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.");
+  if (!(await batasLajuBersama(`dev:${dev}`, 5, 60_000)) || !(await batasLajuBersama(`tok:${token}`, 600, 60_000))) throw new HttpError(429, "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.");
   const b = checkinInput.parse(await req.json());
   if (b.website) throw new HttpError(400, "Permintaan ditolak.");
   if (r.opsi?.ttdPeserta && !b.ttd) throw new HttpError(400, "Tanda tangan wajib diisi.");

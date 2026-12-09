@@ -5,7 +5,7 @@ import { HttpError, ok, route } from "@/lib/http";
 import { Lampiran } from "@/models";
 import { oid, rapatUntuk } from "@/lib/rapat";
 import { simpanFile } from "@/lib/storage";
-import { catat } from "@/lib/log";
+import { catat, catatRingkas } from "@/lib/log";
 
 const MAKS = 4 * 1024 * 1024; // di bawah batas body 4,5 MB Vercel
 const FOTO = ["image/jpeg", "image/png", "image/webp"];
@@ -55,6 +55,17 @@ export const PUT = route<{ id: string }>(async (req, { params }) => {
   await db();
   const r = await rapatUntuk(u, id, "edit");
   dapatEdit(r.status);
-  await Promise.all(urutan.map((lid, i) => Lampiran.updateOne({ _id: oid(lid), rapatId: r._id }, { $set: { urutan: i + 1 } })));
+  const ids = urutan.map(oid);
+  const sebelum = await Lampiran.find({ rapatId: r._id, _id: { $in: ids } }, { urutan: 1, namaFile: 1 }).sort({ urutan: 1, createdAt: 1 }).lean();
+  await Promise.all(ids.map((lid, i) => Lampiran.updateOne({ _id: lid, rapatId: r._id }, { $set: { urutan: i + 1 } })));
+  // NFR-5: catat urutan baru bila memang berubah
+  const lamaUrut = sebelum.map((l) => String(l._id));
+  const baruUrut = urutan.filter((x) => lamaUrut.includes(x));
+  if (lamaUrut.join() !== baruUrut.join()) {
+    const nama = new Map(sebelum.map((l) => [String(l._id), l.namaFile ?? "foto"]));
+    const pindah = baruUrut.map((x, i) => ({ x, dari: lamaUrut.indexOf(x) + 1, ke: i + 1 })).filter((m) => m.dari !== m.ke);
+    const detail = `Urutan foto diubah: ${pindah.map((m) => `${nama.get(m.x)} ${m.dari}→${m.ke}`).join(", ")}`;
+    await catatRingkas({ rapatId: r._id, userId: u.id, aktor: u.nama, aksi: "lampiran", detail: detail.length > 1000 ? detail.slice(0, 999) + "…" : detail }, 60_000);
+  }
   return ok();
 });

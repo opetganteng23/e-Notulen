@@ -4,24 +4,28 @@ import { punya, requirePageUser } from "@/lib/auth";
 import { Rapat, Kehadiran, Lampiran, SurveyToken, DokumenFinal, poinOf } from "@/models";
 import { Alert, Badge, Card, LinkButton, PageHeader, StatusBadge, cx } from "@/components/ui";
 import { LABEL_STATUS, STATUS_RAPAT, type StatusRapat } from "@/lib/klasifikasi";
-import { fmtTanggalPendek, hariKeDepan, sekarang } from "@/lib/time";
+import { fmtTanggalPendek, hariKeDepan, opsiPeriode, rentangPeriode, sekarang, wibToDate } from "@/lib/time";
 import { statusTerkini } from "@/lib/tindak";
+import { bolehDataPribadi } from "@/lib/rapat";
 
 export const metadata = { title: "Dashboard" };
 
-type SP = Promise<{ status?: string; q?: string; err?: string }>;
+type SP = Promise<{ status?: string; q?: string; periode?: string; err?: string }>;
 
 export default async function Dashboard({ searchParams }: { searchParams: SP }) {
   const u = await requirePageUser();
   const sp = await searchParams;
   const scope: Record<string, unknown> = punya(u, "auditor") ? {} : { unitId: new Types.ObjectId(u.unitId) };
-  const filter: Record<string, unknown> = { ...scope };
+  // Filter Periode (wireframe dashboard): ikut membatasi kartu status dan daftar rapat
+  const periode = rentangPeriode(sp.periode);
+  const scopePeriode: Record<string, unknown> = periode ? { ...scope, mulai: { $gte: wibToDate(periode.dari, "00:00"), $lte: wibToDate(periode.sampai, "23:59") } } : scope;
+  const filter: Record<string, unknown> = { ...scopePeriode };
   if (sp.status && (STATUS_RAPAT as readonly string[]).includes(sp.status)) filter.status = sp.status;
   if (sp.q) filter.namaRtm = { $regex: sp.q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
 
   const [rapat, perStatus] = await Promise.all([
     Rapat.find(filter).sort({ mulai: -1 }).limit(100).lean(),
-    Rapat.aggregate([{ $match: scope }, { $group: { _id: "$status", n: { $sum: 1 } } }]),
+    Rapat.aggregate([{ $match: scopePeriode }, { $group: { _id: "$status", n: { $sum: 1 } } }]),
   ]);
   const ids = rapat.map((r) => r._id);
   const [hadir, foto, survey, doks] = await Promise.all([
@@ -62,9 +66,16 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
       case "menunggu_ttd":
         return { href: `/rapat/${id}/finalisasi`, label: "Tanda tangan" };
       default:
-        return { href: `/rapat/${id}/finalisasi`, label: "Unduh PDF" };
+        return { href: `/rapat/${id}/finalisasi`, label: bolehPdf(r) ? "Unduh PDF" : "Lihat dokumen" };
     }
   }
+  const bolehPdf = (r: (typeof rapat)[number]) => bolehDataPribadi(u, r); // NFR-4
+  const tautan = (ubah: Record<string, string | undefined>) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries({ periode: sp.periode, status: sp.status, q: sp.q, ...ubah })) if (v) q.set(k, v);
+    const s = q.toString();
+    return s ? `/dashboard?${s}` : "/dashboard";
+  };
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -77,7 +88,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
 
       <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5 sm:gap-3">
         {STATUS_RAPAT.map((s) => (
-          <Link key={s} href={sp.status === s ? "/dashboard" : `/dashboard?status=${s}`} className={cx("rounded-xl border bg-white p-3 shadow-sm transition hover:border-brand", sp.status === s ? "border-brand ring-2 ring-brand/20" : "border-slate-200")}>
+          <Link key={s} href={tautan({ status: sp.status === s ? undefined : s })} className={cx("rounded-xl border bg-white p-3 shadow-sm transition hover:border-brand", sp.status === s ? "border-brand ring-2 ring-brand/20" : "border-slate-200")}>
             <div className="text-2xl font-semibold">{jumlah(s)}</div>
             <div className="text-xs text-slate-600">{LABEL_STATUS[s]}</div>
           </Link>
@@ -86,17 +97,25 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
 
       <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
         <Card
-          title={`Daftar rapat${sp.status ? ` · ${LABEL_STATUS[sp.status as StatusRapat]}` : ""}`}
-          actions={
-            <form className="flex w-full gap-2 sm:w-auto" action="/dashboard">
-              {sp.status && <input type="hidden" name="status" value={sp.status} />}
-              <input name="q" defaultValue={sp.q} placeholder="Cari nama rapat" className="field-input sm:w-56" />
-              <button className="rounded-lg border border-slate-300 px-3 text-sm hover:bg-slate-50">Cari</button>
-            </form>
-          }
+          title={`Daftar rapat${periode ? ` · ${periode.label}` : ""}${sp.status ? ` · ${LABEL_STATUS[sp.status as StatusRapat]}` : ""}`}
         >
+          <form className="mb-3 grid gap-2 sm:grid-cols-[minmax(0,12rem)_minmax(0,12rem)_minmax(0,1fr)_auto]" action="/dashboard" aria-label="Filter rapat">
+            <label className="text-xs"><span className="mb-1 block font-medium text-slate-600">Periode</span>
+              <select name="periode" defaultValue={periode ? sp.periode : ""} className="field-input">{opsiPeriode().map((o) => <option key={o.k} value={o.k}>{o.l}</option>)}</select>
+            </label>
+            <label className="text-xs"><span className="mb-1 block font-medium text-slate-600">Status</span>
+              <select name="status" defaultValue={sp.status ?? ""} className="field-input"><option value="">Semua status</option>{STATUS_RAPAT.map((s) => <option key={s} value={s}>{LABEL_STATUS[s]}</option>)}</select>
+            </label>
+            <label className="text-xs"><span className="mb-1 block font-medium text-slate-600">Cari</span>
+              <input name="q" defaultValue={sp.q} placeholder="Nama rapat" className="field-input" />
+            </label>
+            <div className="flex items-end gap-2">
+              <button className="min-h-10 rounded-lg bg-brand px-4 text-sm font-medium text-white">Terapkan</button>
+              {(sp.periode || sp.status || sp.q) && <Link href="/dashboard" className="min-h-10 content-center rounded-lg border border-slate-300 px-3 text-sm hover:bg-slate-50">Reset</Link>}
+            </div>
+          </form>
           {rapat.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">Belum ada rapat.</p>
+            <p className="py-8 text-center text-sm text-slate-500">{periode || sp.status || sp.q ? "Tidak ada rapat yang cocok dengan filter." : "Belum ada rapat."}</p>
           ) : (
             <>
               {/* Kartu: HP & tablet */}
@@ -171,7 +190,7 @@ export default async function Dashboard({ searchParams }: { searchParams: SP }) 
           {punya(u, "auditor", "admin") && (
             <Card title="Paket audit">
               <p className="text-sm text-slate-600">Unduh semua PDF Closed satu periode dalam satu ZIP.</p>
-              <LinkButton href="/audit" variant="secondary" className="mt-3 w-full">Buka paket audit</LinkButton>
+              <LinkButton href={periode ? `/audit?dari=${periode.dari}&sampai=${periode.sampai}` : "/audit"} variant="secondary" className="mt-3 w-full">{periode ? `Paket audit · ${periode.label}` : "Buka paket audit"}</LinkButton>
             </Card>
           )}
         </div>

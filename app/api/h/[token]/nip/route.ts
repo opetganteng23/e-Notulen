@@ -1,7 +1,8 @@
 import { db } from "@/lib/db";
 import { HttpError, ok, route } from "@/lib/http";
 import { Kehadiran, Unit, User } from "@/models";
-import { batasLaju, buatIdKey, presensiAktif } from "@/lib/presensi";
+import { buatIdKey, presensiAktif } from "@/lib/presensi";
+import { batasLajuBersama } from "@/lib/laju";
 import { deviceId, rapatDariToken } from "@/lib/publik";
 
 /**
@@ -19,7 +20,7 @@ export const GET = route<{ token: string }>(async (req, { params }) => {
   const r = await rapatDariToken(token);
   if (!presensiAktif(r.presensi ?? {}, r.status)) return none;
   const dev = await deviceId();
-  if (!batasLaju(`nip:${dev}`, 10, 60_000) || !batasLaju(`niptok:${token}`, 600, 60_000)) throw new HttpError(429, "Terlalu banyak percobaan. Isi data secara manual.");
+  if (!(await batasLajuBersama(`nip:${dev}`, 10, 60_000)) || !(await batasLajuBersama(`niptok:${token}`, 600, 60_000))) throw new HttpError(429, "Terlalu banyak percobaan. Isi data secara manual.");
 
   const usr = await User.findOne({ nip: { $in: [...new Set([raw, key])] }, aktif: true }, { nama: 1, jabatan: 1, unitId: 1 }).lean();
   if (usr) {

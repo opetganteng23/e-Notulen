@@ -22,14 +22,17 @@ export const PATCH = route<{ id: string }>(async (req, { params }) => {
   if (selesai <= mulai) throw new HttpError(400, "Jam selesai harus setelah jam mulai.");
   const [n, p] = await Promise.all([User.findById(b.notulisId), User.findById(b.penyetujuId)]);
   if (!n?.roles.includes("notulis") || !p?.roles.includes("penyetuju")) throw new HttpError(400, "Notulis/penyetuju tidak valid.");
-  const j = jendelaDefault(mulai, selesai);
+  // FR-B2: jam QR yang diatur admin dipertahankan selama jam rapat tidak berubah.
+  const jamSama = +new Date(r.mulai) === +mulai && +new Date(r.selesai) === +selesai;
+  const pakaiKustom = jamSama && !!r.presensi?.jendelaKustom;
+  const j = pakaiKustom ? { bukaAt: r.presensi!.bukaAt!, tutupAt: r.presensi!.tutupAt! } : jendelaDefault(mulai, selesai);
   await Rapat.updateOne(
     { _id: r._id, status: { $in: ["draft", "berlangsung"] } },
     {
       $set: {
         namaRtm: b.namaRtm, mulai, selesai, tempat: b.tempat, agenda: b.agenda, materi: b.materi,
         notulisId: n._id, penyetujuId: p._id, undangan: b.undangan.filter(Boolean), opsi: b.opsi,
-        "presensi.bukaAt": j.bukaAt, "presensi.tutupAt": j.tutupAt,
+        "presensi.bukaAt": j.bukaAt, "presensi.tutupAt": j.tutupAt, "presensi.jendelaKustom": pakaiKustom,
         ...(b.bukaRuang && r.status === "draft" ? { status: "berlangsung" } : {}),
       },
     },
