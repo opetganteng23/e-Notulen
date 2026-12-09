@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -39,7 +40,7 @@ export function Shell({ user, nav, unit, children }: { user: { nama: string; rol
   );
   const brand = (
     <Link href="/dashboard" className="flex items-center gap-2">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-white">eN</span>
+      <Image src="/img/ailo-logo.png" alt="AILO" width={32} height={32} className="h-8 w-8" />
       <span className="leading-tight">
         <span className="block text-sm font-semibold text-slate-900">e-Notulen AILO</span>
         <span className="block max-w-[11rem] truncate text-xs text-slate-500">{unit}</span>

@@ -12,6 +12,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "admin": "tsx --env-file-if-exists=.env.local scripts/buat-admin.ts",
     "seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
     "cert": "tsx scripts/buat-cert.ts",
     "uji:pdf": "tsx scripts/uji-pdf.ts"

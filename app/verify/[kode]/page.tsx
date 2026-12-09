@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { DokumenFinal, Rapat, Unit } from "@/models";
 import { db } from "@/lib/db";
 import { Alert, Badge } from "@/components/ui";
@@ -28,7 +29,7 @@ export default async function Verify({ params, searchParams }: { params: Promise
     <div className="min-h-screen bg-slate-50">
       <div className="mx-auto w-full max-w-xl px-4 py-6 sm:py-12">
         <div className="mb-4 flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-white">eN</span>
+          <Image src="/img/ailo-logo.png" alt="AILO" width={32} height={32} className="h-8 w-8" />
           <span className="text-sm font-semibold text-slate-700">Verifikasi dokumen · e-Notulen AILO</span>
         </div>
         <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
