@@ -8,9 +8,18 @@ export async function rakitPdf(utama: Uint8Array, materi: Uint8Array[], footer: 
   for (const m of materi) {
     try {
       const src = await PDFDocument.load(m, { ignoreEncryption: true });
-      const embedded = await doc.embedPages(src.getPages());
-      for (const ep of embedded) {
+      const halaman = src.getPages();
+      // Halaman kosong (tanpa Contents) tidak bisa di-embed pdf-lib dan baru gagal saat save, sehingga seluruh PDF gagal.
+      const isi = halaman.filter((p) => !!p.node.Contents());
+      // Uji embed di dokumen sementara dulu: galat embed muncul saat save, bukan saat embedPages.
+      const uji = await PDFDocument.create();
+      for (const ep of await uji.embedPages(isi)) await ep.embed();
+      const embedded = await doc.embedPages(isi);
+      for (const sp of halaman) {
         const page = doc.addPage([595.28, 841.89]);
+        const i = isi.indexOf(sp);
+        if (i < 0) continue; // halaman kosong tetap dihitung, dibiarkan kosong
+        const ep = embedded[i];
         const scale = Math.min((595.28 * 0.92) / ep.width, (841.89 * 0.88) / ep.height);
         const w = ep.width * scale;
         const h = ep.height * scale;

@@ -16,7 +16,38 @@ async function nomorDokumen(unitId: Types.ObjectId, tahun: number) {
   const u = await Unit.findOneAndUpdate({ _id: unitId }, { $inc: { [`counterNomor.${tahun}`]: 1 } }, { returnDocument: "after" });
   if (!u) throw new HttpError(500, "Unit tidak ditemukan");
   const n = u.counterNomor?.[String(tahun)] ?? 1;
-  return `RTM-${u.kode}/${tahun}/${String(n).padStart(3, "0")}`;
+  return { nomor: `RTM-${u.kode}/${tahun}/${String(n).padStart(3, "0")}`, n };
+}
+
+/**
+ * Ambil nomor dokumen untuk rapat ini tanpa membuang nomor bila pembuatan PDF gagal:
+ * nomor yang sudah diambil disimpan sebagai `nomorCadangan` di rapat dan dipakai lagi pada percobaan berikutnya.
+ * Bila dua klik bersamaan sama-sama mengambil nomor, yang kalah mengembalikan counter (bila masih nomor terakhir).
+ */
+async function ambilNomor(r: Doc<RapatT>) {
+  if (r.nomorDokumen) return r.nomorDokumen;
+  if (r.nomorCadangan) return r.nomorCadangan;
+  const tahun = tahunWib(r.mulai);
+  const { nomor, n } = await nomorDokumen(r.unitId as Types.ObjectId, tahun);
+  const simpan = await Rapat.findOneAndUpdate({ _id: r._id, nomorCadangan: null, nomorDokumen: null }, { $set: { nomorCadangan: nomor } }, { returnDocument: "after" });
+  if (simpan) return nomor;
+  await Unit.findOneAndUpdate({ _id: r.unitId, [`counterNomor.${tahun}`]: n }, { $inc: { [`counterNomor.${tahun}`]: -1 } });
+  const kini = await Rapat.findById(r._id).lean();
+  const ada = kini?.nomorDokumen ?? kini?.nomorCadangan;
+  if (!ada) throw new HttpError(409, "Status rapat sudah berubah. Muat ulang halaman.");
+  return ada;
+}
+
+/** Jalankan satu tahap finalisasi; galat teknis diubah menjadi pesan yang bisa dibaca penyetuju. */
+async function tahap<T>(nama: string, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (e) {
+    if (e instanceof HttpError) throw e;
+    console.error(`[finalisasi] Gagal pada tahap "${nama}":`, e);
+    const pesan = e instanceof Error ? e.message.split("\n")[0].slice(0, 200) : String(e);
+    throw new HttpError(500, `PDF risalah gagal dibuat (tahap: ${nama}). Status tetap Review dan nomor dokumen tidak terbuang; coba lagi atau hubungi admin. Rincian: ${pesan}`);
+  }
 }
 
 export async function susunSnapshot(r: RapatDoc, nomor: string, kode: string, versi: number): Promise<Snapshot> {
@@ -72,14 +103,14 @@ export async function buatVersiFinal(r: Doc<RapatT>, u: SessionUser) {
     if (lama.status !== "menunggu_ttd" || r.status !== "review") throw new HttpError(409, "Versi ini sudah difinalisasi.");
     await lama.deleteOne(); // sisa percobaan yang gagal
   }
-  const nomor = r.nomorDokumen ?? (await nomorDokumen(r.unitId as Types.ObjectId, tahunWib(r.mulai)));
+  const nomor = await ambilNomor(r);
   const kode = kodeVerifikasi();
-  const snap = await susunSnapshot(r.toObject() as RapatDoc, nomor, kode, versi);
-  const pdf = await buatPdfDraft(snap, bacaFile);
-  const key = await simpanFile(`rapat/${r._id}/final`, `${nomor.replace(/\//g, "-")}_v${versi}_draft.pdf`, pdf.bytes, "application/pdf");
+  const snap = await tahap("menyusun isi risalah", () => susunSnapshot(r.toObject() as RapatDoc, nomor, kode, versi));
+  const pdf = await tahap("membuat PDF", () => buatPdfDraft(snap, bacaFile));
+  const key = await tahap("menyimpan PDF", () => simpanFile(`rapat/${r._id}/final`, `${nomor.replace(/\//g, "-")}_v${versi}_draft.pdf`, pdf.bytes, "application/pdf"));
   const [notulis, penyetuju] = await Promise.all([User.findById(r.notulisId).lean(), User.findById(r.penyetujuId).lean()]);
   const tokens = { penyetuju: tokenHex(), notulis: tokenHex() };
-  const dok = await DokumenFinal.create({
+  const dok = await tahap("mencatat dokumen", () => DokumenFinal.create({
     rapatId: r._id,
     versi,
     nomorDokumen: nomor,
@@ -94,10 +125,10 @@ export async function buatVersiFinal(r: Doc<RapatT>, u: SessionUser) {
       { peran: "penyetuju", userId: penyetuju!._id, nama: penyetuju!.nama, jabatan: penyetuju!.jabatan, email: penyetuju!.email, tokenHash: sha256(tokens.penyetuju), posisi: posisiDariKotak(pdf.kotak.penyetuju) },
       { peran: "notulis", userId: notulis!._id, nama: notulis!.nama, jabatan: notulis!.jabatan, email: notulis!.email, tokenHash: sha256(tokens.notulis), posisi: posisiDariKotak(pdf.kotak.notulis) },
     ],
-  });
+  }));
   const upd = await Rapat.findOneAndUpdate(
     { _id: r._id, status: "review" },
-    { $set: { status: "menunggu_ttd", lockedAt: new Date(), nomorDokumen: nomor } },
+    { $set: { status: "menunggu_ttd", lockedAt: new Date(), nomorDokumen: nomor, nomorCadangan: null } },
     { returnDocument: "after" },
   );
   if (!upd) {

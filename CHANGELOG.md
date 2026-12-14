@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.6.0 - Perbaikan hasil QA 11 Desember 2026 (Penguji 1 dan 2)
+
+Kritis
+- BUG-P1-002 / BUG-P2-004 (Setujui selalu HTTP 500). Akar masalah: biner Chromium `@sparticuz/chromium/bin/*.br` dibaca lewat path runtime sehingga tidak ikut ke paket fungsi Vercel; peluncuran Chromium langsung gagal ("input directory ... does not exist"), cocok dengan galat cepat 150-500 ms. `next.config.ts` kini menyertakan folder `bin` untuk `/api/rapat/*/transisi` dan worker pdf.js (`pdf.worker.mjs`) untuk rute `/api/rapat/**` (dipakai mencari kotak TTD dan cek PDF unggahan). Sudah dicek di `.nft.json` hasil build.
+- Ditemukan saat uji ulang: materi PDF yang punya halaman kosong membuat seluruh PDF risalah gagal ("Can't embed page with missing Contents", baru muncul saat simpan). Halaman kosong kini dilewati tetap sebagai halaman kosong, dan tiap materi diuji embed dulu; materi yang rusak dilewati tanpa menggagalkan PDF.
+- Nomor dokumen tidak terbuang lagi: nomor yang diambil saat Setujui disimpan di rapat (`nomorCadangan`) dan dipakai ulang pada percobaan berikutnya; dua klik bersamaan mengembalikan counter. Akibatnya nomor mengikuti urutan rapat pertama kali disetujui, bukan urutan berhasil.
+- Galat Setujui kini jelas: "PDF risalah gagal dibuat (tahap: ...). Status tetap Review dan nomor dokumen tidak terbuang", plus rincian singkat; galat lengkap tercatat di log server.
+
+Tinggi
+- BUG-P1-001 / BUG-P2-001: editor mengirim teks literal `$<Kontrol bagian="target" .../>` sebagai Target (salah ganti teks di 2e95106). Diperbaiki; server kini menolak target bukan tanggal dengan 400, bukan 500. Tidak ada salah ganti serupa di tempat lain.
+- BUG-P1-010: edit bersamaan tidak lagi menimpa diam-diam. Setiap simpan membawa versi notulensi (`notulensiVersi`); bila akun lain sudah menyimpan, server menolak (409) dan mengirim isinya, lalu browser menggabungkan per poin dan per kolom (`lib/gabung-notulensi.ts`) dan menyimpan ulang. Bila kolom yang sama diubah dua akun, versi akun yang sedang mengetik dipakai dan muncul peringatan berisi poin/kolom yang bentrok.
+
+Sedang
+- BUG-P2-002 (QR-13): isi otomatis nama/jabatan/unit dari NIP di form presensi dipulihkan (`/api/h/<kode>/nip`): cocok persis, hanya saat presensi aktif, 10 kali/menit per perangkat, tanpa email. Catatan: fitur ini dihapus di 0.5.0; dikembalikan karena FR-B5 dan checklist QA memintanya.
+- BUG-P1-007 (RES-02): mulai lebar 1280 px panel samping berdiri di kanan editor dan menempel saat digulir; "Langkah berikutnya" di urutan pertama, lalu QR presensi. Di 1366 px editor memakai tata letak kartu.
+
+Rendah
+- BUG-P1-003: label tab Hadir (n) dan Foto (n) ikut berubah setelah tambah/hapus tanpa muat ulang.
+- BUG-P1-004: ukuran materi tampil dalam KB untuk file kecil (mis. 36 KB), MB dua desimal untuk yang besar.
+- BUG-P1-005 (UI-02): Setujui dan Verifikasi memakai biru AILO; Kembalikan dengan catatan dan Tutup presensi memakai tombol sekunder; merah hanya untuk Tolak/Hapus/Buka revisi.
+- BUG-P1-006: pesan Tarik poin tampil tepat di samping tombol.
+- BUG-P2-003: file di atas 4 MB ditolak di browser dengan pesan "maks. 4 MB" sebelum diunggah; respons 413 juga diterjemahkan.
+- BUG-P2-005: halaman 404 berbahasa Indonesia dengan tombol kembali ke dashboard/masuk dan ke beranda (juga untuk /rapat/<id> yang tidak ada).
+
+Uji
+- `tests/qa-11des.test.ts`: penggabungan tiga arah dan validasi target.
+- `scripts/uji-e2e.ts` ditambah: target terisi, konflik versi, lookup NIP, materi PDF ikut ke PDF akhir, editor terkunci setelah setuju, tarik poin dari RTM final (BUG-P1-009). Lulus penuh di lokal (Chrome terpasang, PGlite). Skrip kini tidak gagal bila dijalankan menjelang tengah malam.
+- Belum bisa dipastikan tanpa deploy: Chromium @sparticuz di Vercel (lokal memakai Chrome terpasang).
+
 ## 0.5.0 - Akses per rapat, presensi wajib login, tampilan baru
 
 Keamanan dan skema akses

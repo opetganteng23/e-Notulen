@@ -1,12 +1,16 @@
 "use client";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Alert, Badge, Button, cx } from "@/components/ui";
 import { api } from "@/lib/api-client";
 
 type H = { id: string; nama: string; idNomor: string; jabatan: string; unit: string; email: string; kategori: string; checkInAt: string; sumber: string; perangkatSama: boolean; ttd: boolean };
 const jam = (s: string) => new Date(s).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
-export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan }: { rapatId: string; bolehTambah: boolean; admin: boolean; live: boolean; undangan: string[] }) {
+export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan, jumlahAwal }: { rapatId: string; bolehTambah: boolean; admin: boolean; live: boolean; undangan: string[]; jumlahAwal: number }) {
+  const router = useRouter();
+  // BUG-P1-003: label tab "Hadir (n)" dirender server; segarkan bila jumlah berubah.
+  const dikenal = useRef(jumlahAwal);
   const [list, setList] = useState<H[]>([]);
   const [pribadi, setPribadi] = useState(true);
   const [err, setErr] = useState("");
@@ -19,10 +23,14 @@ export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan }: { ra
       const r = await api<{ list: H[]; pribadi: boolean }>(`/api/rapat/${rapatId}/hadir`);
       setList(r.list);
       setPribadi(r.pribadi);
+      if (r.list.length !== dikenal.current) {
+        dikenal.current = r.list.length;
+        router.refresh();
+      }
     } catch (e) {
       setErr((e as Error).message);
     }
-  }, [rapatId]);
+  }, [rapatId, router]);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     muat();

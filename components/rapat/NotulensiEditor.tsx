@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Alert, Button, cx } from "@/components/ui";
 import { KLASIFIKASI, STATUS_POIN } from "@/lib/klasifikasi";
-import { api } from "@/lib/api-client";
+import { api, ApiError } from "@/lib/api-client";
+import { gabungNotulensi } from "@/lib/gabung-notulensi";
 import { Ikon } from "@/components/icons";
 
 export type PoinC = {
@@ -160,6 +161,7 @@ export function NotulensiEditor(props: {
   hadir: (Opt & { adaEmail?: boolean })[];
   editable: boolean;
   updatedAt: string | null;
+  versi: number;
 }) {
   const { rapatId, materi, users, hadir, editable } = props;
   const [poin, setPoin] = useState<PoinC[]>(props.poin);
@@ -167,6 +169,8 @@ export function NotulensiEditor(props: {
   const [state, setState] = useState<"idle" | "dirty" | "saving" | "saved" | "error">("idle");
   const [savedAt, setSavedAt] = useState<Date | null>(props.updatedAt ? new Date(props.updatedAt) : null);
   const [err, setErr] = useState("");
+  const [info, setInfo] = useState<{ judul: string; daftar: string[] } | null>(null);
+  const [tarikMsg, setTarikMsg] = useState("");
   const [ringkas, setRingkas] = useState(false);
   const [fokus, setFokus] = useState<string | null>(null);
   const [lokal, setLokal] = useState<{ poin: PoinC[]; ringkasan: string; at: string } | null>(null);
@@ -176,6 +180,8 @@ export function NotulensiEditor(props: {
     latest.current = { poin, ringkasan };
   }, [poin, ringkasan]);
   const simpanRef = useRef<() => void>(() => {});
+  // Isi terakhir yang diketahui sama dengan server: dasar penggabungan bila akun lain menyimpan lebih dulu (BUG-P1-010).
+  const basis = useRef({ poin: props.poin, ringkasan: props.ringkasan, versi: props.versi });
   const LS = `enot-draft-${rapatId}`;
 
   useEffect(() => {
@@ -199,15 +205,37 @@ export function NotulensiEditor(props: {
     try {
       const body = {
         ringkasan: r,
-        poin: p.map((x) => ({ ...x, key: undefined, target: x.target ? `$<Kontrol bagian="target" {...k} />T00:00:00+07:00` : null })),
+        basisVersi: basis.current.versi,
+        poin: p.map((x) => ({ ...x, key: undefined, target: x.target ? `${x.target}T00:00:00+07:00` : null })),
       };
-      const res = await api<{ savedAt: string; ids: string[] }>(`/api/rapat/${rapatId}/notulensi`, { method: "PUT", json: body });
-      setPoin((cur) => cur.map((x, i) => ({ ...x, _id: res.ids[i] ?? x._id })));
+      const res = await api<{ savedAt: string; ids: string[]; versi: number }>(`/api/rapat/${rapatId}/notulensi`, { method: "PUT", json: body });
+      // id poin baru dipasang lewat key (bukan urutan), karena isi bisa berubah selama menyimpan
+      const idKey = new Map(p.map((x, i) => [x.key, res.ids[i] ?? x._id]));
+      const berubahLagi = latest.current.poin !== p || latest.current.ringkasan !== r;
+      setPoin((cur) => cur.map((x) => ({ ...x, _id: idKey.get(x.key) ?? x._id })));
+      latest.current = { ...latest.current, poin: latest.current.poin.map((x) => ({ ...x, _id: idKey.get(x.key) ?? x._id })) };
+      basis.current = { poin: p.map((x) => ({ ...x, _id: idKey.get(x.key) ?? x._id })), ringkasan: r, versi: res.versi };
       setSavedAt(new Date(res.savedAt));
-      setState("saved");
+      setState(berubahLagi ? "dirty" : "saved");
       setErr("");
       localStorage.removeItem(LS);
     } catch (e) {
+      const d = e instanceof ApiError ? (e.data as { konflik?: boolean; server?: { poin: PoinC[]; ringkasan: string; versi: number } }) : null;
+      if (d?.konflik && d.server) {
+        // Akun lain menyimpan lebih dulu: gabung per poin dan per kolom, lalu simpan ulang.
+        const g = gabungNotulensi(basis.current, latest.current, d.server);
+        basis.current = { poin: d.server.poin, ringkasan: d.server.ringkasan, versi: d.server.versi };
+        latest.current = { poin: g.poin, ringkasan: g.ringkasan };
+        setPoin(g.poin);
+        setRingkasan(g.ringkasan);
+        setInfo({
+          judul: g.bentrok.length ? "Rapat ini juga sedang diedit akun lain. Perubahan digabung, tetapi periksa bagian berikut:" : "Perubahan dari akun lain sudah digabung dengan isian Anda.",
+          daftar: g.bentrok,
+        });
+        setState("dirty");
+        timer.current = setTimeout(() => simpanRef.current(), 300);
+        return;
+      }
       setState("error");
       setErr((e as Error).message);
       timer.current = setTimeout(() => simpanRef.current(), 10_000); // coba lagi
@@ -274,10 +302,11 @@ export function NotulensiEditor(props: {
       const res = await api<{ poin: PoinC[]; sumber: string | null }>(`/api/rapat/${rapatId}/poin-sebelumnya`);
       const sudah = new Set(poin.map((p) => p.asalPoinId).filter(Boolean));
       const baru = res.poin.filter((p) => !sudah.has(p.asalPoinId)).map((p) => ({ ...p, key: Math.random().toString(36).slice(2) }));
-      if (!baru.length) return setErr(res.sumber ? "Tidak ada poin baru yang belum selesai dari RTM sebelumnya." : "Belum ada RTM sebelumnya yang final.");
+      if (!baru.length) return setTarikMsg(res.sumber ? `Tidak ada poin baru yang belum selesai dari ${res.sumber}.` : "Belum ada RTM sebelumnya yang final (Closed) di unit ini.");
       ubah({ poin: [...poin, ...baru] });
+      setTarikMsg(`${baru.length} poin belum selesai ditarik dari ${res.sumber ?? "RTM sebelumnya"} dan ditandai Lanjutan.`);
     } catch (e) {
-      setErr((e as Error).message);
+      setTarikMsg((e as Error).message);
     }
   }
   const opsiKlas = KLASIFIKASI.filter((k) => materi.includes(k.no));
@@ -300,6 +329,17 @@ export function NotulensiEditor(props: {
         </Alert>
       )}
       {err && <Alert tone="error">{err}</Alert>}
+      {info && (
+        <Alert tone="warn">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <b>{info.judul}</b>
+              {info.daftar.length > 0 && <ul className="mt-1 list-disc pl-5">{info.daftar.map((x) => <li key={x}>{x}</li>)}</ul>}
+            </div>
+            <button type="button" className="shrink-0 text-sm font-medium underline" onClick={() => setInfo(null)}>Tutup</button>
+          </div>
+        </Alert>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         {!editable ? <span className="inline-flex items-center gap-1.5 text-xs text-slate-500"><Ikon nama="kunci" size={14} />Notulensi terkunci (hanya baca)</span> : <span className="hidden text-xs text-slate-500 sm:inline">Perubahan tersimpan otomatis 2 detik setelah berhenti mengetik.</span>}
         {editable && (
@@ -399,7 +439,10 @@ export function NotulensiEditor(props: {
       </div>
 
       {editable && materi.includes(1) && (
-        <div><Button variant="ghost" onClick={tarik}>Tarik poin belum selesai dari RTM sebelumnya</Button></div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Button variant="ghost" onClick={tarik}>Tarik poin belum selesai dari RTM sebelumnya</Button>
+          {tarikMsg && <span role="status" className="text-sm text-slate-600">{tarikMsg}</span>}
+        </div>
       )}
       <label className="block">
         <span className="mb-1 block text-sm font-medium text-slate-700">Ringkasan / keputusan rapat</span>

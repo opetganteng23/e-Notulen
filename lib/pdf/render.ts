@@ -16,7 +16,13 @@ async function launch(): Promise<Browser> {
 }
 
 export async function htmlKePdf(html: string): Promise<Buffer> {
-  const browser = await launch();
+  let browser: Browser;
+  try {
+    browser = await launch();
+  } catch (e) {
+    console.error("[pdf] Chromium gagal dijalankan:", e);
+    throw new Error(`Mesin PDF (Chromium) tidak bisa dijalankan: ${(e as Error).message}`);
+  }
   try {
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: "load", timeout: 60_000 });

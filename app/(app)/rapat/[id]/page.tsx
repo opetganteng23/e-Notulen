@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Types } from "@/lib/odm";
 import { getUser, punya, requirePageUser } from "@/lib/auth";
-import { Rapat, User, Kehadiran, SurveyRespon, SurveyToken, Log, DokumenFinal, Masukan, poinOf } from "@/models";
+import { Rapat, User, Kehadiran, SurveyRespon, SurveyToken, Log, DokumenFinal, Masukan } from "@/models";
+import { poinKeKlien } from "@/lib/notulensi";
 import { Alert, Badge, Card, LinkButton, StatusBadge, cx } from "@/components/ui";
 import { LABEL_STATUS, labelPeran, type StatusRapat } from "@/lib/klasifikasi";
 import { Ikon } from "@/components/icons";
@@ -69,23 +70,11 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
   const cl = checklist(r, bukti);
   const terakhir = hadir.at(-1);
   const tempat = r.tempat?.jenis === "zoom" ? "Zoom" : r.tempat?.jenis === "hybrid" ? `${r.tempat?.ruang} + Zoom` : r.tempat?.ruang;
-  const poinC: PoinC[] = poinOf(r).map((p) => ({
-    _id: String(p._id),
-    key: String(p._id),
-    topik: p.topik ?? "",
-    pembahasan: p.pembahasan ?? "",
-    klasifikasiNo: p.klasifikasiNo ?? null,
-    rencanaTindakan: p.rencanaTindakan ?? "",
-    luaran: p.luaran ?? "",
-    pic: { userId: p.pic?.userId ? String(p.pic.userId) : null, nama: p.pic?.nama ?? "", email: p.pic?.email ?? "", kehadiranId: p.pic?.kehadiranId ? String(p.pic.kehadiranId) : null },
-    target: p.target ? dateToWibYmd(p.target) : null,
-    status: (p.status ?? "Open") as PoinC["status"],
-    asalPoinId: p.asalPoinId ? String(p.asalPoinId) : null,
-  }));
+  const poinC = poinKeKlien(r) as PoinC[];
 
   let konten: React.ReactNode = null;
-  if (tab === "hadir") konten = <HadirPanel rapatId={id} bolehTambah={editable} admin={isAdminUnit(u, r)} live={aktif} undangan={r.undangan ?? []} />;
-  else if (tab === "foto") konten = <FotoPanel rapatId={id} editable={editable} zoom={r.tempat?.jenis !== "ruang"} />;
+  if (tab === "hadir") konten = <HadirPanel rapatId={id} bolehTambah={editable} admin={isAdminUnit(u, r)} live={aktif} undangan={r.undangan ?? []} jumlahAwal={bukti.hadir} />;
+  else if (tab === "foto") konten = <FotoPanel rapatId={id} editable={editable} zoom={r.tempat?.jenis !== "ruang"} jumlahFotoAwal={bukti.foto} />;
   else if (tab === "qr" && lihatQr) konten = <div className="mx-auto max-w-sm"><QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} jadwal={jadwal} /></div>;
   else if (tab === "dokumen") {
     const dok = await DokumenFinal.findOne({ rapatId: r._id, versi: r.versiAktif }).lean();
@@ -169,6 +158,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
         hadir={hadir.map((h) => ({ id: String(h._id), nama: h.nama, adaEmail: !!h.email }))}
         editable={editable}
         updatedAt={r.notulensiUpdatedAt ? new Date(r.notulensiUpdatedAt).toISOString() : null}
+        versi={r.notulensiVersi ?? 0}
       />
     );
   }
@@ -207,7 +197,8 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
         </details>
       </header>
       <div className="mb-4"><Stepper status={r.status} /></div>
-      <div className="grid items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_300px]">
+      {/* RES-02: mulai 1280 px (laptop 1366) panel samping berdiri di kanan dan menempel saat digulir, jadi tidak tertimbun editor. */}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_280px] 2xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           {KELOLA_JUDUL[tab] ? (
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -226,7 +217,16 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
           )}
           <div className="rounded-md border border-slate-200 bg-white p-3 sm:p-4">{konten}</div>
         </div>
-        <aside className="grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-1">
+        <aside className="grid items-start gap-4 md:grid-cols-2 xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:grid-cols-1 xl:overflow-y-auto xl:overscroll-contain">
+          <Card title="Langkah berikutnya">
+            <RapatActions
+              id={id}
+              status={r.status}
+              peran={{ admin: isAdminUnit(u, r), notulis: isNotulis(u, r), penyetuju: isPenyetuju(u, r) }}
+              checklist={cl}
+              revisi={((r.revisiCatatan ?? []) as { oleh?: string; catatan?: string; at?: Date; jenis?: string }[]).map((x) => ({ oleh: x.oleh ?? "", catatan: x.catatan ?? "", at: x.at ? new Date(x.at).toISOString() : "", jenis: x.jenis ?? "" }))}
+            />
+          </Card>
           {lihatQr && ["draft", "berlangsung"].includes(r.status) && tab !== "qr" && (
             <Card title="QR presensi">
               <QrPanel rapatId={id} qr={qr} link={link} aktif={aktif} jendela={jendela} override={r.presensi?.override ?? "auto"} bolehAtur={editable} jadwal={jadwal} kecil />
@@ -240,15 +240,6 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
           )}
           <Card title="Kehadiran">
             <LiveCount rapatId={id} aktif={aktif} awal={{ total: bukti.hadir, survey: nSurvey, terakhir: terakhir ? { nama: terakhir.nama, at: new Date(terakhir.checkInAt!).toISOString() } : null }} />
-          </Card>
-          <Card title="Langkah berikutnya">
-            <RapatActions
-              id={id}
-              status={r.status}
-              peran={{ admin: isAdminUnit(u, r), notulis: isNotulis(u, r), penyetuju: isPenyetuju(u, r) }}
-              checklist={cl}
-              revisi={((r.revisiCatatan ?? []) as { oleh?: string; catatan?: string; at?: Date; jenis?: string }[]).map((x) => ({ oleh: x.oleh ?? "", catatan: x.catatan ?? "", at: x.at ? new Date(x.at).toISOString() : "", jenis: x.jenis ?? "" }))}
-            />
           </Card>
           {punya(u, "auditor") && !punya(u, "admin", "notulis", "penyetuju") && <p className="text-xs text-slate-500">Mode auditor: hanya baca.</p>}
         </aside>

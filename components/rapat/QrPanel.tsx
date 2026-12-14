@@ -47,7 +47,7 @@ export function QrPanel({ rapatId, qr, link, aktif, jendela, override, bolehAtur
       <div className={cx("grid gap-2", kecil ? "grid-cols-1" : "grid-cols-1 min-[360px]:grid-cols-2")}>
         <LinkButton href={`/qr/${rapatId}`} target="_blank" variant="secondary" className="whitespace-nowrap"><Ikon nama="lihat" size={18} />Layar penuh</LinkButton>
         <Button variant="secondary" onClick={salin} className="whitespace-nowrap"><Ikon nama="tautan" size={18} />{msg || "Salin link"}</Button>
-        {bolehAtur && (aktif ? <Button variant="danger" onClick={() => aksi("tutup")} className="whitespace-nowrap"><Ikon nama="kunci" size={18} />Tutup presensi</Button> : <Button onClick={() => aksi("buka")} className="whitespace-nowrap"><Ikon nama="centang" size={18} />Buka presensi</Button>)}
+        {bolehAtur && (aktif ? <Button variant="secondary" onClick={() => aksi("tutup")} className="whitespace-nowrap"><Ikon nama="kunci" size={18} />Tutup presensi</Button> : <Button onClick={() => aksi("buka")} className="whitespace-nowrap"><Ikon nama="centang" size={18} />Buka presensi</Button>)}
         {bolehAtur && (override !== "auto" ? <Button variant="secondary" onClick={() => aksi("auto")} className="whitespace-nowrap"><Ikon nama="jam" size={18} />Ikuti jadwal</Button> : <Button variant="secondary" onClick={() => aksi("ganti")} className="whitespace-nowrap"><Ikon nama="qr" size={18} />Ganti QR</Button>)}
       </div>
       {bolehAtur && jadwal && (

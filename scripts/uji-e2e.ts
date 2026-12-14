@@ -51,7 +51,7 @@ async function main() {
   const hh = (d: number) => new Date(Date.now() + 7 * 3600e3 + d * 60e3).toISOString().slice(11, 16);
   const { id } = await admin.j<{ id: string }>("/api/rapat", {
     method: "POST",
-    json: { namaRtm: `Uji E2E ${Date.now()}`, tanggal, jamMulai: hh(-5), jamSelesai: hh(40), tempat: { jenis: "hybrid", ruang: "R. Rapat AILO", linkZoom: "https://zoom.us/j/1" }, agenda: "Uji otomatis", materi: [1, 3, 7, 11], notulisId: idOf("Indra"), penyetujuId: idOf("Agus"), undangan: ["Budi"], opsi: { ttdPeserta: true, survey: true }, bukaRuang: false },
+    json: { namaRtm: `Uji E2E ${Date.now()}`, tanggal, jamMulai: hh(-5), jamSelesai: hh(40) > hh(-5) ? hh(40) : "23:59", tempat: { jenis: "hybrid", ruang: "R. Rapat AILO", linkZoom: "https://zoom.us/j/1" }, agenda: "Uji otomatis", materi: [1, 3, 7, 11], notulisId: idOf("Indra"), penyetujuId: idOf("Agus"), undangan: ["Budi"], opsi: { ttdPeserta: true, survey: true }, bukaRuang: false },
   });
   ok(!!id, "admin membuat rapat (draft)");
   const page = await (await notulis.req(`/rapat/${id}`)).text();
@@ -77,17 +77,25 @@ async function main() {
     await hp.j(`/api/h/${token}/survey`, { method: "POST", json: { q1: 1, q2: 1, q3: 1, q4: 1, q5: 1 } }, 409);
     ok(true, `survey terkirim sekali saja · peserta ${i + 1}`);
   }
+  // BUG-P2-002 (QR-13): isi otomatis dari NIP internal, tanpa email
+  const cari = await new Klien().j<{ data: { nama: string; jabatan: string; unit: string } | null }>(`/api/h/${token}/nip?id=199001`);
+  ok(cari.data?.nama === "Peserta Satu" && !("email" in (cari.data ?? {})), "lookup NIP mengisi nama/jabatan/unit tanpa email");
   const anon = await new Klien().j(`/api/h/${token}/survey`, { method: "POST", json: { q1: 1, q2: 1, q3: 1, q4: 1, q5: 1 } }, 403);
   ok(!!anon, "survey tanpa check-in ditolak");
   await notulis.j(`/api/rapat/${id}/hadir`, { method: "POST", json: { kategori: "internal", idNomor: "199003", nama: "Peserta Manual", jabatan: "Staf", unit: "AILO", email: "" } });
   ok(true, "notulis menambah peserta manual");
 
   // Notulensi
-  await notulis.j(`/api/rapat/${id}/notulensi`, {
+  await notulis.j(`/api/rapat/${id}/notulensi`, { method: "PUT", json: { ringkasan: "", basisVersi: 0, poin: [{ topik: "x", target: '$<Kontrol bagian="target" {...k} />T00:00:00+07:00' }] } }, 400);
+  ok(true, "target bukan tanggal ditolak 400, bukan 500 (BUG-P1-001)");
+  const s1 = await notulis.j<{ versi: number; ids: string[] }>(`/api/rapat/${id}/notulensi`, {
     method: "PUT",
-    json: { ringkasan: "Disepakati tindak lanjut audit.", poin: [{ topik: "Temuan audit", pembahasan: "Dua temuan minor", klasifikasiNo: 7, rencanaTindakan: "Perbaiki SOP", luaran: "SOP revisi", pic: { userId: idOf("Indra"), nama: "", email: "", kehadiranId: null }, target: `${tanggal}T00:00:00+07:00`, status: "Open" }] },
+    json: { ringkasan: "Disepakati tindak lanjut audit.", basisVersi: 0, poin: [{ topik: "Temuan audit", pembahasan: "Dua temuan minor", klasifikasiNo: 7, rencanaTindakan: "Perbaiki SOP", luaran: "SOP revisi", pic: { userId: idOf("Indra"), nama: "", email: "", kehadiranId: null }, target: `${tanggal}T00:00:00+07:00`, status: "Open" }] },
   });
-  ok(true, "autosave notulensi");
+  ok(s1.versi === 1, "autosave notulensi dengan target terisi (BUG-P1-001)");
+  // BUG-P1-010: akun kedua menyimpan dari versi lama -> 409 + isi server untuk digabung
+  const konf = await admin.j<{ konflik: boolean; server: { versi: number; poin: { topik: string; target: string }[] } }>(`/api/rapat/${id}/notulensi`, { method: "PUT", json: { ringkasan: "", basisVersi: 0, poin: [] } }, 409);
+  ok(konf.konflik && konf.server.versi === 1 && konf.server.poin[0].topik === "Temuan audit" && konf.server.poin[0].target === tanggal, "simpan dari versi lama ditolak dengan data konflik, tidak menimpa");
   await notulis.j(`/api/rapat/${id}/transisi`, { method: "POST", json: { aksi: "ajukan_review" } }, 400);
   ok(true, "ajukan review ditolak karena belum ada foto");
   const fd = new FormData();
@@ -95,6 +103,16 @@ async function main() {
   fd.set("file", new File([new Uint8Array(await QRCode.toBuffer("foto", { type: "png", width: 600 }))], "foto.png", { type: "image/png" }));
   await notulis.j(`/api/rapat/${id}/lampiran`, { method: "POST", body: fd });
   ok(true, "unggah foto");
+  // Materi PDF ikut digabung ke PDF akhir (BUG-P1-012)
+  const { PDFDocument } = await import("pdf-lib");
+  const materiDoc = await PDFDocument.create();
+  materiDoc.addPage([595, 842]);
+  materiDoc.addPage([595, 842]);
+  const fdm = new FormData();
+  fdm.set("jenis", "materi");
+  fdm.set("file", new File([new Uint8Array(await materiDoc.save())], "materi-uji.pdf", { type: "application/pdf" }));
+  await notulis.j(`/api/rapat/${id}/lampiran`, { method: "POST", body: fdm });
+  ok(true, "unggah materi PDF 2 halaman");
   const { list: lamp } = await notulis.j<{ list: { id: string }[] }>(`/api/rapat/${id}/lampiran`);
   await notulis.j(`/api/rapat/${id}/lampiran/${lamp[0].id}`, { method: "PATCH", json: { caption: "Suasana rapat" } });
   ok(true, "ubah caption foto");
@@ -110,6 +128,11 @@ async function main() {
   const t0 = Date.now();
   await penyetuju.j(`/api/rapat/${id}/transisi`, { method: "POST", json: { aksi: "setujui" } });
   ok(true, `Review → Menunggu TTD, PDF dibuat (${Date.now() - t0} ms)`);
+  const halDok = await (await penyetuju.req(`/rapat/${id}?tab=dokumen`)).text();
+  const nomorDok = /RTM-[A-Z0-9-]+\/\d{4}\/\d{3}/.exec(halDok)?.[0];
+  ok(!!nomorDok, `nomor dokumen terbit: ${nomorDok}`);
+  await notulis.j(`/api/rapat/${id}/notulensi`, { method: "PUT", json: { poin: [], ringkasan: "", basisVersi: 1 } }, 409);
+  ok(true, "editor terkunci setelah disetujui (BUG-P1-011)");
   const pdf1 = await (await penyetuju.req(`/api/rapat/${id}/pdf?jenis=draft`)).arrayBuffer();
   const pdf1b = await (await penyetuju.req(`/api/rapat/${id}/pdf?jenis=draft`)).arrayBuffer();
   ok(createHash("sha256").update(Buffer.from(pdf1)).digest("hex") === createHash("sha256").update(Buffer.from(pdf1b)).digest("hex"), "unduh ulang menghasilkan file identik (FR-E5)");
@@ -132,6 +155,18 @@ async function main() {
   ok(fin.includes("Semua tanda tangan lengkap"), "halaman finalisasi: semua TTD lengkap, Closed otomatis");
   const pdfFinal = Buffer.from(await (await auditor.req(`/api/rapat/${id}/pdf`)).arrayBuffer());
   ok(pdfFinal.includes("/ByteRange") && pdfFinal.includes("adbe.pkcs7.detached"), "PDF final memuat tanda tangan PAdES");
+  const halAkhir = (await PDFDocument.load(pdfFinal, { ignoreEncryption: true })).getPageCount();
+  const halDraft = (await PDFDocument.load(Buffer.from(pdf1))).getPageCount();
+  ok(halAkhir === halDraft && halAkhir >= 3, `PDF akhir ${halAkhir} halaman, termasuk 2 halaman materi`);
+
+  // BUG-P1-009: rapat berikutnya bisa menarik poin belum selesai dari RTM yang sudah final
+  const besok = new Date(Date.now() + 7 * 3600e3 + 86400e3).toISOString().slice(0, 10);
+  const { id: id2 } = await admin.j<{ id: string }>("/api/rapat", {
+    method: "POST",
+    json: { namaRtm: `Uji E2E lanjutan ${Date.now()}`, tanggal: besok, jamMulai: "09:00", jamSelesai: "10:00", tempat: { jenis: "ruang", ruang: "R. Rapat AILO", linkZoom: "" }, agenda: "Lanjutan", materi: [1, 7], notulisId: idOf("Indra"), penyetujuId: idOf("Agus"), undangan: [], opsi: { ttdPeserta: false, survey: true }, bukaRuang: true },
+  });
+  const tarik = await notulis.j<{ poin: { topik: string; asalPoinId: string; target: string | null }[]; sumber: string | null }>(`/api/rapat/${id2}/poin-sebelumnya`);
+  ok(tarik.poin.some((p) => p.topik === "Temuan audit" && p.asalPoinId === s1.ids[0] && p.target === tanggal), `tarik poin belum selesai dari ${tarik.sumber}`);
   const pic = await new Klien().login("fadhilah@ailo.test");
   ok((await pic.req(`/api/rapat/${id}/pdf`)).status === 403, "PIC tidak bisa mengunduh PDF risalah (memuat NIP & TTD peserta, NFR-4)");
   const log = await (await admin.req(`/rapat/${id}?tab=log`)).text();

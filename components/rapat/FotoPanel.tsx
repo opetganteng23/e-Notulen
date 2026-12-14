@@ -1,6 +1,7 @@
 "use client";
 import { Ikon } from "@/components/icons";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Alert, cx } from "@/components/ui";
 import { api } from "@/lib/api-client";
 
@@ -54,7 +55,18 @@ async function kompres(file: File, onInfo?: (s: string) => void): Promise<Blob> 
   }
 }
 
-export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editable: boolean; zoom: boolean }) {
+/** Batas unggah server (body Vercel 4,5 MB); dicek di browser agar pesannya jelas (BUG-P2-003). */
+const MAKS_BYTE = 4 * 1024 * 1024;
+
+/** 36 KB, 1,25 MB: ukuran kecil tidak lagi tampil "0.0 MB" (BUG-P1-004). */
+export function fmtUkuran(b: number) {
+  if (b < 1024 * 1024) return `${Math.max(1, Math.round(b / 1024)).toLocaleString("id-ID")} KB`;
+  return `${(b / 1024 / 1024).toLocaleString("id-ID", { maximumFractionDigits: 2 })} MB`;
+}
+
+export function FotoPanel({ rapatId, editable, zoom, jumlahFotoAwal }: { rapatId: string; editable: boolean; zoom: boolean; jumlahFotoAwal: number }) {
+  const router = useRouter();
+  const dikenal = useRef(jumlahFotoAwal);
   const [list, setList] = useState<L[]>([]);
   const [err, setErr] = useState("");
   const [progres, setProgres] = useState("");
@@ -63,7 +75,13 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
   const muat = useCallback(async () => {
     const r = await api<{ list: L[] }>(`/api/rapat/${rapatId}/lampiran`);
     setList(r.list);
-  }, [rapatId]);
+    // BUG-P1-003: label tab "Foto (n)" dirender server; segarkan bila jumlah berubah.
+    const n = r.list.filter((x) => x.jenis === "foto").length;
+    if (n !== dikenal.current) {
+      dikenal.current = n;
+      router.refresh();
+    }
+  }, [rapatId, router]);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     muat().catch((e) => setErr(e.message));
@@ -73,6 +91,7 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
     if (!files?.length) return;
     setErr("");
     const arr = Array.from(files);
+    const gagal: string[] = [];
     for (let i = 0; i < arr.length; i++) {
       const f = arr[i];
       setProgres(`Mengunggah ${i + 1} dari ${arr.length}…`);
@@ -81,14 +100,20 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
         fd.set("jenis", jenis);
         if (jenis === "foto") {
           const b = await kompres(f, setProgres);
+          if (b.size > MAKS_BYTE) throw new Error(`setelah dikompres masih ${fmtUkuran(b.size)}, melebihi batas maks. 4 MB.`);
           fd.set("file", new File([b], f.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }));
-        } else fd.set("file", f);
+        } else {
+          if (f.size > MAKS_BYTE) throw new Error(`ukuran ${fmtUkuran(f.size)} melebihi batas maks. 4 MB per file. Perkecil atau pisah file PDF dulu.`);
+          fd.set("file", f);
+        }
         const res = await fetch(`/api/rapat/${rapatId}/lampiran`, { method: "POST", body: fd });
-        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Gagal unggah");
+        if (res.status === 413) throw new Error("file terlalu besar, maks. 4 MB per file.");
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Gagal unggah (HTTP ${res.status}).`);
       } catch (e) {
-        setErr(`${f.name}: ${(e as Error).message}`);
+        gagal.push(`${f.name}: ${(e as Error).message}`);
       }
     }
+    if (gagal.length) setErr(gagal.join(" "));
     setProgres("");
     muat();
   }
@@ -187,7 +212,7 @@ export function FotoPanel({ rapatId, editable, zoom }: { rapatId: string; editab
             {materi.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-2 p-3">
                 <a href={`/api/file/lampiran/${m.id}`} target="_blank" className="min-w-0 truncate text-brand hover:underline" rel="noreferrer">{m.namaFile}</a>
-                <span className="flex shrink-0 items-center gap-3 text-xs text-slate-500">{(m.ukuran / 1024 / 1024).toFixed(1)} MB{editable && <button className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-red-700 hover:bg-red-50" onClick={() => hapus(m.id)}>Hapus</button>}</span>
+                <span className="flex shrink-0 items-center gap-3 text-xs text-slate-500">{fmtUkuran(m.ukuran)}{editable && <button className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-red-700 hover:bg-red-50" onClick={() => hapus(m.id)}>Hapus</button>}</span>
               </li>
             ))}
           </ul>

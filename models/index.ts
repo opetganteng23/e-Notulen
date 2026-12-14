@@ -74,6 +74,10 @@ export type Poin = {
 export type RevisiCatatan = { oleh?: string; catatan?: string; at?: Date; jenis?: string };
 export type RapatT = {
   nomorDokumen: string | null;
+  /** Nomor yang sudah diambil dari counter saat Setujui tetapi PDF belum jadi; dipakai ulang agar nomor tidak terbuang. */
+  nomorCadangan?: string | null;
+  /** Naik setiap autosave notulensi; dipakai untuk deteksi edit bersamaan. */
+  notulensiVersi?: number;
   unitId: Oid;
   namaRtm: string;
   mulai: Date;
@@ -129,7 +133,7 @@ export const Rapat = new Model<RapatT>({
   dates: ["mulai", "selesai", "presensi.bukaAt", "presensi.tutupAt", "poin.target", "revisiCatatan.at", "lockedAt", "closedAt", "notulensiUpdatedAt", "createdAt", "updatedAt"],
   ids: ["unitId", "notulisId", "penyetujuId", "dibuatOleh", "poin._id", "poin.pic.userId", "poin.pic.kehadiranId", "poin.asalPoinId"],
   arrays: ["materi", "undangan", "surveyLabel", "poin", "revisiCatatan"],
-  numbers: ["versiAktif"],
+  numbers: ["versiAktif", "notulensiVersi"],
   ddl: [
     uniq(f("presensi.token"), "token"),
     uniq(f("nomorDokumen"), "nomor", `${f("nomorDokumen")} IS NOT NULL`),

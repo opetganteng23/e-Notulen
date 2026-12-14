@@ -102,7 +102,7 @@ export function VerifikasiUpload({ rapatId }: { rapatId: string }) {
       {err && <Alert tone="error">{err}</Alert>}
       <input className="field-input" placeholder="Catatan (wajib bila menolak)" value={catatan} onChange={(e) => setCatatan(e.target.value)} />
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Button variant="success" disabled={busy} onClick={() => kirim(true)} className="flex-1">Verifikasi & tandai Closed</Button>
+        <Button disabled={busy} onClick={() => kirim(true)} className="flex-1">Verifikasi & tandai Closed</Button>
         <Button variant="danger" disabled={busy} onClick={() => kirim(false)}>Tolak file</Button>
       </div>
     </div>

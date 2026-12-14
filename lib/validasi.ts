@@ -24,11 +24,15 @@ export const poinInput = z.object({
   rencanaTindakan: z.string().max(3000).default(""),
   luaran: z.string().max(2000).default(""),
   pic: z.object({ userId: z.string().nullable().default(null), nama: z.string().max(200).default(""), email: z.string().max(200).default(""), kehadiranId: z.string().nullable().default(null) }).default({ userId: null, nama: "", email: "", kehadiranId: null }),
-  target: z.string().nullable().default(null),
+  target: z
+    .string()
+    .nullable()
+    .default(null)
+    .refine((v) => v === null || (/^\d{4}-\d{2}-\d{2}/.test(v) && !Number.isNaN(Date.parse(v))), "tanggal target tidak valid"),
   status: z.enum(["Open", "On Progress", "Selesai"]).default("Open"),
   asalPoinId: z.string().nullable().optional(),
 });
-export const notulensiInput = z.object({ poin: z.array(poinInput).max(200), ringkasan: z.string().max(10000).default(""), baseUpdatedAt: z.string().nullable().optional() });
+export const notulensiInput = z.object({ poin: z.array(poinInput).max(200), ringkasan: z.string().max(10000).default(""), basisVersi: z.number().int().min(0).optional() });
 
 export const checkinInput = z.object({
   kategori: z.enum(["internal", "mitra", "tamu"]),

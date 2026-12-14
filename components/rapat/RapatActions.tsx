@@ -66,14 +66,14 @@ export function RapatActions({ id, status, peran, checklist, revisi }: Props) {
             <>
               <textarea className="field-input" rows={3} placeholder="Catatan revisi untuk notulis (wajib)" value={catatan} onChange={(e) => setCatatan(e.target.value)} />
               <div className="flex gap-2">
-                <Button variant="danger" className="flex-1" disabled={busy || !catatan.trim()} onClick={() => aksi("kembalikan", catatan)}>Kirim revisi</Button>
+                <Button className="flex-1" disabled={busy || !catatan.trim()} onClick={() => aksi("kembalikan", catatan)}>Kirim revisi</Button>
                 <Button variant="ghost" onClick={() => setMode("")}>Batal</Button>
               </div>
             </>
           ) : (
             <div className="flex flex-col gap-2">
-              <Button variant="success" disabled={busy} onClick={() => aksi("setujui")}>{busy ? "Membuat PDF…" : "Setujui"}</Button>
-              <Button variant="danger" disabled={busy} onClick={() => setMode("kembalikan")}>Kembalikan dengan catatan</Button>
+              <Button disabled={busy} onClick={() => aksi("setujui")}>{busy ? "Membuat PDF, mohon tunggu…" : "Setujui"}</Button>
+              <Button variant="secondary" disabled={busy} onClick={() => setMode("kembalikan")}>Kembalikan dengan catatan</Button>
             </div>
           )}
         </div>

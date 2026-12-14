@@ -30,6 +30,29 @@ export function PresensiClient({ token }: { token: string }) {
   const [checkIn, setCheckIn] = useState<string | null>(null);
   const [pesan, setPesan] = useState("");
   const onTtd = useCallback((v: string | null) => setTtd(v), []);
+  const [isiOtomatis, setIsiOtomatis] = useState(false);
+
+  /** FR-B5 / BUG-P2-002: isi nama, jabatan, unit dari NIP staf terdaftar (cocok persis, tanpa email). Hanya kolom yang masih kosong. */
+  async function cariNip(e: React.FocusEvent<HTMLInputElement>) {
+    const id = e.currentTarget.value.trim();
+    const form = e.currentTarget.form;
+    if (kategori !== "internal" || id.length < 5 || !form) return;
+    try {
+      const r = await api<{ data: { nama: string; jabatan: string; unit: string } | null }>(`/api/h/${token}/nip?id=${encodeURIComponent(id)}`, { cache: "no-store" });
+      if (!r.data) return;
+      let terisi = false;
+      for (const k of ["nama", "jabatan", "unit"] as const) {
+        const el = form.elements.namedItem(k) as HTMLInputElement | null;
+        if (el && !el.value.trim() && r.data[k]) {
+          el.value = r.data[k];
+          terisi = true;
+        }
+      }
+      setIsiOtomatis(terisi);
+    } catch {
+      /* abaikan: peserta tetap bisa mengisi manual */
+    }
+  }
 
   const muat = useCallback(async () => {
     try {
@@ -118,7 +141,8 @@ export function PresensiClient({ token }: { token: string }) {
                   ))}
                 </div>
               </div>
-              <label className="block"><span className="mb-1 block text-sm font-medium">NIP / NIM / ID{kategori === "internal" ? <span className="text-red-600" aria-hidden> *</span> : " (jika ada)"}</span><input name="idNomor" inputMode={kategori === "internal" ? "numeric" : "text"} autoComplete="off" required={kategori === "internal"} className="field-input min-h-11" /></label>
+              <label className="block"><span className="mb-1 block text-sm font-medium">NIP / NIM / ID{kategori === "internal" ? <span className="text-red-600" aria-hidden> *</span> : " (jika ada)"}</span><input name="idNomor" inputMode={kategori === "internal" ? "numeric" : "text"} autoComplete="off" required={kategori === "internal"} onBlur={cariNip} className="field-input min-h-11" /></label>
+              {isiOtomatis && <p className="-mt-2 text-xs text-emerald-700">Nama, jabatan, dan unit diisi otomatis dari data staf. Periksa dan ubah bila perlu.</p>}
               <label className="block"><span className="mb-1 block text-sm font-medium">Nama lengkap<span className="text-red-600" aria-hidden> *</span></span><input name="nama" autoComplete="name" required minLength={2} className="field-input min-h-11" /></label>
               <div className="grid grid-cols-1 gap-4 min-[380px]:grid-cols-2">
                 <label className="block"><span className="mb-1 block text-sm font-medium">Jabatan</span><input name="jabatan" autoComplete="organization-title" className="field-input min-h-11" /></label>
