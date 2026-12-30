@@ -11,7 +11,7 @@ Menerapkan `Mockup-eNotulen` ke halaman yang sudah ada. Tidak ada perubahan stru
 - Presensi: tiga langkah, survei satu pertanyaan per layar dengan wajah. Pindai: kamera baru diminta setelah ditekan.
 - Pengguna: pendaftar bisa disetujui langsung dari daftar; saring menurut peran.
 - Tindak lanjut dikelompokkan menurut tenggat; rekap survei dan paket audit memakai pilihan semester.
-- Logo putih AILO dan Telkom University di semua halaman.
+- Logo AILO dan Telkom University di semua halaman: putih di latar berwarna, berwarna di latar putih.
 - Belum termasuk (Tahap 2 dan 3): captcha, lupa kata sandi, rangkuman AI, mode luring, pengingat WhatsApp dan email, tolak pendaftar, catatan penyetuju per poin.
 
 ## 0.6.0 - Perbaikan hasil QA 11 Desember 2026 (Penguji 1 dan 2)

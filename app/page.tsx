@@ -59,7 +59,7 @@ export default async function Home() {
       <li className="b-pdf"><h3>Risalah PDF otomatis</h3><p>Notulensi, daftar hadir, foto, dan hasil survei langsung tersusun dalam risalah berkop, siap disahkan.</p><svg viewBox="0 0 320 262" role="img" aria-label="Contoh risalah berkop dengan daftar hadir, tanda tangan, dan QR verifikasi">
 <g transform="rotate(4 160 260)"><rect x="24" y="14" width="272" height="280" rx="10" fill="#fff" opacity=".22"/></g>
 <path d="M12 262V22a10 10 0 0 1 10-10h276a10 10 0 0 1 10 10v240z" fill="#fff"/>
-<rect x="30" y="28" width="24" height="24" rx="6" fill="#00495a"/><path d="M36 46V34h6v12h6V34" fill="none" stroke="#fff" strokeWidth="2.500"/>
+<image href="/img/ailo-simbol.png" x="30" y="28" width="26" height="24"/>
 <text x="64" y="39" fontSize="12" fontWeight="700" fill="#12181b">Risalah Rapat Tinjauan Manajemen</text><text x="64" y="53" fontSize="11" fill="#5b6469">RTM Semester II 2026</text>
 <path d="M30 64h260" stroke="#f37121" strokeWidth="2.500"/>
 <rect x="30" y="78" width="246" height="5" rx="2.5" fill="#dfdad1"/><rect x="30" y="90" width="260" height="5" rx="2.5" fill="#dfdad1"/><rect x="30" y="102" width="232" height="5" rx="2.5" fill="#dfdad1"/><rect x="30" y="114" width="150" height="5" rx="2.5" fill="#dfdad1"/>
@@ -78,7 +78,7 @@ export default async function Home() {
     <h2>Keputusan rapat tidak berhenti di notulen</h2>
     <div className="carry" role="img" aria-label="Contoh: dari tiga butir tindak lanjut RTM Semester II 2026, satu selesai dan dua yang belum selesai terbawa otomatis ke Materi 1 RTM Semester I 2027.">
       <div className="meet">
-        <div className="meet-h"><div><b>RTM Semester II 2026</b><span className="s">3 butir tindak lanjut</span></div><svg className="ring" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="#f1eee8" strokeWidth="7"/><circle cx="25" cy="25" r="20" fill="none" stroke="#12573a" strokeWidth="7" strokeLinecap="round" strokeDasharray="41.900 125.700" transform="rotate(-90 25 25)"/><text x="25" y="30" textAnchor="middle" fontSize="13" fontWeight="700" fill="#12181b">1/3</text></svg></div>
+        <div className="meet-h"><div><b>RTM Semester II 2026</b><span className="s">3 butir tindak lanjut</span></div><svg className="cincin" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="#f1eee8" strokeWidth="7"/><circle cx="25" cy="25" r="20" fill="none" stroke="#12573a" strokeWidth="7" strokeLinecap="round" strokeDasharray="41.900 125.700" transform="rotate(-90 25 25)"/><text x="25" y="30" textAnchor="middle" fontSize="13" fontWeight="700" fill="#12181b">1/3</text></svg></div>
         <div className="item"><span className="dot ok"><svg className="ic" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span><div><b>Tindak lanjut temuan audit internal</b><span className="s">Koord. Mutu, bukti terlampir</span></div><span className="tag t-done">Selesai</span></div>
         <div className="item"><span className="dot go"><svg className="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><div><b>Pemutakhiran dokumen SOP layanan</b><span className="s">Kabag Layanan, 15 Jan 2027</span></div><span className="tag t-live">Berjalan</span></div>
         <div className="item"><span className="dot "><svg className="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" strokeDasharray="3 4"/></svg></span><div><b>Penambahan SDM tim riset AI</b><span className="s">Kepala Unit, 28 Feb 2027</span></div><span className="tag t-new">Belum mulai</span></div>

@@ -1,6 +1,6 @@
-import Image from "next/image";
 import type { Metadata } from "next";
 import { getUser } from "@/lib/auth";
+import { Merek } from "@/components/Merek";
 import { LinkButton } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Halaman tidak ditemukan" };
@@ -11,7 +11,7 @@ export default async function TidakDitemukan() {
   return (
     <main className="flex min-h-[70dvh] items-center justify-center px-4 py-10">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center sm:p-8">
-        <Image src="/img/ailo-logo.png" alt="AILO" width={120} height={40} className="mx-auto mb-5 h-10 w-auto" />
+        <div className="mb-5 flex justify-center"><Merek terang /></div>
         <p className="text-sm font-semibold tracking-wide text-aksen-teks">404</p>
         <h1 className="mt-1 text-xl font-bold text-slate-900">Halaman tidak ditemukan</h1>
         <p className="mt-2 text-sm text-slate-600">
