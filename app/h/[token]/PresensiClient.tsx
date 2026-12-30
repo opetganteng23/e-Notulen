@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button, Cek, Field, LinkButton, cx } from "@/components/ui";
 import { Ikon, type NamaIkon } from "@/components/icons";
-import { Merek } from "@/components/landing/LandingNav";
+import { Merek } from "@/components/Merek";
 import { LABEL_WAJAH, Wajah } from "@/components/Wajah";
 import { SignaturePad } from "@/components/SignaturePad";
 import { api } from "@/lib/api-client";

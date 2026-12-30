@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { Merek } from "@/components/Merek";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -25,13 +25,9 @@ export function Shell({ user, nav, unit, children }: { user: { nama: string; rol
   const aktif = (href: string) => path === href || (href !== "/dashboard" && path.startsWith(href)) || (href === "/dashboard" && path.startsWith("/rapat/") && !path.startsWith("/rapat/new"));
   const peran = user.roles.length ? user.roles.map(labelPeran).join(", ") : "Peserta";
 
-  const brand = (
+  const brand = (tumpuk?: boolean) => (
     <Link href="/dashboard" className="flex min-h-11 items-center gap-3" aria-label="e-Notulen AILO, dashboard">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-white"><Image src="/img/ailo-logo.png" alt="" width={30} height={30} className="h-[30px] w-[30px]" /></span>
-      <span className="min-w-0 leading-tight">
-        <span className="block text-[15px] font-semibold text-white">e-Notulen</span>
-        <span className="block max-w-[10.5rem] truncate text-xs">{unit}</span>
-      </span>
+      <Merek sub={unit} tumpuk={tumpuk} />
     </Link>
   );
 
@@ -68,13 +64,13 @@ export function Shell({ user, nav, unit, children }: { user: { nama: string; rol
     <div className="min-h-dvh bg-slate-50 lg:flex">
       {/* Sidebar desktop */}
       <aside className="sisi-gelap no-print hidden w-[248px] shrink-0 flex-col px-3.5 pb-3.5 pt-5 lg:sticky lg:top-0 lg:flex lg:h-dvh">
-        <div className="px-2">{brand}</div>
+        <div className="px-2">{brand(true)}</div>
         <div className="tanpa-bilah mt-5 flex-1 overflow-y-auto pb-4">{daftar}</div>
         {akun}
       </aside>
 
       {/* Bar atas mobile */}
-      <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between bg-brand px-4 text-di-gelap sm:px-5 lg:hidden">{brand}</header>
+      <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between bg-brand px-4 text-di-gelap sm:px-5 lg:hidden">{brand()}</header>
 
       <main className="min-w-0 flex-1 px-4 pb-24 pt-5 text-slate-700 sm:px-6 sm:pt-6 lg:px-8 lg:pb-10">
         <div className="mx-auto w-full max-w-[1360px]">{children}</div>

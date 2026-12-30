@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getUser } from "@/lib/auth";
-import { LandingNav, Merek } from "@/components/landing/LandingNav";
+import { LandingNav } from "@/components/landing/LandingNav";
+import { Merek } from "@/components/Merek";
 import { VerifyForm } from "@/components/landing/VerifyForm";
 import { QrSymbol } from "@/components/ilustrasi";
 import "./landing.css";

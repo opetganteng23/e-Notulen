@@ -1,7 +1,7 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Merek } from "@/components/Merek";
 import { Ikon } from "@/components/icons";
 
 const LINKS = [
@@ -10,15 +10,6 @@ const LINKS = [
   { href: "#tindak-lanjut", label: "Tindak Lanjut" },
   { href: "#verifikasi", label: "Cek Risalah" },
 ];
-
-export function Merek() {
-  return (
-    <>
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-white"><Image src="/img/ailo-logo.png" alt="AILO" width={30} height={30} className="h-[30px] w-[30px]" /></span>
-      <span>e-Notulen</span>
-    </>
-  );
-}
 
 /** Navigasi landing: lengket di atas, menu lipat di layar kecil. */
 export function LandingNav({ masuk, daftar }: { masuk: { href: string; label: string }; daftar: boolean }) {
@@ -37,7 +28,7 @@ export function LandingNav({ masuk, daftar }: { masuk: { href: string; label: st
   return (
     <header className={open ? "open" : undefined}>
       <div className="wrap bar">
-        <a className="brand" href="#top" aria-label="e-Notulen AILO, ke atas"><Merek /></a>
+        <a className="brand" href="#top" aria-label="e-Notulen AILO, ke atas"><Merek ringkas /></a>
         <button ref={tombol} className="burger" type="button" aria-label={open ? "Tutup menu" : "Buka menu"} aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}>
           <Ikon nama={open ? "tutup" : "menu"} size={26} />
         </button>

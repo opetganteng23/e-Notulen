@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Merek } from "@/components/landing/LandingNav";
+import { Merek } from "@/components/Merek";
 import { cx } from "@/components/ui";
 
 /** Bingkai halaman tanpa sidebar: bilah teal dengan merek, lalu isi. */

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Merek } from "@/components/Merek";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Ikon } from "@/components/icons";
@@ -13,8 +13,7 @@ export function AuthLayout({ judul, sub, children, kembali, lebar }: { judul: st
     <div className="min-h-dvh bg-slate-50 text-slate-700 md:grid md:grid-cols-[1.05fr_1fr]">
       <aside className="panel-gelap flex flex-col px-5 py-3.5 md:sticky md:top-0 md:h-dvh md:min-h-[600px] md:px-[clamp(24px,4vw,56px)] md:pb-9 md:pt-7" aria-label="Tentang e-Notulen">
         <Link href="/" className="flex min-h-11 items-center gap-3 self-start text-[15px] font-semibold text-white" aria-label="e-Notulen AILO, kembali ke beranda">
-          <span className="grid h-10 w-10 place-items-center rounded-md bg-white"><Image src="/img/ailo-logo.png" alt="" width={30} height={30} priority className="h-[30px] w-[30px]" /></span>
-          e-Notulen
+          <Merek />
         </Link>
         <div className="hidden min-h-0 flex-1 flex-col md:flex" aria-hidden><ArtMasuk /></div>
         <h2 className="hidden text-balance text-[clamp(22px,2.5vw,34px)] font-bold leading-tight text-white md:block">Satu rapat, satu paket bukti yang rapi dan bisa diaudit</h2>
