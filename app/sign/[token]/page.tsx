@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { BingkaiPublik } from "@/components/BingkaiPublik";
 import Link from "next/link";
 import { requirePageUser } from "@/lib/auth";
 import { DokumenFinal, Rapat } from "@/models";
@@ -23,27 +23,23 @@ export default async function SignPage({ params }: { params: Promise<{ token: st
   const r = dok ? await Rapat.findById(dok.rapatId).lean() : null;
 
   return (
-    <div className="min-h-dvh bg-slate-50">
-      <div className="mx-auto w-full max-w-lg px-4 py-6 sm:py-12">
-        <Link href="/dashboard" className="mb-4 flex items-center gap-2">
-          <Image src="/img/ailo-logo.png" alt="AILO" width={32} height={32} className="h-8 w-8" />
-          <span className="text-sm font-semibold text-slate-700">e-Notulen AILO</span>
-        </Link>
-        <div className="space-y-4 rounded-md border border-slate-200 bg-white p-4 sm:p-6">
+    <BingkaiPublik href="/dashboard">
+      <div>
+        <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
           {!dok || !s || !r ? (
-            <Alert tone="error">Link tanda tangan tidak valid.</Alert>
+            <Alert tone="error">Tautan tanda tangan tidak valid.</Alert>
           ) : String(s.userId) !== u.id ? (
-            <Alert tone="error">Link ini untuk {s.nama}. Anda masuk sebagai {u.nama}. Keluar lalu masuk dengan akun yang benar.</Alert>
+            <Alert tone="error">Tautan ini untuk {s.nama}. Anda masuk sebagai {u.nama}. Keluar lalu masuk dengan akun yang benar.</Alert>
           ) : (
             <>
               <div>
-                <div className="text-xs font-medium uppercase tracking-wide text-brand">Permintaan tanda tangan</div>
-                <h1 className="mt-1 text-xl font-semibold">{r.namaRtm}</h1>
+                <div className="text-[13px] font-semibold text-aksen-teks">Permintaan tanda tangan</div>
+                <h1 className="mt-0.5 break-words text-[22px] font-bold leading-tight">{r.namaRtm}</h1>
                 <p className="text-sm text-slate-600">{dok.nomorDokumen} · versi {dok.versi} · {fmtHariTanggal(r.mulai)}</p>
               </div>
               <LinkButton href={`/api/rapat/${String(r._id)}/pdf?versi=${dok.versi}&jenis=draft`} target="_blank" variant="secondary" className="w-full">Baca PDF risalah ({dok.halaman} halaman)</LinkButton>
               {dok.versi !== r.versiAktif || dok.status !== "menunggu_ttd" ? (
-                <Alert tone="warn">Dokumen versi ini tidak lagi menunggu tanda tangan (status: {dok.status}).</Alert>
+                <Alert tone="warn">Dokumen versi ini tidak lagi menunggu tanda tangan.</Alert>
               ) : s.status === "signed" ? (
                 <Alert tone="success">Anda sudah menandatangani pada {fmtWaktu(s.signedAt!)}.</Alert>
               ) : s.status === "rejected" ? (
@@ -65,13 +61,13 @@ export default async function SignPage({ params }: { params: Promise<{ token: st
                 </div>
               )}
               <div className="flex items-center justify-between text-xs text-slate-500">
-                <span>Status saya: <Badge tone={s.status === "signed" ? "green" : "amber"}>{s.status}</Badge></span>
-                <Link className="text-brand" href={`/rapat/${String(r._id)}/finalisasi`}>Lihat finalisasi</Link>
+                <span><Badge tone={s.status === "signed" ? "green" : s.status === "rejected" ? "red" : "amber"}>{s.status === "signed" ? "Sudah ditandatangani" : s.status === "rejected" ? "Ditolak" : "Menunggu"}</Badge></span>
+                <Link className="tautan inline-flex min-h-11 items-center" href={`/rapat/${String(r._id)}/finalisasi`}>Lihat status dokumen</Link>
               </div>
             </>
           )}
         </div>
       </div>
-    </div>
+    </BingkaiPublik>
   );
 }

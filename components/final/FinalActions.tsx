@@ -36,12 +36,12 @@ export function SignBox({ rapatId, token, nama, peran, terkunci = true }: { rapa
       </label>
       {!tolak ? (
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button disabled={busy || !setuju || !terkunci} onClick={() => kirim("setuju")} className="flex-1">{busy ? "Memproses…" : "Tanda tangani"}</Button>
+          <Button disabled={busy || !setuju || !terkunci} onClick={() => kirim("setuju")} className="flex-1">{busy ? "Memproses..." : "Tanda tangani"}</Button>
           <Button variant="danger" disabled={busy} onClick={() => setTolak(true)}>Tolak</Button>
         </div>
       ) : (
         <div className="space-y-2">
-          <textarea rows={3} className="field-input" placeholder="Alasan menolak (wajib). Rapat akan kembali ke Berlangsung dan versi naik." value={alasan} onChange={(e) => setAlasan(e.target.value)} />
+          <textarea rows={3} className="field-input" placeholder="Alasan menolak (wajib). Rapat kembali ke Berlangsung." value={alasan} onChange={(e) => setAlasan(e.target.value)} />
           <div className="flex gap-2">
             <Button variant="danger" disabled={busy || !alasan.trim()} onClick={() => kirim("tolak")}>Kirim penolakan</Button>
             <Button variant="ghost" onClick={() => setTolak(false)}>Batal</Button>
@@ -71,9 +71,9 @@ export function UploadTtd({ rapatId }: { rapatId: string }) {
   return (
     <div className="space-y-2">
       {err && <Alert tone="error">{err}</Alert>}
-      <label className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-slate-300 p-4 text-center text-sm hover:border-brand">
-        <span className="font-medium">{busy ? "Mengunggah…" : "Pilih PDF bertanda tangan"}</span>
-        <span className="text-xs text-slate-500">Hasil scan TTD basah atau TTD digital lain · maks. 4 MB</span>
+      <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-field p-4 text-center text-sm hover:border-brand">
+        <span className="font-medium">{busy ? "Mengunggah..." : "Pilih PDF bertanda tangan"}</span>
+        <span className="text-xs text-slate-500">Hasil pindai atau tanda tangan digital lain, maksimal 4 MB</span>
         <input type="file" accept="application/pdf" className="sr-only" disabled={busy} onChange={(e) => unggah(e.target.files?.[0])} />
       </label>
     </div>
@@ -102,7 +102,7 @@ export function VerifikasiUpload({ rapatId }: { rapatId: string }) {
       {err && <Alert tone="error">{err}</Alert>}
       <input className="field-input" placeholder="Catatan (wajib bila menolak)" value={catatan} onChange={(e) => setCatatan(e.target.value)} />
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Button disabled={busy} onClick={() => kirim(true)} className="flex-1">Verifikasi & tandai Closed</Button>
+        <Button disabled={busy} onClick={() => kirim(true)} className="flex-1">Terima, tandai selesai</Button>
         <Button variant="danger" disabled={busy} onClick={() => kirim(false)}>Tolak file</Button>
       </div>
     </div>

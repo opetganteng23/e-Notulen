@@ -23,7 +23,7 @@ export const GET = route(async (req) => {
   if (!punya(u, "auditor")) filter.unitId = new Types.ObjectId(u.unitId);
   else if (unit && Types.ObjectId.isValid(unit)) filter.unitId = new Types.ObjectId(unit);
   const rapat = await Rapat.find(filter).sort({ mulai: 1 }).lean();
-  if (!rapat.length) throw new HttpError(404, "Tidak ada rapat Closed pada periode ini.");
+  if (!rapat.length) throw new HttpError(404, "Tidak ada rapat selesai pada periode ini.");
   const docs = await DokumenFinal.find({ rapatId: { $in: rapat.map((r) => r._id) }, status: "berlaku" }).lean();
   const zip = new ZipArchive({ zlib: { level: 6 } });
   const pass = new PassThrough();

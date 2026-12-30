@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { Types } from "@/lib/odm";
 import { requirePageUser } from "@/lib/auth";
-import { Rapat, Unit } from "@/models";
+import { Rapat } from "@/models";
 import { PageHeader } from "@/components/ui";
 import { RapatForm } from "@/components/rapat/RapatForm";
 import { opsiPengguna } from "@/lib/users";
@@ -15,12 +15,11 @@ export default async function EditRapat({ params }: { params: Promise<{ id: stri
   const r = await Rapat.findById(id).lean();
   if (!r || !isAdminUnit(u, r)) notFound();
   if (!["draft", "berlangsung"].includes(r.status)) redirect(`/rapat/${id}`);
-  const [unit, opsi] = await Promise.all([Unit.findById(u.unitId).lean(), opsiPengguna(u.unitId, u.id)]);
+  const opsi = await opsiPengguna(u.unitId, u.id);
   return (
-    <div className="mx-auto max-w-6xl">
-      <PageHeader title="Ubah identitas rapat" back={{ href: `/rapat/${id}`, label: r.namaRtm }} />
+    <div>
+      <PageHeader title="Ubah rapat" back={{ href: `/rapat/${id}`, label: r.namaRtm }} />
       <RapatForm
-        unit={unit?.nama ?? ""}
         notulis={opsi.notulis}
         penyetuju={opsi.penyetuju}
         awal={{

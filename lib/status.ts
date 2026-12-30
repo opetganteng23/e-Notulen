@@ -27,7 +27,7 @@ export async function cekOtomatis(r: { _id: Types.ObjectId; status: string; pres
   const buka = r.presensi?.override === "buka" || (r.presensi?.bukaAt && new Date() >= new Date(r.presensi.bukaAt));
   if (!buka) return false;
   const x = await Rapat.findOneAndUpdate({ _id: r._id, status: "draft" }, { $set: { status: "berlangsung" } });
-  if (x) await catat({ rapatId: r._id, aktor: "sistem", aksi: "status", detail: "Draft menjadi Berlangsung (jendela presensi terbuka)" });
+  if (x) await catat({ rapatId: r._id, aktor: "sistem", aksi: "status", detail: "Draf menjadi Berlangsung (jendela presensi terbuka)" });
   return !!x;
 }
 
@@ -43,7 +43,7 @@ export async function transisi(rapatId: string, aksi: Aksi, u: SessionUser, cata
     case "buka": {
       if (!isAdminUnit(u, r) && !isNotulis(u, r)) throw new HttpError(403, "Hanya admin atau notulis yang bisa membuka ruang rapat.");
       await pindah(id, "draft", "berlangsung");
-      await log("Draft menjadi Berlangsung (ruang rapat dibuka)");
+      await log("Draf menjadi Berlangsung (ruang rapat dibuka)");
       return;
     }
     case "ajukan_review": {
@@ -52,21 +52,21 @@ export async function transisi(rapatId: string, aksi: Aksi, u: SessionUser, cata
       const kurang = c.filter((x) => !x.ok);
       if (kurang.length) throw new HttpError(400, "Belum lengkap: " + kurang.map((x) => x.label).join("; "));
       await pindah(id, "berlangsung", "review", { "presensi.override": "tutup" });
-      await log("Berlangsung menjadi Review (diajukan ke penyetuju; presensi ditutup)");
+      await log("Berlangsung menjadi Ditinjau (diajukan ke penyetuju; presensi ditutup)");
       return;
     }
     case "kembalikan": {
       if (!isPenyetuju(u, r)) throw new HttpError(403, "Hanya penyetuju rapat ini yang bisa mengembalikan.");
       if (!catatan.trim()) throw new HttpError(400, "Catatan revisi wajib diisi.");
       await pindah(id, "review", "berlangsung", {}, { $push: { revisiCatatan: { oleh: u.nama, catatan, at: new Date(), jenis: "kembalikan" } } });
-      await log(`Review menjadi Berlangsung (dikembalikan): ${catatan}`);
+      await log(`Ditinjau menjadi Berlangsung (dikembalikan): ${catatan}`);
       return;
     }
     case "setujui": {
       if (!isPenyetuju(u, r)) throw new HttpError(403, "Hanya penyetuju rapat ini yang bisa menyetujui.");
-      if (r.status !== "review") throw new HttpError(409, "Rapat tidak dalam status Review.");
+      if (r.status !== "review") throw new HttpError(409, "Rapat tidak dalam status Ditinjau.");
       await buatVersiFinal(r, u);
-      await log(`Review menjadi Menunggu TTD (disetujui, PDF v${r.versiAktif} dikunci)`);
+      await log(`Ditinjau menjadi Menunggu TTD (disetujui, PDF v${r.versiAktif} dikunci)`);
       return;
     }
     case "buka_revisi": {
@@ -80,7 +80,7 @@ export async function transisi(rapatId: string, aksi: Aksi, u: SessionUser, cata
 
 /** Dipakai oleh admin "Buka revisi" dan oleh penanda tangan yang menolak. Versi naik. */
 export async function bukaRevisi(id: Types.ObjectId, dari: StatusRapat, versi: number, logDetail: string, oleh: string, catatan: string) {
-  if (!["menunggu_ttd", "closed"].includes(dari)) throw new HttpError(409, "Buka revisi hanya untuk rapat Menunggu TTD atau Closed.");
+  if (!["menunggu_ttd", "closed"].includes(dari)) throw new HttpError(409, "Buka revisi hanya untuk rapat Menunggu TTD atau Selesai.");
   await pindah(id, dari, "berlangsung", { lockedAt: null, closedAt: null, "presensi.override": "tutup" }, {
     $inc: { versiAktif: 1 },
     $push: { revisiCatatan: { oleh, catatan, at: new Date(), jenis: "revisi" } },

@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Types } from "@/lib/odm";
 import { requirePageUser } from "@/lib/auth";
 import { DokumenFinal, Log, Rapat } from "@/models";
-import { Alert, Badge, Card, LinkButton, PageHeader, StatusBadge } from "@/components/ui";
+import { Alert, Badge, Card, LinkButton, PageHeader, Sorotan } from "@/components/ui";
+import { Ikon } from "@/components/icons";
 import { Stepper } from "@/components/rapat/Stepper";
 import { BukaRevisi, ProsesUlang, SignBox, UploadTtd, VerifikasiUpload } from "@/components/final/FinalActions";
 import { PosisiTtd } from "@/components/final/PosisiTtd";
@@ -33,40 +34,40 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
   const pdfUrl = (versi: number, jenis = "final", dl = false) => `/api/rapat/${id}/pdf?versi=${versi}&jenis=${jenis}${dl ? "&dl=1" : ""}`;
 
   return (
-    <div className="mx-auto max-w-6xl">
-      <PageHeader back={{ href: `/rapat/${id}`, label: r.namaRtm }} title={<span className="flex flex-wrap items-center gap-2">{r.namaRtm} · Finalisasi <StatusBadge status={r.status} /></span>} subtitle={dok ? `${dok.nomorDokumen} · versi ${dok.versi} · ${dok.halaman} halaman` : undefined} />
-      <div className="mb-4"><Stepper status={r.status} /></div>
+    <div>
+      <PageHeader back={{ href: `/rapat/${id}`, label: r.namaRtm }} title="Tanda tangan dan arsip" subtitle={dok ? `${dok.nomorDokumen} · versi ${dok.versi} · ${dok.halaman} halaman` : undefined} />
+      <Sorotan className="mb-4"><Stepper status={r.status} /></Sorotan>
       {!dok ? (
         <Alert>PDF final dibuat otomatis setelah penyetuju menyetujui notulensi. Status saat ini: {LABEL_STATUS[r.status as StatusRapat] ?? r.status}.</Alert>
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-          <Card title="1. Dokumen PDF">
+          <Card title="Dokumen">
             <div className="space-y-3 text-sm">
               <div className="rounded-md bg-slate-50 p-3">
                 <div className="font-semibold">{dok.nomorDokumen} · v{dok.versi}</div>
-                <div className="text-xs text-slate-600">Notulensi, daftar hadir ({dok.snapshot?.hadir?.length ?? 0}), rekap survey, foto ({dok.snapshot?.foto?.length ?? 0}), area TTD</div>
-                <div className="mt-1 break-all text-[11px] text-slate-500">SHA-256 draft: {dok.hashDraft}</div>
+                <div className="text-xs text-slate-600">Notulensi, daftar hadir ({dok.snapshot?.hadir?.length ?? 0}), rekap survei, foto ({dok.snapshot?.foto?.length ?? 0}), area tanda tangan</div>
+                <div className="mt-1 break-all text-[11px] text-slate-500">Sidik jari sebelum tanda tangan (SHA-256): {dok.hashDraft}</div>
               </div>
               <div className="flex flex-col gap-2">
                 {bolehPdf ? (
                   <>
-                    <LinkButton href={pdfUrl(dok.versi, "draft")} target="_blank" variant="secondary">Lihat PDF (tanpa TTD)</LinkButton>
-                    {dok.pdfFinalKey && <LinkButton href={pdfUrl(dok.versi, "final", true)}>Unduh PDF final bertanda tangan</LinkButton>}
+                    <LinkButton href={pdfUrl(dok.versi, "draft")} target="_blank" variant="secondary">Lihat PDF tanpa tanda tangan</LinkButton>
+                    {dok.pdfFinalKey && <LinkButton href={pdfUrl(dok.versi, "final", true)}><Ikon nama="unduh" size={18} />Unduh PDF bertanda tangan</LinkButton>}
                   </>
                 ) : (
                   <Alert>PDF risalah memuat NIP dan tanda tangan peserta, jadi hanya bisa dibuka admin, notulis, penyetuju, dan auditor. Status tugas Anda ada di halaman Tindak lanjut; keaslian dokumen bisa dicek di halaman verifikasi publik.</Alert>
                 )}
                 <LinkButton href={`/verify/${dok.kodeVerifikasi}`} target="_blank" variant="ghost">Halaman verifikasi publik</LinkButton>
               </div>
-              {dok.hashFinal && <div className="break-all text-[11px] text-slate-500">SHA-256 final: {dok.hashFinal}</div>}
+              {dok.hashFinal && <div className="break-all text-[11px] text-slate-500">Sidik jari PDF final (SHA-256): {dok.hashFinal}</div>}
             </div>
           </Card>
-          <Card title="2. Tanda tangan elektronik">
+          <Card title="Tanda tangan">
             <ul className="mb-3 space-y-2 text-sm">
               {signers.map((s) => (
-                <li key={String(s._id)} className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-slate-200 p-2">
+                <li key={String(s._id)} className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-slate-200 p-3">
                   <div><div className="font-medium">{s.peran === "penyetuju" ? "Disetujui oleh" : "Dibuat oleh"}: {s.nama}</div><div className="text-xs text-slate-500">{s.jabatan}{s.signedAt && ` · ${fmtWaktu(s.signedAt)}`}{s.alasanTolak && ` · ditolak: ${s.alasanTolak}`}</div></div>
-                  <Badge tone={s.status === "signed" ? "green" : s.status === "rejected" ? "red" : "amber"}>{s.status === "signed" ? "✓ TTD" : s.status === "rejected" ? "Ditolak" : s.posisiTerkunci ? "Posisi terkunci" : "Menunggu"}</Badge>
+                  <Badge tone={s.status === "signed" ? "green" : s.status === "rejected" ? "red" : "amber"}>{s.status === "signed" ? "Sudah" : s.status === "rejected" ? "Ditolak" : s.posisiTerkunci ? "Posisi terkunci" : "Menunggu"}</Badge>
                   {r.status === "menunggu_ttd" && s.status === "pending" && (String(s.userId) === u.id || bolehEdit(u, r)) && (
                     <div className="basis-full">
                       <PosisiTtd
@@ -89,15 +90,15 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
             {r.status === "menunggu_ttd" && saya && <SignBox rapatId={id} nama={u.nama} peran={saya.peran === "penyetuju" ? "Penyetuju" : "Notulis"} terkunci={!!(saya as Signer).posisiTerkunci} />}
             {r.status === "menunggu_ttd" && signers.length > 0 && signers.every((s) => s.status === "signed") && bolehEdit(u, r) && <ProsesUlang rapatId={id} />}
             {r.status === "menunggu_ttd" && !saya && <p className="text-xs text-slate-500">Undangan tanda tangan dikirim lewat email. Penanda tangan juga bisa login dan membuka halaman ini.</p>}
-            {r.status === "closed" && dok.sumberFinal === "esign" && <Alert tone="success">Semua tanda tangan lengkap. Rapat Closed otomatis.</Alert>}
+            {r.status === "closed" && dok.sumberFinal === "esign" && <Alert tone="success">Semua tanda tangan lengkap. Rapat selesai otomatis.</Alert>}
           </Card>
-          <Card title="3. Closed / arsip" className="lg:col-span-2 2xl:col-span-1">
+          {(r.status === "closed" || bolehEdit(u, r) || dok.uploadTtd) && <Card title={r.status === "closed" ? "Arsip" : "Tanda tangan basah"} className="lg:col-span-2 2xl:col-span-1">
             <div className="space-y-3 text-sm">
               {r.status === "closed" ? (
-                <Alert tone="success">Closed {dok.closedAt && fmtWaktu(dok.closedAt)} · {dok.diverifikasiOleh}. Isi rapat terkunci; perubahan hanya lewat &quot;Buka revisi&quot; oleh admin.</Alert>
+                <Alert tone="success">Selesai {dok.closedAt && fmtWaktu(dok.closedAt)}{dok.diverifikasiOleh && `, ${dok.diverifikasiOleh}`}. Isi rapat terkunci; perubahan hanya lewat &quot;Buka revisi&quot; oleh admin.</Alert>
               ) : (
                 <>
-                  <p className="text-slate-600">Alternatif: bila penyetuju memilih TTD basah, unggah PDF hasil scan di sini lalu admin memverifikasi.</p>
+                  <p className="text-slate-600">Pakai ini hanya bila risalah ditandatangani di kertas. Unggah PDF hasil pindai, lalu admin memeriksanya.</p>
                   {dok.uploadTtd?.status === "menunggu_verifikasi" ? (
                     <div className="space-y-2">
                       <div className="rounded-md bg-slate-50 p-2">{bolehPdf ? <a className="text-brand hover:underline" href={pdfUrl(dok.versi, "upload")} target="_blank" rel="noreferrer">{dok.uploadTtd.namaFile}</a> : <span>{dok.uploadTtd.namaFile}</span>}<div className="text-xs text-slate-500">diunggah {dok.uploadTtd.oleh} · {fmtWaktu(dok.uploadTtd.at!)}</div></div>
@@ -119,7 +120,7 @@ export default async function Finalisasi({ params }: { params: Promise<{ id: str
               )}
               {isAdminUnit(u, r) && ["menunggu_ttd", "closed"].includes(r.status) && <BukaRevisi rapatId={id} />}
             </div>
-          </Card>
+          </Card>}
         </div>
       )}
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-export function LiveCount({ rapatId, awal, aktif }: { rapatId: string; awal: { total: number; survey: number; terakhir: { nama: string; at: string } | null }; aktif: boolean }) {
+export function LiveCount({ rapatId, awal, aktif, tampilSurvei = true }: { tampilSurvei?: boolean; rapatId: string; awal: { total: number; survey: number; terakhir: { nama: string; at: string } | null }; aktif: boolean }) {
   const [d, setD] = useState(awal);
   useEffect(() => {
     if (!aktif) return;
@@ -12,10 +12,11 @@ export function LiveCount({ rapatId, awal, aktif }: { rapatId: string; awal: { t
     return () => clearInterval(t);
   }, [rapatId, aktif]);
   return (
-    <div className="grid grid-cols-2 gap-2">
-      <div className="rounded-md bg-slate-50 p-3"><div className="text-2xl font-semibold">{d.total}</div><div className="text-xs text-slate-600">Hadir{aktif && " (live)"}</div></div>
-      <div className="rounded-md bg-slate-50 p-3"><div className="text-2xl font-semibold">{d.survey}</div><div className="text-xs text-slate-600">Survey terisi</div></div>
-      {d.terakhir && <div className="col-span-2 truncate text-xs text-slate-500">Terakhir: {d.terakhir.nama} · {new Date(d.terakhir.at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })}</div>}
+    <div className="min-w-0">
+      <div className="text-3xl font-bold leading-tight text-slate-900" aria-live="polite">{d.total}</div>
+      <div className="text-sm">orang hadir</div>
+      {tampilSurvei && <div className="text-[13px] text-slate-500">{d.survey} sudah mengisi survei</div>}
+      {d.terakhir && <div className="mt-0.5 truncate text-xs text-slate-500">Terakhir {d.terakhir.nama}, {new Date(d.terakhir.at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).replace(":", ".")}</div>}
     </div>
   );
 }

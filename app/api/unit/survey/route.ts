@@ -12,6 +12,6 @@ export const PUT = route(async (req) => {
   await db();
   const simpan = pertanyaan.every((x) => !x) ? [] : pertanyaan;
   await Unit.updateOne({ _id: u.unitId }, { $set: { surveyPertanyaan: simpan } });
-  await catat({ userId: u.id, aktor: u.nama, aksi: "template_survey", detail: simpan.length ? `Template survey diubah: ${simpan.join(" | ")}` : "Template survey dikembalikan ke bawaan" });
+  await catat({ userId: u.id, aktor: u.nama, aksi: "template_survey", detail: simpan.length ? `Pertanyaan survei diubah: ${simpan.join(" | ")}` : "Pertanyaan survei dikembalikan ke bawaan" });
   return ok();
 });

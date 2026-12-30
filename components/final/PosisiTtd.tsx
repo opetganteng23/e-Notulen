@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Button } from "@/components/ui";
+import { Ikon } from "@/components/icons";
 import { api } from "@/lib/api-client";
 
 const FRAME_WIDTH = 794;
@@ -45,7 +46,7 @@ export function PosisiTtd({
   const [pos, setPos] = useState<Pos>(awal);
   const [jml, setJml] = useState(1);
   const [skala, setSkala] = useState(1);
-  const [status, setStatus] = useState("Memuat pratinjau dokumen…");
+  const [status, setStatus] = useState("Memuat pratinjau dokumen...");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const docRef = useRef<PdfDoc | null>(null);
@@ -167,13 +168,13 @@ export function PosisiTtd({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 p-2 sm:p-6" role="dialog" aria-modal="true" aria-label="Atur posisi tanda tangan">
-      <div className="mx-auto max-w-[860px] space-y-3 rounded-md bg-white p-3 shadow-xl sm:p-4">
+      <div className="mx-auto max-w-[860px] space-y-3 rounded-2xl bg-white p-3 shadow-xl sm:p-4">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 className="font-semibold">Atur posisi tanda tangan</h2>
+            <h2 className="text-[17px] font-bold">Atur posisi tanda tangan</h2>
             <p className="text-xs text-slate-600">Seret kotak ke posisi yang diinginkan untuk <b>{nama}</b>, atur ukurannya, lalu kunci. Stempel QR akan dibubuhkan tepat di kotak ini saat menandatangani.</p>
           </div>
-          <button className="rounded-md p-2 hover:bg-slate-100" onClick={() => setBuka(false)} aria-label="Tutup">✕</button>
+          <button className="grid h-11 w-11 shrink-0 place-items-center rounded-md hover:bg-slate-100" onClick={() => setBuka(false)} aria-label="Tutup"><Ikon nama="tutup" size={20} /></button>
         </div>
         {err && <Alert tone="error">{err}</Alert>}
         <div ref={wrapRef} className="overflow-hidden rounded border border-slate-200 bg-slate-100" style={{ height: FRAME_HEIGHT * skala }}>
@@ -183,15 +184,15 @@ export function PosisiTtd({
             <div
               onMouseDown={(e) => mulai("geser", e)}
               onTouchStart={(e) => mulai("geser", e)}
-              className="absolute flex cursor-move select-none flex-col items-center justify-between border-2 border-dashed border-blue-600 bg-blue-50/70 p-1 text-center text-blue-900"
+              className="absolute flex cursor-move select-none flex-col items-center justify-between border-2 border-dashed border-aksen bg-blue-50/70 p-1 text-center text-blue-900"
               style={{ left: pos.posX, top: pos.posY, width: pos.size, height: pos.size, touchAction: "none" }}
             >
               <div style={{ fontSize: Math.max(7, pos.size * 0.05) }}>{tanggalContoh()}</div>
-              <div className="flex flex-1 items-center justify-center"><div className="aspect-square h-[55%] border border-blue-700 bg-[repeating-linear-gradient(45deg,#1d4ed8_0_3px,transparent_3px_6px)] opacity-60" /></div>
+              <div className="flex flex-1 items-center justify-center"><div className="aspect-square h-[55%] border border-brand bg-[repeating-linear-gradient(45deg,#00495a_0_3px,transparent_3px_6px)] opacity-60" /></div>
               <div className="w-[90%] border-t border-blue-900" />
               <div className="font-semibold leading-tight" style={{ fontSize: Math.max(8, pos.size * 0.06) }}>{nama}</div>
               {jabatan && <div className="leading-tight" style={{ fontSize: Math.max(7, pos.size * 0.05) }}>{jabatan}</div>}
-              <span onMouseDown={(e) => mulai("ubah", e)} onTouchStart={(e) => mulai("ubah", e)} className="absolute -bottom-1.5 -right-1.5 h-4 w-4 cursor-nwse-resize rounded-sm border-2 border-white bg-blue-600" aria-label="Ubah ukuran" />
+              <span onMouseDown={(e) => mulai("ubah", e)} onTouchStart={(e) => mulai("ubah", e)} className="absolute -bottom-1.5 -right-1.5 h-4 w-4 cursor-nwse-resize rounded-sm border-2 border-white bg-aksen" aria-label="Ubah ukuran" />
             </div>
           </div>
         </div>
@@ -202,11 +203,11 @@ export function PosisiTtd({
           </label>
           <label className="block text-sm">
             <span className="mb-1 block font-medium">Ukuran kotak: {pos.size}×{pos.size}px <span className="font-normal text-slate-500">(selalu persegi)</span></span>
-            <input type="range" min={MIN} max={MAX} value={pos.size} className="w-full" onChange={(e) => { const s = Number(e.target.value); setPos({ ...pos, size: s, posX: Math.min(pos.posX, FRAME_WIDTH - s), posY: Math.min(pos.posY, FRAME_HEIGHT - s) }); }} />
+            <input type="range" min={MIN} max={MAX} value={pos.size} className="h-11 w-full accent-brand" onChange={(e) => { const s = Number(e.target.value); setPos({ ...pos, size: s, posX: Math.min(pos.posX, FRAME_WIDTH - s), posY: Math.min(pos.posY, FRAME_HEIGHT - s) }); }} />
           </label>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button className="flex-1" disabled={busy || !!status} onClick={() => kirim("kunci")}>{busy ? "Menyimpan…" : `Kunci posisi${atasNama ? ` untuk ${nama}` : ""}`}</Button>
+          <Button className="flex-1" disabled={busy || !!status} onClick={() => kirim("kunci")}>{busy ? "Menyimpan..." : `Kunci posisi${atasNama ? ` untuk ${nama}` : ""}`}</Button>
           <Button variant="ghost" onClick={() => setBuka(false)}>Batal</Button>
         </div>
       </div>

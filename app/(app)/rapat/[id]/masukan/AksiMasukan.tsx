@@ -23,8 +23,8 @@ export function AksiMasukan({ rapatId, mid }: { rapatId: string; mid: string }) 
     <div className="mt-2 space-y-2">
       {err && <Alert tone="error">{err}</Alert>}
       <div className="flex gap-2">
-        <Button disabled={busy} onClick={() => kirim("diterima")} className="min-h-10">Terima</Button>
-        <Button disabled={busy} variant="secondary" onClick={() => kirim("ditolak")} className="min-h-10">Tolak</Button>
+        <Button disabled={busy} onClick={() => kirim("diterima")}>Terima</Button>
+        <Button disabled={busy} variant="secondary" onClick={() => kirim("ditolak")}>Tolak</Button>
       </div>
     </div>
   );
