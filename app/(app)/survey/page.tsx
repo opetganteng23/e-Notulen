@@ -1,25 +1,22 @@
-import Link from "next/link";
 import { Types } from "@/lib/odm";
 import { punya, requirePageUser } from "@/lib/auth";
 import { Kehadiran, Rapat, SurveyRespon, Unit } from "@/models";
-import { Card, PageHeader } from "@/components/ui";
+import { FormPeriode, PeriodeBar } from "@/components/PeriodeBar";
+import { SalinTeks } from "@/components/SalinTeks";
+import { Wajah } from "@/components/Wajah";
+import { Ikon } from "@/components/icons";
+import { Badge, Card, KotakTanggal, LinkButton, PageHeader, Sorotan } from "@/components/ui";
 import { scopeRapat } from "@/lib/rapat";
-import { dateToWibYmd, fmtTanggalPendek, wibToDate } from "@/lib/time";
+import { fmtTanggalPendek, semester, wibToDate } from "@/lib/time";
 import { MIN_RESPONDEN, pesanAnonimitas, rekapLintas } from "@/lib/survey";
 
-export const metadata = { title: "Rekap survey" };
-
-function semesterIni() {
-  const now = dateToWibYmd(new Date());
-  const y = Number(now.slice(0, 4));
-  return Number(now.slice(5, 7)) <= 6 ? { dari: `${y}-01-01`, sampai: `${y}-06-30` } : { dari: `${y}-07-01`, sampai: `${y}-12-31` };
-}
+export const metadata = { title: "Rekap survei" };
 
 /** FR-I7: rekap survey kepuasan lintas rapat per periode, bahan Materi 6 (Umpan balik pihak berkepentingan). */
-export default async function RekapSurveyPage({ searchParams }: { searchParams: Promise<{ dari?: string; sampai?: string; unit?: string }> }) {
+export default async function RekapSurveyPage({ searchParams }: { searchParams: Promise<{ dari?: string; sampai?: string; unit?: string; atur?: string }> }) {
   const u = await requirePageUser(["admin", "notulis", "penyetuju", "auditor"]);
   const sp = await searchParams;
-  const def = semesterIni();
+  const def = semester();
   const dari = /^\d{4}-\d{2}-\d{2}$/.test(sp.dari ?? "") ? sp.dari! : def.dari;
   const sampai = /^\d{4}-\d{2}-\d{2}$/.test(sp.sampai ?? "") ? sp.sampai! : def.sampai;
   const auditor = punya(u, "auditor");
@@ -36,13 +33,13 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
   ]);
   const hadir = new Map(hadirAgg.map((x) => [String(x._id), x.n as number]));
   const rk = rekapLintas(
-    rapat.map((r) => ({ id: String(r._id), nama: `${r.namaRtm} (${fmtTanggalPendek(r.mulai)})`, respon: respon.filter((x) => String(x.rapatId) === String(r._id)), hadir: hadir.get(String(r._id)) ?? 0 })),
+    rapat.map((r) => ({ id: String(r._id), nama: r.namaRtm, respon: respon.filter((x) => String(x.rapatId) === String(r._id)), hadir: hadir.get(String(r._id)) ?? 0 })),
     unit?.surveyPertanyaan,
   );
   const periode = `${fmtTanggalPendek(dari)} sampai ${fmtTanggalPendek(sampai)}`;
   const ringkas = rk.tampil
     ? [
-        `Rekap survey kepuasan peserta RTM ${unit?.nama ?? "semua unit"}, periode ${periode}:`,
+        `Rekap survei kepuasan peserta RTM ${unit?.nama ?? "semua unit"}, periode ${periode}:`,
         `- ${rk.jumlahRapat} rapat, ${rk.responden} responden dari ${rk.totalHadir} kehadiran (${rk.totalHadir ? Math.round((rk.responden / rk.totalHadir) * 100) : 0}%).`,
         `- Indeks kepuasan: ${rk.indeks}%.`,
         ...rk.rata.map((x) => `- ${x.label}: ${x.nilai.toFixed(1)} / 5`),
@@ -50,80 +47,69 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
       ].join("\n")
     : "";
 
+  const persen = rk.totalHadir ? Math.round((rk.responden / rk.totalHadir) * 100) : 0;
+  const terendah = rk.rata.length ? Math.min(...rk.rata.map((x) => x.nilai)) : 0;
+  const adaBeda = rk.rata.some((x) => x.nilai !== terendah);
+  const koma = (x: number) => x.toFixed(1).replace(".", ",");
+  const tglRapat = new Map(rapat.map((r) => [String(r._id), r.mulai]));
+
   return (
-    <div className="mx-auto max-w-6xl">
-      <PageHeader title="Rekap survey" subtitle="Kepuasan peserta lintas rapat per periode. Siap dipakai sebagai bahan Materi 6 (Umpan balik pihak berkepentingan) di RTM berikutnya." />
-      <Card className="mb-4">
-        <form className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]" action="/survey">
-          <label className="text-sm"><span className="mb-1 block font-medium">Dari</span><input type="date" name="dari" defaultValue={dari} className="field-input" /></label>
-          <label className="text-sm"><span className="mb-1 block font-medium">Sampai</span><input type="date" name="sampai" defaultValue={sampai} className="field-input" /></label>
-          {auditor ? (
-            <label className="text-sm"><span className="mb-1 block font-medium">SOTK</span>
-              <select name="unit" defaultValue={sp.unit ?? ""} className="field-input"><option value="">Semua unit</option>{units.map((x) => <option key={String(x._id)} value={String(x._id)}>{x.nama}</option>)}</select>
-            </label>
-          ) : <div className="hidden lg:block" />}
-          <button className="min-h-11 sm:min-h-10 self-end rounded-md bg-brand px-4 text-sm font-medium text-white">Terapkan</button>
-        </form>
-      </Card>
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <div className="rounded-md border border-slate-200 bg-white p-4"><div className="text-3xl font-bold tracking-tight text-brand">{rk.jumlahRapat}</div><div className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Rapat dengan survey</div></div>
-        <div className="rounded-md border border-slate-200 bg-white p-4"><div className="text-3xl font-bold tracking-tight text-brand">{rk.responden} / {rk.totalHadir}</div><div className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Responden / kehadiran</div></div>
-        <div className="rounded-md border border-slate-200 bg-white p-4"><div className="text-3xl font-bold tracking-tight text-brand">{rk.indeks !== null ? `${rk.indeks}%` : "-"}</div><div className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Indeks kepuasan</div></div>
-        <div className="rounded-md border border-slate-200 bg-white p-4"><div className="text-3xl font-bold tracking-tight text-brand">{rk.perRapat.filter((r) => r.responden >= MIN_RESPONDEN).length}</div><div className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Rapat dengan rincian (≥ {MIN_RESPONDEN} responden)</div></div>
-      </div>
+    <div>
+      <PageHeader title="Rekap survei" subtitle={`Kepuasan peserta, ${periode}`} actions={<PeriodeBar path="/survey" dari={dari} sampai={sampai} unit={sp.unit} atur={!!sp.atur} />} />
+      <FormPeriode path="/survey" dari={dari} sampai={sampai} unit={sp.unit} units={units.map((x) => ({ id: String(x._id), nama: x.nama }))} tampilTanggal={!!sp.atur} />
+      <Sorotan className="mb-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.1fr_1fr] lg:gap-0 lg:divide-x lg:divide-white/20">
+        <div className="flex items-center gap-5 sm:col-span-2 lg:col-span-1">
+          <Wajah nilai={rk.indeks === null ? 3 : Math.max(1, Math.min(5, Math.round(rk.indeks / 20)))} ukuran={80} redup={rk.indeks === null} />
+          <div><div>Indeks kepuasan</div><div className="text-4xl font-bold leading-tight text-white">{rk.indeks !== null ? `${rk.indeks}%` : "-"}</div>{rk.indeks === null && <div className="text-[13px]">Tampil setelah {MIN_RESPONDEN} isian</div>}</div>
+        </div>
+        <div className="lg:px-6"><div>Mengisi survei</div><div className="text-[26px] font-bold leading-tight text-white">{persen}%</div><div className="my-2 h-2 overflow-hidden rounded-full bg-white/20" aria-hidden><i className="block h-full rounded-full bg-aksen-pucat" style={{ width: `${Math.min(100, persen)}%` }} /></div><div className="text-[13px]">{rk.responden} dari {rk.totalHadir} peserta</div></div>
+        <div className="lg:pl-6"><div>Rapat dengan survei</div><div className="text-[26px] font-bold leading-tight text-white">{rk.jumlahRapat}</div><div className="text-[13px]">{rk.perRapat.filter((r) => r.responden >= MIN_RESPONDEN).length} punya rincian (minimal {MIN_RESPONDEN} isian)</div></div>
+      </Sorotan>
       {!rk.tampil ? (
-        <Card><div role="status" className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><b>Rincian periode ini disembunyikan demi anonimitas.</b> {pesanAnonimitas(rk.responden)}</div></Card>
+        <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><b>Rincian periode ini disembunyikan demi anonimitas.</b> {pesanAnonimitas(rk.responden)}</div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card title={`Rata-rata per aspek · ${periode}`}>
-            <ul className="space-y-2">
-              {rk.rata.map((x) => (
-                <li key={x.key} className="grid grid-cols-[1fr_auto] items-center gap-2 text-sm">
-                  <span>{x.label}</span><b>{x.nilai.toFixed(1)}</b>
-                  <span className="col-span-2 h-2 rounded bg-slate-100"><span className="block h-2 rounded bg-brand" style={{ width: `${(x.nilai / 5) * 100}%` }} /></span>
-                </li>
-              ))}
+        <div className="grid items-start gap-4 lg:grid-cols-[1.35fr_1fr]">
+          <Card title="Nilai per aspek" sub={`Rata-rata dari ${rk.responden} isian, skala 1 sampai 5.`}>
+            <ul className="space-y-4">
+              {rk.rata.map((x) => {
+                const rendah = adaBeda && x.nilai === terendah;
+                return (
+                  <li key={x.key} className="text-sm">
+                    <div className="mb-1.5 flex items-center justify-between gap-3"><span className="flex min-w-0 flex-wrap items-center gap-2 font-medium text-slate-900">{x.label}{rendah && <Badge tone="orange">Terendah</Badge>}</span><b className="text-base text-slate-900">{koma(x.nilai)}</b></div>
+                    <div className="h-3 overflow-hidden rounded bg-slate-100" aria-hidden><i className={`block h-full rounded ${rendah ? "bg-[#dc5b10]" : "bg-[#00819f]"}`} style={{ width: `${(x.nilai / 5) * 100}%` }} /></div>
+                  </li>
+                );
+              })}
             </ul>
-            {!unitId && <p className="mt-3 text-xs text-slate-500">Label memakai teks bawaan; unit dengan template sendiri tetap dihitung per nomor pertanyaan.</p>}
+            {!unitId && <p className="mt-3 text-xs text-slate-500">Label memakai teks bawaan. Unit dengan pertanyaan sendiri tetap dihitung per nomor pertanyaan.</p>}
           </Card>
-          <Card title="Ringkasan untuk Materi 6">
-            <textarea readOnly className="field-input h-48 font-mono text-xs" value={ringkas} />
-            <p className="mt-1 text-xs text-slate-500">Salin teks ini ke poin notulensi berklasifikasi 6 pada RTM berikutnya.</p>
+          <Card krem title="Bahan Materi 6" sub="Umpan balik pihak berkepentingan, siap dibahas di RTM.">
+            <p className="max-h-72 overflow-y-auto whitespace-pre-line rounded-lg bg-white p-4 text-[13.5px]" tabIndex={0}>{ringkas}</p>
+            <SalinTeks teks={ringkas} />
           </Card>
         </div>
       )}
-      <Card title="Per rapat" className="mt-4">
-        {!rk.perRapat.length ? <p className="py-4 text-center text-sm text-slate-500">Tidak ada rapat dengan survey pada periode ini.</p> : (
-          <>
-          <ul className="space-y-3 md:hidden">
+      <Card title="Per rapat" sub="Buka rapat untuk melihat masukannya. Masukan tampil tanpa nama." className="mt-4">
+        {!rk.perRapat.length ? <p className="py-4 text-center text-sm text-slate-500">Tidak ada rapat dengan survei pada periode ini.</p> : (
+          <ul className="divide-y divide-slate-200">
             {rk.perRapat.map((r) => (
-              <li key={r.id} className="rounded-md border border-slate-200 p-3 text-sm">
-                <Link className="inline-flex min-h-11 items-center font-medium text-brand" href={`/rapat/${r.id}?tab=survey`}>{r.nama}</Link>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-                  <span>Responden {r.responden} / {r.hadir}</span>
-                  <span>{r.indeks !== null ? `Indeks ${r.indeks}%` : `Indeks disembunyikan (kurang dari ${MIN_RESPONDEN} responden)`}</span>
-                </div>
-                {r.masukan.length > 0 && <ul className="mt-2 list-disc pl-4 text-xs text-slate-600">{r.masukan.map((m, i) => <li key={i}>{m}</li>)}</ul>}
+              <li key={r.id}>
+                <details className="group">
+                  <summary className="grid cursor-pointer list-none grid-cols-[48px_minmax(0,1fr)_20px] items-center gap-x-4 gap-y-2 py-3 md:grid-cols-[48px_minmax(0,1.5fr)_minmax(0,1fr)_9rem_20px]">
+                    <KotakTanggal tanggal={tglRapat.get(r.id)!} />
+                    <span className="min-w-0 break-words text-[15px] font-semibold text-slate-900">{r.nama}</span>
+                    <span className="col-start-2 text-[13px] md:col-start-auto">{r.responden} dari {r.hadir} mengisi<span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden><i className="block h-full rounded-full bg-[#00819f]" style={{ width: `${r.hadir ? Math.min(100, (r.responden / r.hadir) * 100) : 0}%` }} /></span></span>
+                    <span className="col-start-2 flex items-center gap-2.5 md:col-start-auto">{r.indeks !== null ? <><Wajah nilai={Math.max(1, Math.round(r.indeks / 20))} ukuran={28} /><b className="text-lg text-slate-900">{r.indeks}%</b></> : <span className="text-[13px] text-slate-500">{r.responden ? `Kurang dari ${MIN_RESPONDEN} isian` : "Belum ada isian"}</span>}</span>
+                    <Ikon nama="buka" size={20} className="col-start-3 row-start-1 text-link transition group-open:rotate-180 md:col-start-auto md:row-start-auto" />
+                  </summary>
+                  <div className="pb-4 text-sm md:pl-16">
+                    {r.indeks === null ? <p>{pesanAnonimitas(r.responden)}</p> : r.masukan.length ? <ul className="list-disc space-y-1 pl-5">{r.masukan.map((m, i) => <li key={i} className="break-words">{m}</li>)}</ul> : <p className="text-slate-500">Tidak ada masukan tertulis.</p>}
+                    <LinkButton href={`/rapat/${r.id}?tab=survey`} variant="secondary" className="mt-3">Lihat rincian survei</LinkButton>
+                  </div>
+                </details>
               </li>
             ))}
           </ul>
-          <div className="hidden md:block">
-            <table className="w-full table-fixed border-collapse text-sm">
-              <colgroup><col style={{ width: "30%" }} /><col style={{ width: "13%" }} /><col style={{ width: "19%" }} /><col style={{ width: "38%" }} /></colgroup>
-              <thead><tr className="border-b border-slate-300 bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-600"><th scope="col" className="px-3 py-2.5">Rapat</th><th scope="col" className="px-3 py-2.5">Responden</th><th scope="col" className="px-3 py-2.5">Indeks</th><th scope="col" className="px-3 py-2.5">Masukan (tanpa nama)</th></tr></thead>
-              <tbody>
-                {rk.perRapat.map((r) => (
-                  <tr key={r.id} className="border-b border-slate-200 align-top last:border-0 hover:bg-brand-soft/50">
-                    <td className="break-words px-3 py-2.5"><Link className="font-medium text-brand hover:underline" href={`/rapat/${r.id}?tab=survey`}>{r.nama}</Link></td>
-                    <td className="px-3 py-2.5">{r.responden} / {r.hadir}</td>
-                    <td className="px-3 py-2.5">{r.indeks !== null ? <b>{r.indeks}%</b> : <span className="text-xs text-slate-500" title={pesanAnonimitas(r.responden)}>Disembunyikan: kurang dari {MIN_RESPONDEN} responden</span>}</td>
-                    <td className="px-3 py-2.5 text-xs text-slate-600">{r.masukan.length ? <ul className="list-disc space-y-0.5 pl-4">{r.masukan.map((m, i) => <li key={i} className="break-words">{m}</li>)}</ul> : "-"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          </>
         )}
       </Card>
     </div>

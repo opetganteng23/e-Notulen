@@ -1,57 +1,31 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Ikon, type NamaIkon } from "@/components/icons";
-
-
-const POIN: { ikon: NamaIkon; judul: string; isi: string }[] = [
-  { ikon: "scan", judul: "Presensi lewat QR", isi: "Peserta cukup pindai QR dan isi identitas, tanpa akun." },
-  { ikon: "rapat", judul: "Notulensi terstruktur", isi: "Poin, penanggung jawab, dan target tercatat per rapat." },
-  { ikon: "kunci", judul: "Akses per rapat", isi: "Staf hanya melihat rapat yang melibatkannya. Peserta hanya rapat yang ia hadiri." },
-];
+import { Ikon } from "@/components/icons";
+import { ArtMasuk } from "@/components/ilustrasi";
 
 /**
- * Kerangka halaman masuk dan daftar. Mengikuti tinggi layar (dvh): di laptop form muat tanpa scroll,
- * di layar lebar terbagi dua kolom, di HP menjadi satu kolom dengan panel merek yang ringkas.
+ * Kerangka halaman masuk dan daftar: panel ilustrasi di kiri, form di kanan.
+ * Di HP panel menjadi bar merek yang ringkas.
  */
-export function AuthLayout({ judul, sub, children, kembali }: { judul: string; sub?: string; children: ReactNode; kembali?: { href: string; label: string } }) {
+export function AuthLayout({ judul, sub, children, kembali, lebar }: { judul: string; sub?: string; children: ReactNode; kembali: { href: string; label: string }; lebar?: boolean }) {
   return (
-    <div className={`grid min-h-dvh grid-rows-[auto_1fr] bg-white lg:grid-cols-[minmax(320px,42%)_1fr] lg:grid-rows-1`}>
-      <aside className="relative flex flex-col justify-between gap-6 bg-gradient-to-br from-[#091828] to-[#152f58] px-5 py-4 text-white sm:px-8 lg:px-[clamp(2rem,4vw,4rem)] lg:py-[clamp(1.5rem,5dvh,3.5rem)]">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded bg-white p-1"><Image src="/img/ailo-logo.png" alt="AILO" width={32} height={32} priority className="h-8 w-8" /></span>
-          <span className="leading-tight">
-            <span className="block text-base font-bold tracking-tight">e-Notulen AILO</span>
-            <span className="hidden text-xs text-white/65 sm:block">Notulensi dan risalah rapat Telkom University</span>
-          </span>
+    <div className="min-h-dvh bg-slate-50 text-slate-700 md:grid md:grid-cols-[1.05fr_1fr]">
+      <aside className="panel-gelap flex flex-col px-5 py-3.5 md:sticky md:top-0 md:h-dvh md:min-h-[600px] md:px-[clamp(24px,4vw,56px)] md:pb-9 md:pt-7" aria-label="Tentang e-Notulen">
+        <Link href="/" className="flex min-h-11 items-center gap-3 self-start text-[15px] font-semibold text-white" aria-label="e-Notulen AILO, kembali ke beranda">
+          <span className="grid h-10 w-10 place-items-center rounded-md bg-white"><Image src="/img/ailo-logo.png" alt="" width={30} height={30} priority className="h-[30px] w-[30px]" /></span>
+          e-Notulen
         </Link>
-        <div className="hidden lg:block">
-          <h2 className="max-w-md text-[clamp(1.5rem,2.6vw,2.25rem)] font-bold leading-tight tracking-tight">Satu rapat, satu paket bukti yang rapi dan bisa diaudit.</h2>
-          <ul className="mt-[clamp(1.25rem,4dvh,2.5rem)] space-y-[clamp(0.9rem,3dvh,1.5rem)]">
-            {POIN.map((p) => (
-              <li key={p.judul} className="flex gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-white/10"><Ikon nama={p.ikon} size={20} /></span>
-                <span>
-                  <span className="block text-sm font-semibold">{p.judul}</span>
-                  <span className="block text-sm text-white/65">{p.isi}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="hidden text-xs text-white/45 lg:block">CoE AILO, Telkom University</p>
+        <div className="hidden min-h-0 flex-1 flex-col md:flex" aria-hidden><ArtMasuk /></div>
+        <h2 className="hidden text-balance text-[clamp(22px,2.5vw,34px)] font-bold leading-tight text-white md:block">Satu rapat, satu paket bukti yang rapi dan bisa diaudit</h2>
+        <p className="mt-2 hidden text-[15px] md:block">Presensi, risalah, dan tindak lanjut RTM tersimpan bersama.</p>
       </aside>
-
-      <main className="flex items-start justify-center px-5 sm:items-center py-[clamp(1.25rem,4dvh,3rem)] sm:px-8">
-        <div className="w-full max-w-[34rem]">
-          {kembali && (
-            <Link href={kembali.href} className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-ailo">
-              <Ikon nama="kembali" size={16} />{kembali.label}
-            </Link>
-          )}
-          <h1 className="text-[clamp(1.35rem,2.2vw,1.75rem)] font-bold tracking-tight text-slate-900">{judul}</h1>
-          {sub && <p className="mt-1 text-sm text-slate-500">{sub}</p>}
-          <div className="mt-[clamp(1rem,3dvh,1.75rem)]">{children}</div>
+      <main className="flex justify-center px-5 py-6 md:items-center md:px-[clamp(20px,4vw,56px)] md:py-9">
+        <div className={`w-full max-w-[480px] ${lebar ? "md:max-w-[540px]" : "md:max-w-[410px]"}`}>
+          <Link href={kembali.href} className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-link hover:underline"><Ikon nama="kembali" size={20} />{kembali.label}</Link>
+          <h1 className="text-[27px] font-bold leading-tight text-slate-900 md:text-[30px]">{judul}</h1>
+          {sub && <p className="mb-5 mt-1.5 text-[15px]">{sub}</p>}
+          {children}
         </div>
       </main>
     </div>

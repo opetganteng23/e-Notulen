@@ -1,7 +1,7 @@
 import {
   House, FileText, Plus, ClipboardCheck, Star, Archive, UserPlus, SlidersHorizontal, ScanLine, CircleUser, LogOut, ChevronLeft, Check, X, Menu, Clock,
   MapPin, Camera, Download, TriangleAlert, Lock, PenLine, Users, QrCode, History, FolderOpen, ChevronRight, Save, Trash2, ChevronUp, ChevronDown as ChevronBawah,
-  Search, Filter, Pencil, Eye, EyeOff, Info, Printer, Share2, ListChecks, CalendarDays, Video, Link2, FileDown,
+  Search, Filter, Pencil, Eye, EyeOff, Info, Printer, Share2, ListChecks, CalendarDays, Video, Link2, FileDown, Bell, MessageSquare, ShieldCheck, Paperclip, Copy, DoorOpen, Building2, Handshake,
   type LucideProps,
 } from "lucide-react";
 import type { ComponentType } from "react";
@@ -53,6 +53,14 @@ const IKON = {
   video: Video,
   tautan: Link2,
   berkas: FileDown,
+  lonceng: Bell,
+  pesan: MessageSquare,
+  aman: ShieldCheck,
+  lampiran: Paperclip,
+  salin: Copy,
+  ruang: DoorOpen,
+  gedung: Building2,
+  mitra: Handshake,
 } as const satisfies Record<string, ComponentType<LucideProps>>;
 
 export type NamaIkon = keyof typeof IKON;

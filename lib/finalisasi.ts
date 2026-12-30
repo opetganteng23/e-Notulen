@@ -46,7 +46,7 @@ async function tahap<T>(nama: string, fn: () => Promise<T>): Promise<T> {
     if (e instanceof HttpError) throw e;
     console.error(`[finalisasi] Gagal pada tahap "${nama}":`, e);
     const pesan = e instanceof Error ? e.message.split("\n")[0].slice(0, 200) : String(e);
-    throw new HttpError(500, `PDF risalah gagal dibuat (tahap: ${nama}). Status tetap Review dan nomor dokumen tidak terbuang; coba lagi atau hubungi admin. Rincian: ${pesan}`);
+    throw new HttpError(500, `PDF risalah gagal dibuat (tahap: ${nama}). Status tetap Ditinjau dan nomor dokumen tidak terbuang; coba lagi atau hubungi admin. Rincian: ${pesan}`);
   }
 }
 

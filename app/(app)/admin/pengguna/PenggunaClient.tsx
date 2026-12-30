@@ -1,8 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Alert, Badge, Button, cx } from "@/components/ui";
-import { Ikon } from "@/components/icons";
+import { Alert, Avatar, Badge, Button, Card, PageHeader, cx } from "@/components/ui";
+import { Ikon, type NamaIkon } from "@/components/icons";
 import { ROLES, labelPeran } from "@/lib/klasifikasi";
 import { api } from "@/lib/api-client";
 
@@ -11,11 +11,6 @@ type Status = "aktif" | "menunggu" | "nonaktif";
 const kosong: U = { id: "", nama: "", email: "", nip: "", jabatan: "", roles: [], aktif: true };
 
 const statusOf = (x: U): Status => (x.menunggu ? "menunggu" : x.aktif ? "aktif" : "nonaktif");
-const STATUS: Record<Status, { l: string; tone: "green" | "amber" | "slate" }> = {
-  aktif: { l: "Aktif", tone: "green" },
-  menunggu: { l: "Menunggu persetujuan", tone: "amber" },
-  nonaktif: { l: "Nonaktif", tone: "slate" },
-};
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Dialog modal bawaan peramban: fokus terkunci di dalam, Esc menutup. */
@@ -33,14 +28,14 @@ function Dialog({ judul, onTutup, children, lebar = "max-w-2xl" }: { judul: Reac
         onTutup();
       }}
       onClick={(e) => e.target === ref.current && onTutup()}
-      className={cx("m-auto w-[calc(100%-1.5rem)] rounded-md border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-900/50", lebar)}
+      className={cx("m-auto w-[calc(100%-1.5rem)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-900/50", lebar)}
       aria-labelledby="judul-dialog"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
-        <h2 id="judul-dialog" className="text-base font-semibold text-slate-900">{judul}</h2>
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-2 sm:px-5">
+        <h2 id="judul-dialog" className="text-[17px] font-bold text-slate-900">{judul}</h2>
         <button type="button" onClick={onTutup} className="flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100" aria-label="Tutup"><Ikon nama="tutup" size={20} /></button>
       </div>
-      <div className="max-h-[calc(100dvh-8rem)] overflow-y-auto p-4">{children}</div>
+      <div className="max-h-[calc(100dvh-8rem)] overflow-y-auto p-4 sm:p-5">{children}</div>
     </dialog>
   );
 }
@@ -48,7 +43,7 @@ function Dialog({ judul, onTutup, children, lebar = "max-w-2xl" }: { judul: Reac
 function Kolom({ label, error, hint, children, className, htmlFor }: { label: ReactNode; error?: string; hint?: ReactNode; children: ReactNode; className?: string; htmlFor: string }) {
   return (
     <div className={className}>
-      <label htmlFor={htmlFor} className="mb-1 block text-sm font-medium text-slate-700">{label}</label>
+      <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-semibold text-slate-900">{label}</label>
       {children}
       {error && <p id={`${htmlFor}-galat`} role="alert" className="mt-1 flex items-center gap-1 text-xs font-medium text-red-700"><Ikon nama="peringatan" size={14} />{error}</p>}
       {hint && !error && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
@@ -56,7 +51,7 @@ function Kolom({ label, error, hint, children, className, htmlFor }: { label: Re
   );
 }
 
-function FormPengguna({ awal, mode, saya, onSelesai, onBatal }: { awal: U; mode: "baru" | "ubah" | "setujui"; saya: string; onSelesai: () => void; onBatal: () => void }) {
+function FormPengguna({ awal, mode, saya, onSelesai, onBatal, onStatus }: { onStatus?: () => void; awal: U; mode: "baru" | "ubah" | "setujui"; saya: string; onSelesai: () => void; onBatal: () => void }) {
   const [v, setV] = useState<U>(awal);
   const [pw, setPw] = useState("");
   const [galat, setGalat] = useState<Record<string, string>>({});
@@ -134,7 +129,7 @@ function FormPengguna({ awal, mode, saya, onSelesai, onBatal }: { awal: U; mode:
         <input id="pg-password" type="password" className="field-input sm:max-w-sm" value={pw} onChange={(e) => { setPw(e.target.value); setGalat((g) => ({ ...g, password: "" })); }} autoComplete="new-password" {...inv("password")} />
       </Kolom>
       <fieldset className="sm:col-span-2" aria-describedby={galat.roles ? "pg-roles-galat" : undefined}>
-        <legend className="mb-1 block text-sm font-medium text-slate-700">Peran</legend>
+        <legend className="mb-1.5 block text-[13px] font-semibold text-slate-900">Peran</legend>
         <div id="pg-roles" tabIndex={-1} className="flex flex-wrap gap-x-5 gap-y-1 outline-none">
           {ROLES.map((r) => {
             // Auditor membuka data lintas unit: hanya diatur pengelola sistem, admin unit tidak bisa memberi atau mencabut
@@ -156,6 +151,7 @@ function FormPengguna({ awal, mode, saya, onSelesai, onBatal }: { awal: U; mode:
         </p>
       </fieldset>
       <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:col-span-2 sm:flex-row sm:justify-end">
+        {onStatus && <Button type="button" variant="danger" className="sm:mr-auto" onClick={onStatus} disabled={busy}>Nonaktifkan akun</Button>}
         <Button type="button" variant="secondary" onClick={onBatal} disabled={busy}>Batal</Button>
         <Button type="submit" disabled={busy}>
           <Ikon nama={mode === "setujui" ? "centang" : "simpan"} size={18} />
@@ -168,6 +164,50 @@ function FormPengguna({ awal, mode, saya, onSelesai, onBatal }: { awal: U; mode:
 
 type Dlg = { jenis: "form"; mode: "baru" | "ubah" | "setujui"; u: U } | { jenis: "status"; u: U } | null;
 
+const PERAN: Record<string, { ikon: NamaIkon; t: string }> = {
+  admin: { ikon: "atur", t: "Mengatur akun dan pengaturan unit" },
+  notulis: { ikon: "ubah", t: "Membuka rapat dan menulis notulensi" },
+  penyetuju: { ikon: "tanda", t: "Meninjau dan menandatangani risalah" },
+  pic: { ikon: "tugas", t: "Mengerjakan dan melaporkan tindak lanjut" },
+  auditor: { ikon: "arsip", t: "Melihat paket audit lintas unit" },
+};
+
+/** Satu pendaftar: pilih peran lalu setujui, tanpa membuka dialog. */
+function Pendaftar({ x, onSelesai, onUbah }: { x: U; onSelesai: (pesan: string) => void; onUbah: () => void }) {
+  const [roles, setRoles] = useState<string[]>(x.roles);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  async function setujui() {
+    setBusy(true);
+    setErr("");
+    try {
+      await api(`/api/users/${x.id}`, { method: "PATCH", json: { nama: x.nama, email: x.email, nip: x.nip, jabatan: x.jabatan, roles, aktif: true } });
+      onSelesai(`${x.nama} disetujui dan aktif.`);
+    } catch (e) {
+      setErr((e as Error).message);
+      setBusy(false);
+    }
+  }
+  return (
+    <li className="flex flex-col gap-3 py-3.5 first:pt-0 last:pb-0 xl:flex-row xl:items-center">
+      <div className="flex min-w-0 flex-1 items-center gap-3.5">
+        <Avatar nama={x.nama} className="bg-white!" />
+        <div className="min-w-0 text-[13px] text-slate-700"><b className="block break-words text-sm font-semibold text-slate-900">{x.nama}</b><span className="break-words">{[x.email, x.jabatan, x.nip && `NIP ${x.nip}`].filter(Boolean).join(" · ")}</span>{err && <p role="alert" className="font-medium text-red-700">{err}</p>}</div>
+      </div>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Peran untuk ${x.nama}`}>
+        {ROLES.filter((r) => r !== "auditor").map((r) => {
+          const pilih = roles.includes(r);
+          return <button key={r} type="button" aria-pressed={pilih} onClick={() => setRoles(pilih ? roles.filter((y) => y !== r) : [...roles, r])} className={cx("min-h-10 rounded-full border px-3 text-[13px] font-medium", pilih ? "border-brand bg-brand text-white" : "border-[#c9a27f] bg-white hover:bg-slate-50")}>{labelPeran(r)}</button>;
+        })}
+      </div>
+      <div className="flex gap-2">
+        <Button variant="ghost" onClick={onUbah} disabled={busy}>Ubah data</Button>
+        <Button variant="secondary" className="flex-1 whitespace-nowrap xl:min-w-36" onClick={setujui} disabled={busy || !roles.length}>{busy ? "Menyimpan..." : roles.length ? "Setujui" : "Pilih peran dulu"}</Button>
+      </div>
+    </li>
+  );
+}
+
 export function PenggunaClient({ list, saya, unit }: { list: U[]; saya: string; unit: string }) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -178,16 +218,17 @@ export function PenggunaClient({ list, saya, unit }: { list: U[]; saya: string; 
   const [err, setErr] = useState("");
   const [info, setInfo] = useState("");
 
-  const jumlah = useMemo(() => ({ total: list.length, aktif: list.filter((x) => statusOf(x) === "aktif").length, menunggu: list.filter((x) => x.menunggu).length, nonaktif: list.filter((x) => statusOf(x) === "nonaktif").length }), [list]);
+  const pendaftar = useMemo(() => list.filter((x) => x.menunggu), [list]);
+  const akun = useMemo(() => list.filter((x) => !x.menunggu), [list]);
+  const nAktif = akun.filter((x) => x.aktif).length;
   const rows = useMemo(() => {
     const k = q.trim().toLowerCase();
-    const urut = { menunggu: 0, aktif: 1, nonaktif: 2 } as const;
-    return list
+    return akun
       .filter((x) => !k || [x.nama, x.email, x.nip].some((s) => s.toLowerCase().includes(k)))
       .filter((x) => !fPeran || x.roles.includes(fPeran))
       .filter((x) => !fStatus || statusOf(x) === fStatus)
-      .sort((a, b) => urut[statusOf(a)] - urut[statusOf(b)] || a.nama.localeCompare(b.nama, "id"));
-  }, [list, q, fPeran, fStatus]);
+      .sort((a, b) => Number(b.aktif) - Number(a.aktif) || a.nama.localeCompare(b.nama, "id"));
+  }, [akun, q, fPeran, fStatus]);
 
   const selesai = (pesan: string) => {
     setDlg(null);
@@ -208,155 +249,58 @@ export function PenggunaClient({ list, saya, unit }: { list: U[]; saya: string; 
   }
 
   const aktifFilter = !!(q || fPeran || fStatus);
-  const peran = (x: U) => (x.roles.length ? <div className="flex flex-wrap gap-1">{x.roles.map((r) => <Badge key={r} tone={r === "admin" ? "blue" : "slate"}>{labelPeran(r)}</Badge>)}</div> : <span className="text-xs text-slate-500">Belum ada peran</span>);
-  const WARNA_STATUS = { green: "bg-emerald-100 text-emerald-800", amber: "bg-amber-100 text-amber-900", slate: "bg-slate-200 text-slate-700" } as const;
-  const status = (x: U) => <span className={cx("inline-block rounded-sm px-2 py-0.5 text-xs font-semibold leading-snug", WARNA_STATUS[STATUS[statusOf(x)].tone])}>{STATUS[statusOf(x)].l}</span>;
-  /** Aksi per pengguna; `sentuh` = ukuran target sentuh 44px untuk kartu HP. */
-  const aksi = (x: U, sentuh: boolean) => {
-    const c = cx("inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-semibold", sentuh ? "min-h-11 flex-1 border px-3" : "min-h-8 px-2");
-    const diri = x.id === saya;
-    return (
-      <>
-        {x.menunggu ? (
-          <button type="button" className={cx(c, sentuh ? "border-brand bg-brand text-white" : "text-brand hover:bg-brand-soft")} onClick={() => setDlg({ jenis: "form", mode: "setujui", u: { ...x, aktif: true } })}><Ikon nama="centang" size={16} />Setujui</button>
-        ) : (
-          <button type="button" className={cx(c, sentuh ? "border-slate-300 text-slate-800" : "text-brand hover:bg-brand-soft")} onClick={() => setDlg({ jenis: "form", mode: "ubah", u: x })}><Ikon nama="ubah" size={16} />Ubah</button>
-        )}
-        {!x.menunggu && !diri && (
-          <button type="button" className={cx(c, x.aktif ? (sentuh ? "border-red-300 text-red-700" : "text-red-700 hover:bg-red-50") : sentuh ? "border-emerald-300 text-emerald-800" : "text-emerald-800 hover:bg-emerald-50")} onClick={() => setDlg({ jenis: "status", u: x })}>
-            <Ikon nama={x.aktif ? "kunci" : "centang"} size={16} />{x.aktif ? "Nonaktifkan" : "Aktifkan"}
-          </button>
-        )}
-        {diri && !sentuh && <span className="px-2 text-xs text-slate-500">Akun Anda</span>}
-      </>
-    );
-  };
-
-  const stat = (n: number, l: string, f: string) => (
-    <button type="button" onClick={() => setFStatus(fStatus === f ? "" : f)} aria-pressed={fStatus === f} className={cx("rounded-md border bg-white p-3 text-left transition hover:border-brand md:p-4", fStatus === f && f ? "border-brand ring-2 ring-brand/20" : "border-slate-200")}>
-      <div className="text-3xl font-bold tracking-tight text-brand">{n}</div>
-      <div className="mt-0.5 whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-slate-500">{l}</div>
-    </button>
-  );
 
   return (
-    <div className="@container space-y-4">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3" aria-label="Ringkasan pengguna">
-        {stat(jumlah.total, "Total", "")}
-        {stat(jumlah.aktif, "Aktif", "aktif")}
-        {stat(jumlah.menunggu, "Menunggu", "menunggu")}
-        {stat(jumlah.nonaktif, "Nonaktif", "nonaktif")}
-      </div>
-
-      {jumlah.menunggu > 0 && (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          <span className="flex items-start gap-2"><Ikon nama="peringatan" size={18} className="mt-0.5 shrink-0" /><span><b>{jumlah.menunggu}</b> pendaftar menunggu persetujuan dan tampil paling atas.</span></span>
-          {fStatus !== "menunggu" && <button type="button" className="min-h-11 rounded-md px-2 font-semibold underline sm:min-h-8" onClick={() => setFStatus("menunggu")}>Tampilkan saja</button>}
-        </div>
-      )}
-      {info && <Alert tone="success">{info}</Alert>}
+    <div className="space-y-4">
+      <PageHeader title="Pengguna" subtitle={`${nAktif} akun aktif${akun.length > nAktif ? `, ${akun.length - nAktif} nonaktif` : ""} di ${unit}`} actions={<Button className="w-full sm:w-auto" onClick={() => { setInfo(""); setDlg({ jenis: "form", mode: "baru", u: { ...kosong } }); }}><Ikon nama="tambah" size={18} />Tambah pengguna</Button>} />
+      {info && <div role="status"><Alert tone="success">{info}</Alert></div>}
       {err && <Alert tone="error">{err}</Alert>}
 
-      <section className="rounded-md border border-slate-200 bg-white">
-        <div className="grid gap-3 border-b border-slate-200 p-3 @min-[52rem]:grid-cols-[minmax(0,1fr)_11rem_13rem_auto] @min-[52rem]:items-end sm:p-4">
-          <div>
-            <label htmlFor="cari-pengguna" className="mb-1 block text-xs font-medium text-slate-600">Cari</label>
-            <div className="relative">
-              <Ikon nama="cari" size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input id="cari-pengguna" type="search" className="field-input" style={{ paddingLeft: "2.5rem" }} placeholder="Nama, email, atau NIP" value={q} onChange={(e) => setQ(e.target.value)} />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3 @min-[52rem]:contents">
-            <div>
-              <label htmlFor="f-peran" className="mb-1 block text-xs font-medium text-slate-600">Peran</label>
-              <select id="f-peran" className="field-input" value={fPeran} onChange={(e) => setFPeran(e.target.value)}>
-                <option value="">Semua peran</option>
-                {ROLES.map((r) => <option key={r} value={r}>{labelPeran(r)}</option>)}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="f-status" className="mb-1 block text-xs font-medium text-slate-600">Status</label>
-              <select id="f-status" className="field-input" value={fStatus} onChange={(e) => setFStatus(e.target.value)}>
-                <option value="">Semua status</option>
-                {(Object.keys(STATUS) as Status[]).map((s) => <option key={s} value={s}>{STATUS[s].l}</option>)}
-              </select>
-            </div>
-          </div>
-          <Button onClick={() => { setInfo(""); setDlg({ jenis: "form", mode: "baru", u: { ...kosong } }); }} className="whitespace-nowrap"><Ikon nama="tambah" size={18} />Tambah pengguna</Button>
-        </div>
+      {pendaftar.length > 0 && (
+        <Card krem title={`${pendaftar.length} pendaftar menunggu`} sub="Pilih perannya, lalu setujui. Boleh lebih dari satu.">
+          <ul className="divide-y divide-[#eed3b8]">{pendaftar.map((x) => <Pendaftar key={x.id} x={x} onSelesai={selesai} onUbah={() => setDlg({ jenis: "form", mode: "setujui", u: { ...x, aktif: true } })} />)}</ul>
+        </Card>
+      )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs text-slate-500 sm:px-4">
-          <span aria-live="polite">Menampilkan {rows.length} dari {list.length} pengguna · Unit {unit}</span>
-          {aktifFilter && <button type="button" className="min-h-11 rounded-md px-2 font-semibold text-brand hover:bg-brand-soft sm:min-h-8" onClick={() => { setQ(""); setFPeran(""); setFStatus(""); }}>Hapus filter</button>}
-        </div>
-
-        {rows.length === 0 ? (
-          <p className="border-t border-slate-200 px-4 py-10 text-center text-sm text-slate-500">{aktifFilter ? "Tidak ada pengguna yang cocok dengan pencarian atau filter." : "Belum ada pengguna."}</p>
-        ) : (
-          <>
-            {/* Ruang lebar: tabel dengan kolom proporsional, tanpa scroll horizontal */}
-            <div className="hidden overflow-clip border-t border-slate-200 @min-[52rem]:block">
-              <table className="w-full table-fixed border-collapse text-sm">
-                <colgroup>
-                  <col style={{ width: "20%" }} />
-                  <col style={{ width: "19%" }} />
-                  <col style={{ width: "9%" }} />
-                  <col style={{ width: "11%" }} />
-                  <col style={{ width: "15%" }} />
-                  <col style={{ width: "13%" }} />
-                  <col style={{ width: "12%" }} />
-                </colgroup>
-                <thead>
-                  <tr>
-                    {["Nama", "Email", "NIP/ID", "Unit", "Peran", "Status"].map((h) => (
-                      <th key={h} scope="col" className="sticky top-0 z-10 bg-slate-100 px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-600 shadow-[inset_0_-1px_0_var(--color-slate-300)]">{h}</th>
-                    ))}
-                    <th scope="col" className="sticky top-0 z-10 bg-slate-100 px-3 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-600 shadow-[inset_0_-1px_0_var(--color-slate-300)]">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((x) => (
-                    <tr key={x.id} className={cx("border-b border-slate-200 align-top last:border-b-0 hover:bg-brand-soft/60", x.menunggu ? "bg-amber-50/70 shadow-[inset_3px_0_0_var(--color-amber-500)]" : "even:bg-slate-50/70")}>
-                      <td className="px-3 py-3">
-                        <div className="break-words font-medium text-slate-900">{x.nama}{x.id === saya && <span className="ml-1.5 text-xs font-normal text-slate-500">(Anda)</span>}</div>
-                        {x.jabatan && <div className="mt-0.5 break-words text-xs text-slate-500">{x.jabatan}</div>}
-                      </td>
-                      <td className="break-words px-3 py-3 text-slate-700">{x.email}</td>
-                      <td className="break-words px-3 py-3 text-slate-700">{x.nip || <span className="text-slate-400">-</span>}</td>
-                      <td className="break-words px-3 py-3 text-slate-700">{unit}</td>
-                      <td className="px-3 py-3">{peran(x)}</td>
-                      <td className="px-3 py-3">{status(x)}</td>
-                      <td className="px-2 py-2 text-right"><div className="flex flex-col items-end gap-0.5">{aksi(x, false)}</div></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Ruang sempit: satu kartu per pengguna */}
-            <ul className="space-y-3 border-t border-slate-200 p-3 @min-[52rem]:hidden">
-              {rows.map((x) => (
-                <li key={x.id} className={cx("rounded-md border bg-white p-3", x.menunggu ? "border-amber-300 bg-amber-50/60" : "border-slate-200")}>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="break-words font-semibold text-slate-900">{x.nama}{x.id === saya && <span className="ml-1.5 text-xs font-normal text-slate-500">(Anda)</span>}</div>
-                      {x.jabatan && <div className="text-xs text-slate-500">{x.jabatan}</div>}
-                    </div>
-                    {status(x)}
-                  </div>
-                  <dl className="mt-2 grid grid-cols-[4.5rem_1fr] gap-x-2 gap-y-1 text-sm">
-                    <dt className="text-slate-500">Email</dt><dd className="break-all text-slate-800">{x.email}</dd>
-                    <dt className="text-slate-500">NIP/ID</dt><dd className="text-slate-800">{x.nip || "-"}</dd>
-                    <dt className="text-slate-500">Unit</dt><dd className="text-slate-800">{unit}</dd>
-                    <dt className="text-slate-500">Peran</dt><dd>{peran(x)}</dd>
-                  </dl>
-                  <div className="mt-3 flex gap-2">{aksi(x, true)}</div>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+      <section className="panel-gelap grid grid-cols-2 gap-1 rounded-2xl p-2.5 lg:grid-cols-5" aria-label="Saring menurut peran">
+        {ROLES.map((r) => (
+          <button key={r} type="button" aria-pressed={fPeran === r} onClick={() => setFPeran(fPeran === r ? "" : r)} className={cx("rounded-xl p-2.5 text-left", fPeran === r ? "bg-white/15 ring-1 ring-white/50" : "hover:bg-white/10")}>
+            <span className="flex items-center gap-2.5 text-[15px] font-semibold text-white"><span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-lg bg-aksen-pucat text-aksen-tinta"><Ikon nama={PERAN[r]?.ikon ?? "akun"} size={19} /></span><span className="flex-1">{labelPeran(r)}</span><b>{akun.filter((x) => x.aktif && x.roles.includes(r)).length}</b></span>
+            <span className="mt-1.5 hidden text-[13px] leading-snug sm:block">{PERAN[r]?.t}</span>
+          </button>
+        ))}
       </section>
+
+      <Card>
+        <div className="mb-2 flex flex-col gap-2.5 md:flex-row">
+          <div className="relative flex-1">
+            <Ikon nama="cari" size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <input id="cari-pengguna" type="search" aria-label="Cari pengguna" className="field-input" style={{ paddingLeft: "2.6rem" }} placeholder="Cari nama, email, atau NIP" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          <div className="flex rounded-lg border border-field p-[3px]" role="group" aria-label="Status akun">
+            {([["", "Semua"], ["aktif", "Aktif"], ["nonaktif", "Nonaktif"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={fStatus === k} onClick={() => setFStatus(k)} className={cx("min-h-10 flex-1 rounded-[9px] px-3.5 text-sm font-semibold", fStatus === k ? "bg-brand text-white" : "hover:bg-slate-100")}>{l}</button>)}
+          </div>
+        </div>
+        {aktifFilter && <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-slate-500"><span aria-live="polite">{rows.length} dari {akun.length} akun{fPeran && `, peran ${labelPeran(fPeran)}`}</span><button type="button" className="tautan min-h-11" onClick={() => { setQ(""); setFPeran(""); setFStatus(""); }}>Hapus saringan</button></div>}
+        {rows.length === 0 ? (
+          <p className="py-10 text-center text-sm text-slate-500">{aktifFilter ? "Tidak ada pengguna yang cocok." : "Belum ada pengguna."}</p>
+        ) : (
+          <ul className="divide-y divide-slate-200">
+            {rows.map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 py-3 lg:flex-nowrap">
+                <Avatar nama={x.nama} redup={!x.aktif} />
+                <div className="min-w-0 flex-1 text-[13px] text-slate-500">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm"><b className="break-words font-semibold text-slate-900">{x.nama}</b>{x.id === saya && <span>(Anda)</span>}{!x.aktif && <Badge>Nonaktif</Badge>}</div>
+                  <span className="[overflow-wrap:anywhere]">{[x.email, x.jabatan, x.nip && `NIP ${x.nip}`].filter(Boolean).join(" · ")}</span>
+                </div>
+                <div className="order-last flex w-full flex-wrap gap-1.5 pl-[54px] lg:order-none lg:w-60 lg:pl-0">{x.roles.length ? x.roles.map((r) => <Badge key={r} tone={r === "admin" ? "orange" : "slate"}>{labelPeran(r)}</Badge>) : <span className="text-xs text-slate-500">Belum ada peran</span>}</div>
+                {x.aktif ? <Button variant="secondary" className="sm:min-w-28" aria-label={`Ubah ${x.nama}`} onClick={() => setDlg({ jenis: "form", mode: "ubah", u: x })}>Ubah</Button> : <Button variant="secondary" className="sm:min-w-28" aria-label={`Aktifkan ${x.nama}`} onClick={() => setDlg({ jenis: "status", u: x })}>Aktifkan</Button>}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="border-t border-slate-200 pt-3 text-[13px] text-slate-500">Peserta rapat tidak perlu akun. Mereka cukup mengisi presensi.</p>
+      </Card>
 
       {dlg?.jenis === "form" && (
         <Dialog judul={dlg.mode === "baru" ? "Tambah pengguna" : dlg.mode === "setujui" ? `Setujui pendaftar: ${dlg.u.nama}` : `Ubah pengguna: ${dlg.u.nama}`} onTutup={() => setDlg(null)}>
@@ -366,6 +310,7 @@ export function PenggunaClient({ list, saya, unit }: { list: U[]; saya: string; 
             mode={dlg.mode}
             saya={saya}
             onBatal={() => setDlg(null)}
+            onStatus={dlg.mode === "ubah" && dlg.u.id !== saya ? () => setDlg({ jenis: "status", u: dlg.u }) : undefined}
             onSelesai={() => selesai(dlg.mode === "baru" ? "Pengguna baru ditambahkan." : dlg.mode === "setujui" ? `${dlg.u.nama} disetujui dan aktif.` : "Perubahan disimpan.")}
           />
         </Dialog>

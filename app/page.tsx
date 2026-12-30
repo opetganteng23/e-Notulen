@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { getUser } from "@/lib/auth";
-import { LandingNav } from "@/components/landing/LandingNav";
+import { LandingNav, Merek } from "@/components/landing/LandingNav";
 import { VerifyForm } from "@/components/landing/VerifyForm";
-
+import { QrSymbol } from "@/components/ilustrasi";
+import "./landing.css";
 
 export const metadata: Metadata = {
   title: { absolute: "e-Notulen AILO | Notulensi Rapat Tinjauan Manajemen Digital" },
@@ -12,337 +12,125 @@ export const metadata: Metadata = {
     "e-Notulen AILO: kelola Rapat Tinjauan Manajemen dari presensi QR, pencatatan notulensi, risalah PDF, hingga pemantauan tindak lanjut dan jejak audit.",
 };
 
-/* ── Ikon (stroke, 24×24) ─────────────────────────────────────────────── */
-const I = {
-  calendar: <><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></>,
-  qr: <><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4" /></>,
-  note: <><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z" /></>,
-  list: <><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></>,
-  pdf: <><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="13" y2="17" /></>,
-  task: <><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" /></>,
-  audit: <><path d="M12 8v4l3 3" /><circle cx="12" cy="12" r="10" /></>,
-  sign: <><path d="M3 17c3-3 5-9 7-9s-1 9 2 9 3-4 5-4 2 3 4 3" /><line x1="3" y1="21" x2="21" y2="21" /></>,
-  users: <><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" /></>,
-  pin: <><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" /></>,
-  check: <polyline points="20 6 9 17 4 12" />,
-  arrow: <><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></>,
-};
-function Ico({ d, size = 22, w = 2, className }: { d: React.ReactNode; size?: number; w?: number; className?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
-      {d}
-    </svg>
-  );
-}
-
-const SHADOW = "shadow-[0_10px_30px_-12px_rgba(15,35,64,0.18),0_2px_6px_rgba(15,35,64,0.05)]";
-const STATUS_WARNA: Record<string, string> = {
-  Open: "bg-slate-100 text-slate-700",
-  "On Progress": "bg-amber-50 text-amber-700",
-  Selesai: "bg-green-50 text-green-700",
-};
-
-const FITUR = [
-  { icon: I.calendar, t: "Jadwal & Peserta", d: "Buat RTM per unit, tentukan waktu, tempat atau tautan Zoom, notulis, penyetuju, dan daftar peserta dalam satu formulir." },
-  { icon: I.qr, t: "Presensi QR", d: "Tampilkan QR di layar rapat. Peserta check-in dari ponsel tanpa akun, lengkap dengan waktu hadir dan paraf digital." },
-  { icon: I.note, t: "Notulensi per Materi RTM", d: "Notulis mencatat pembahasan mengikuti 13 materi RTM standar, dari tindak lanjut RTM sebelumnya hingga rekomendasi peningkatan." },
-  { icon: I.pdf, t: "Risalah PDF Otomatis", d: "Notulensi, daftar hadir, foto kegiatan, dan hasil survey disusun otomatis menjadi risalah berkop resmi yang siap disahkan." },
-  { icon: I.task, t: "Tindak Lanjut Terpantau", d: "Setiap keputusan menjadi butir tindak lanjut dengan PIC dan target. Butir yang belum selesai terbawa ke RTM berikutnya." },
-  { icon: I.audit, t: "Jejak Audit & Arsip", d: "Riwayat perubahan, revisi, dan pengesahan tercatat. Paket bukti rapat bisa diunduh sekaligus untuk kebutuhan audit mutu." },
-];
-
-const ALUR = [
-  { t: "Jadwalkan RTM", d: "Isi agenda, unit, waktu, notulis, dan peserta rapat." },
-  { t: "Presensi via QR", d: "Peserta memindai QR di ruang rapat atau dari layar Zoom." },
-  { t: "Catat notulensi", d: "Notulis mencatat pembahasan, keputusan, PIC, dan target." },
-  { t: "Sahkan & pantau", d: "Risalah disahkan penyetuju, lalu tindak lanjut dipantau hingga selesai." },
-];
-
-const TL_CONTOH = [
-  { no: 1, topik: "Pemutakhiran dokumen SOP layanan", pic: "Kabag Layanan", target: "15 Jan 2027", status: "On Progress" },
-  { no: 2, topik: "Tindak lanjut temuan audit internal", pic: "Koord. Mutu", target: "31 Des 2026", status: "Selesai" },
-  { no: 3, topik: "Penambahan SDM tim riset AI", pic: "Kepala Unit", target: "28 Feb 2027", status: "Open" },
-];
-
 export default async function Home() {
   const u = await getUser();
-  const masuk = u ? { href: "/dashboard", label: "Ke Dashboard" } : { href: "/login", label: "Masuk" };
+  const masuk = u ? { href: "/dashboard", label: "Ke dashboard" } : { href: "/login", label: "Masuk" };
   const tahun = new Date().getFullYear();
-
   return (
-    <div className={`lp-root min-h-dvh bg-cloud text-slate-600 antialiased`}>
-      <LandingNav masuk={masuk} />
+    <div className="lp-root" id="top">
+      <a className="skip" href="#konten">Lewati ke konten</a>
+      <LandingNav masuk={masuk} daftar={!u} />
+<main id="konten">
+<section className="hero dark">
+  <div className="wrap">
+    <div>
+      <p className="eyebrow">Rapat Tinjauan Manajemen (RTM)</p>
+      <h1>Catat rapat, sahkan risalah, dan kawal tindak lanjutnya.</h1>
+      <p className="lead">Satu tempat untuk presensi QR, notulensi, risalah PDF, dan pemantauan tindak lanjut RTM di CoE AILO Telkom University.</p>
+      <div className="cta"><Link className="btn btn-p" href={masuk.href}>{masuk.label}</Link>{!u && <Link className="btn btn-o" href="/register">Daftar akun staf</Link>}</div>
+      <a className="check" href="#verifikasi"><svg className="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></svg><span>Menerima risalah? <b>Cek keasliannya</b></span></a>
+    </div>
+    <div className="sheet" role="img" aria-label="Contoh tampilan rapat RTM Semester II 2026: 18 dari 20 peserta hadir, dengan satu keputusan beserta PIC dan targetnya.">
+      <div className="sheet-h"><div><strong>RTM Semester II 2026</strong><span className="s">8 Des 2026, 09.00 di R. Rapat CoE</span></div><span className="tag t-live">Berlangsung</span></div>
+      <div className="att"><div><span>Peserta hadir</span><b>18 dari 20</b></div><span className="meter"><i /></span></div>
+      <div className="dec"><small>Materi 5: Pencapaian sasaran mutu</small><p>Pemutakhiran dokumen SOP layanan</p><dl><div><dt>PIC</dt><dd>Kabag Layanan</dd></div><div><dt>Target</dt><dd>15 Jan 2027</dd></div></dl></div>
+    </div>
+  </div>
+</section>
 
-      <main>
-        {/* ── Hero ── */}
-        <section className="relative overflow-hidden pb-16 pt-10 sm:pt-14 lg:pb-24 lg:pt-20">
-          <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[720px] w-[720px] rounded-full bg-[radial-gradient(closest-side,rgba(26,58,107,0.08),transparent_70%)]" />
-          <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-ailo shadow-sm sm:text-[0.8rem]">
-                <span className="h-2 w-2 rounded-full bg-green-600 shadow-[0_0_0_3px_rgba(22,163,74,0.18)]" />
-                Notulensi Rapat Tinjauan Manajemen
-              </span>
-              <h1 className="mt-5 mb-4 text-[2rem] font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-[3.2rem]">
-                Catat rapat, sahkan risalah, dan{" "}
-                <span className="relative isolate whitespace-nowrap text-ailo">
-                  kawal
-                  <span aria-hidden className="absolute inset-x-0 bottom-[0.06em] -z-10 h-[0.28em] rounded bg-amber-400/40" />
-                </span>{" "}
-                tindak lanjutnya.
-              </h1>
-              <p className="max-w-xl text-base leading-relaxed sm:text-[1.08rem]">
-                e-Notulen AILO merapikan seluruh siklus RTM: presensi lewat QR, notulensi per materi RTM, risalah PDF otomatis, sampai pemantauan tindak lanjut. Tidak ada lagi daftar hadir kertas atau notulen yang tercecer.
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link href={masuk.href} className="lp-btn lp-btn-primary lp-btn-lg">
-                  {masuk.label}
-                  
-                </Link>
-                <a href="#fitur" className="lp-btn lp-btn-ghost lp-btn-lg">
-                  Lihat Fitur
-                </a>
-              </div>
-              <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2.5">
-                {["Presensi tanpa kertas", "Notulen langsung jadi risalah", "Tindak lanjut tidak terlupa"].map((x) => (
-                  <li key={x} className="flex items-center gap-1.5 text-sm text-slate-500">
-                    <Ico d={I.check} size={16} w={2.5} className="text-green-600" />
-                    {x}
-                  </li>
-                ))}
-              </ul>
-            </div>
+<section id="alur">
+  <QrSymbol />
+  <div className="wrap">
+    <h2>Empat langkah, dari jadwal sampai tindak lanjut</h2>
+    <ol className="steps">
+      <li><div className="stage"><svg viewBox="0 0 126 144" aria-hidden="true"><rect y="8" width="126" height="136" rx="12" fill="#fff"/><path d="M0 20a12 12 0 0 1 12-12h102a12 12 0 0 1 12 12v18H0z" fill="#ffc08f"/><rect x="30" width="6" height="18" rx="3" fill="#1e1206"/><rect x="90" width="6" height="18" rx="3" fill="#1e1206"/><text x="63" y="29" textAnchor="middle" fontSize="12" fontWeight="700" fill="#1e1206">Des 2026</text><rect x="16" y="52" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="36" y="52" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="56" y="52" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="76" y="52" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="96" y="52" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="16" y="72" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="36" y="72" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="56" y="72" width="14" height="14" rx="4" fill="#f37121"/><rect x="76" y="72" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="96" y="72" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="16" y="92" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="36" y="92" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="56" y="92" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="76" y="92" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="96" y="92" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="16" y="112" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="36" y="112" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="56" y="112" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="76" y="112" width="14" height="14" rx="4" fill="#f1eee8"/><rect x="96" y="112" width="14" height="14" rx="4" fill="#f1eee8"/><path d="M59 79l3 3 5-6" stroke="#1e1206" strokeWidth="2" fill="none" strokeLinecap="round"/></svg></div><div className="st"><h3>Jadwalkan RTM</h3><p>Unit, waktu, tempat atau tautan Zoom, notulis, dan peserta dalam satu formulir.</p></div></li>
+      <li><div className="stage"><svg viewBox="0 0 92 144" aria-hidden="true"><rect width="92" height="144" rx="16" fill="#12181b"/><rect x="5" y="5" width="82" height="134" rx="12" fill="#fff"/><rect x="34" y="10" width="24" height="5" rx="2.500" fill="#12181b"/><use href="#qr" x="19" y="30" width="54" height="54"/><path d="M13 36V24h12M67 24h12v12M79 78v12H67M25 90H13V78" fill="none" stroke="#f37121" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/><rect x="14" y="104" width="64" height="24" rx="8" fill="#d9efe2"/><path d="M22 116l3.500 3.500 6-7" stroke="#12573a" strokeWidth="2.200" fill="none" strokeLinecap="round" strokeLinejoin="round"/><text x="37" y="120" fontSize="11" fontWeight="700" fill="#12573a">Hadir</text></svg></div><div className="st"><h3>Presensi lewat QR</h3><p>Peserta check-in dari ponsel tanpa akun, lengkap dengan paraf digital.</p></div></li>
+      <li><div className="stage"><svg viewBox="0 0 146 144" aria-hidden="true"><rect y="4" width="124" height="136" rx="12" fill="#fff"/><text x="14" y="28" fontSize="12" fontWeight="700" fill="#12181b">Materi 5</text><rect x="14" y="40" width="94" height="5" rx="2.5" fill="#dfdad1"/><rect x="14" y="51" width="82" height="5" rx="2.5" fill="#dfdad1"/><rect x="14" y="62" width="58" height="5" rx="2.5" fill="#dfdad1"/><rect x="10" y="78" width="104" height="50" rx="9" fill="#fdeedd"/><text x="19" y="95" fontSize="11" fontWeight="700" fill="#8f3907">Keputusan</text><rect x="19" y="103" width="78" height="5" rx="2.5" fill="#ffc08f"/><rect x="19" y="114" width="46" height="5" rx="2.5" fill="#ffc08f"/><g transform="translate(86 123) rotate(-45)"><path d="M0 0l11-7h52a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H11z" fill="#f37121"/><path d="M0 0l11-7v14z" fill="#fff"/><path d="M0 0l4.500-2.800v5.600z" fill="#12181b"/></g></svg></div><div className="st"><h3>Catat notulensi</h3><p>Notulis mencatat pembahasan, keputusan, PIC, dan target.</p></div></li>
+      <li><div className="stage"><svg viewBox="0 0 134 144" aria-hidden="true"><rect width="108" height="144" rx="12" fill="#fff"/><text x="14" y="26" fontSize="12" fontWeight="700" fill="#12181b">Risalah</text><rect x="14" y="38" width="80" height="5" rx="2.5" fill="#dfdad1"/><rect x="14" y="49" width="70" height="5" rx="2.5" fill="#dfdad1"/><rect x="14" y="60" width="80" height="5" rx="2.5" fill="#dfdad1"/><rect x="14" y="71" width="44" height="5" rx="2.5" fill="#dfdad1"/><path d="M18 112c4-14 10-16 9-6s-6 12-2 8 8-14 11-10-3 10 2 7 7-8 10-5 5 4 14-1" fill="none" stroke="#006680" strokeWidth="2.400" strokeLinecap="round"/><path d="M14 124h54" stroke="#dfdad1" strokeWidth="2"/><circle cx="104" cy="104" r="28" fill="#f37121" stroke="#fff" strokeWidth="4"/><path d="M92 105l8 8 16-18" fill="none" stroke="#1e1206" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/></svg></div><div className="st"><h3>Sahkan dan pantau</h3><p>Risalah ditandatangani, lalu tindak lanjut dikawal hingga selesai.</p></div></li>
+    </ol>
+  </div>
+</section>
 
-            {/* Ilustrasi: ruang rapat digital */}
-            <div aria-hidden className="relative mx-auto w-full max-w-[460px] pb-[6.5rem] pt-[5.75rem] sm:pb-14 sm:pt-12 lg:max-w-none lg:pl-6">
-              <div className={`relative mx-auto w-[min(420px,92%)] rounded-xl border border-slate-200 bg-white ${SHADOW}`}>
-                <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
-                  <div className="min-w-0">
-                    <div className="text-[0.62rem] font-semibold uppercase tracking-wider text-ailo">Ruang Rapat</div>
-                    <div className="text-sm font-semibold leading-snug text-slate-900">RTM Semester II 2026</div>
-                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[0.66rem] text-slate-500">
-                      <span className="flex items-center gap-1"><Ico d={I.calendar} size={11} />8 Des 2026 · 09.00</span>
-                      <span className="flex items-center gap-1"><Ico d={I.pin} size={11} />R. Rapat CoE</span>
-                    </div>
-                  </div>
-                  <span className="shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-[0.62rem] font-semibold text-blue-800">● Berlangsung</span>
-                </div>
-                <div className="space-y-3 px-5 py-4">
-                  {[
-                    { k: "Materi 1 · Tindak lanjut RTM sebelumnya", w: [94, 72] },
-                    { k: "Materi 5 · Pencapaian sasaran mutu", w: [88, 80, 54] },
-                    { k: "Materi 7 · Hasil audit", w: [90, 64] },
-                  ].map((m, i) => (
-                    <div key={m.k} className={`rounded-lg border p-3 ${i === 1 ? "border-ailo/40 bg-ailo-50/60" : "border-slate-200"}`}>
-                      <div className="mb-2 flex items-center justify-between gap-2">
-                        <span className="truncate text-[0.68rem] font-semibold text-slate-800">{m.k}</span>
-                        {i === 1 && <span className="flex shrink-0 items-center gap-1 text-[0.6rem] text-ailo"><Ico d={I.note} size={10} />mengetik…</span>}
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        {m.w.map((w, j) => <span key={j} className="block h-1.5 rounded bg-slate-200/80" style={{ width: `${w}%` }} />)}
-                      </div>
-                      {i === 1 && (
-                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-dashed border-ailo/30 pt-2 text-[0.6rem]">
-                          <span className="font-semibold text-slate-700">Keputusan:</span>
-                          <span className="rounded bg-white px-1.5 py-0.5 text-slate-600 ring-1 ring-slate-200">PIC Koord. Mutu</span>
-                          <span className="rounded bg-white px-1.5 py-0.5 text-slate-600 ring-1 ring-slate-200">Target 31 Des</span>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-[0.66rem] text-slate-500">
-                  <span className="flex items-center gap-1.5"><Image src="/img/ailo-logo.png" alt="" width={16} height={16} className="h-4 w-4" />Notulis: Sekretariat CoE</span>
-                  <span className="flex items-center gap-1 font-medium text-ailo"><Ico d={I.pdf} size={12} />Susun risalah</span>
-                </div>
-              </div>
+<section id="fitur" className="sand">
+  <div className="wrap">
+    <h2>Rapat selesai, berkasnya ikut selesai</h2>
+    <ul className="bento">
+      <li className="b-pdf"><h3>Risalah PDF otomatis</h3><p>Notulensi, daftar hadir, foto, dan hasil survei langsung tersusun dalam risalah berkop, siap disahkan.</p><svg viewBox="0 0 320 262" role="img" aria-label="Contoh risalah berkop dengan daftar hadir, tanda tangan, dan QR verifikasi">
+<g transform="rotate(4 160 260)"><rect x="24" y="14" width="272" height="280" rx="10" fill="#fff" opacity=".22"/></g>
+<path d="M12 262V22a10 10 0 0 1 10-10h276a10 10 0 0 1 10 10v240z" fill="#fff"/>
+<rect x="30" y="28" width="24" height="24" rx="6" fill="#00495a"/><path d="M36 46V34h6v12h6V34" fill="none" stroke="#fff" strokeWidth="2.500"/>
+<text x="64" y="39" fontSize="12" fontWeight="700" fill="#12181b">Risalah Rapat Tinjauan Manajemen</text><text x="64" y="53" fontSize="11" fill="#5b6469">RTM Semester II 2026</text>
+<path d="M30 64h260" stroke="#f37121" strokeWidth="2.500"/>
+<rect x="30" y="78" width="246" height="5" rx="2.5" fill="#dfdad1"/><rect x="30" y="90" width="260" height="5" rx="2.5" fill="#dfdad1"/><rect x="30" y="102" width="232" height="5" rx="2.5" fill="#dfdad1"/><rect x="30" y="114" width="150" height="5" rx="2.5" fill="#dfdad1"/>
+<rect x="24" y="132" width="272" height="88" rx="9" fill="#fbf9f6"/><text x="32" y="150" fontSize="11" fontWeight="700" fill="#12181b">Daftar hadir</text><circle cx="38" cy="168" r="6" fill="#006680"/><rect x="52" y="165.5" width="110" height="5" rx="2.5" fill="#dfdad1"/><path d="M266 168l3.500 3.500 6-7" stroke="#12573a" strokeWidth="2.200" fill="none" strokeLinecap="round" strokeLinejoin="round"/><circle cx="38" cy="187" r="6" fill="#f37121"/><rect x="52" y="184.5" width="92" height="5" rx="2.5" fill="#dfdad1"/><path d="M266 187l3.500 3.500 6-7" stroke="#12573a" strokeWidth="2.200" fill="none" strokeLinecap="round" strokeLinejoin="round"/><circle cx="38" cy="206" r="6" fill="#00495a"/><rect x="52" y="203.5" width="124" height="5" rx="2.5" fill="#dfdad1"/><path d="M266 206l3.500 3.500 6-7" stroke="#12573a" strokeWidth="2.200" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+<path d="M38 252c4-14 10-16 9-6s-6 12-2 8 8-14 11-10-3 10 2 7 7-8 10-5 5 4 14-1" fill="none" stroke="#006680" strokeWidth="2.400" strokeLinecap="round"/><path d="M130 252c4-14 10-16 9-6s-6 12-2 8 8-14 11-10-3 10 2 7 7-8 10-5 5 4 14-1" fill="none" stroke="#006680" strokeWidth="2.400" strokeLinecap="round"/><use href="#qr" x="252" y="226" width="34" height="34"/>
+</svg></li>
+      <li className="b-mat"><h3>13 materi RTM, tidak ada yang terlewat</h3><p>Notulis mengikuti urutan materi, dari tindak lanjut rapat sebelumnya hingga rekomendasi peningkatan.</p><div className="mats" aria-hidden="true"><i className="d">1</i><i className="d">2</i><i className="d">3</i><i className="d">4</i><i className="n">5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i></div><div className="now" aria-hidden="true"><b>Materi 5: Pencapaian sasaran mutu</b><span>4 dari 13 selesai dibahas</span></div></li>
+      <li className="b-doc"><svg className="viz" viewBox="0 0 150 104" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Contoh riwayat: disusun, disahkan sebagai versi 1, direvisi menjadi versi 2"><path d="M12 16v72" stroke="#dfdad1" strokeWidth="3"/><circle cx="12" cy="16" r="7" fill="#fff" stroke="#00495a" strokeWidth="3"/><circle cx="12" cy="52" r="7" fill="#fff" stroke="#00495a" strokeWidth="3"/><circle cx="12" cy="88" r="9" fill="#f37121"/><g fontSize="13" fill="#3b4947"><text x="32" y="21">Disusun notulis</text><text x="32" y="57">Versi 1 disahkan</text><text x="32" y="93" fontWeight="700" fill="#12181b">Versi 2 berlaku</text></g></svg><div><h3>Jejak audit</h3><p>Perubahan, revisi, dan pengesahan tercatat.</p></div></li>
+      <li className="b-doc"><svg className="viz" viewBox="0 0 208 104" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Berkas risalah, daftar hadir, dan foto dalam satu paket unduhan"><g transform="translate(6 14) rotate(-9 30 80)"><path d="M0 8a8 8 0 0 1 8-8h34l18 18v54a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z" fill="#ffc08f"/><path d="M42 0v12a6 6 0 0 0 6 6h12z" fill="#fff" opacity=".45"/><text x="30" y="52" textAnchor="middle" fontSize="15" fontWeight="700" fill="#1e1206">Hadir</text></g><g transform="translate(54 14) rotate(0 30 80)"><path d="M0 8a8 8 0 0 1 8-8h34l18 18v54a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z" fill="#00495a"/><path d="M42 0v12a6 6 0 0 0 6 6h12z" fill="#fff" opacity=".45"/><text x="30" y="52" textAnchor="middle" fontSize="15" fontWeight="700" fill="#fff">PDF</text></g><g transform="translate(102 14) rotate(9 30 80)"><path d="M0 8a8 8 0 0 1 8-8h34l18 18v54a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z" fill="#cfe3e4"/><path d="M42 0v12a6 6 0 0 0 6 6h12z" fill="#fff" opacity=".45"/><text x="30" y="52" textAnchor="middle" fontSize="15" fontWeight="700" fill="#00495a">Foto</text></g><circle cx="184" cy="66" r="20" fill="#f37121"/><path d="M184 56v17M177 67l7 7 7-7" fill="none" stroke="#1e1206" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg><div><h3>Paket bukti rapat</h3><p>Unduh semua berkas sekaligus untuk audit mutu.</p></div></li>
+    </ul>
+  </div>
+</section>
 
-              <div className={`lp-float-rev absolute right-0 top-0 w-[176px] rounded-xl border border-slate-200 bg-white px-3.5 py-3 sm:w-[200px] ${SHADOW}`}>
-                <div className="mb-2 flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-1.5 font-semibold text-slate-900"><Ico d={I.qr} size={13} className="text-ailo" />Presensi</span>
-                  <span className="rounded-full bg-green-50 px-2 py-0.5 text-[0.64rem] font-semibold text-green-600">18/20</span>
-                </div>
-                <div className="mb-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100"><span className="block h-full w-[90%] rounded-full bg-ailo" /></div>
-                <div className="flex -space-x-1.5">
-                  {[["AS", "bg-ailo"], ["RP", "bg-teal-700"], ["DW", "bg-amber-500"], ["NH", "bg-slate-500"]].map(([a, c]) => (
-                    <span key={a} className={`flex h-6 w-6 items-center justify-center rounded-full text-[0.56rem] font-semibold text-white ring-2 ring-white ${c}`}>{a}</span>
-                  ))}
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-[0.56rem] font-semibold text-slate-600 ring-2 ring-white">+14</span>
-                </div>
-              </div>
+<section id="tindak-lanjut">
+  <div className="wrap">
+    <h2>Keputusan rapat tidak berhenti di notulen</h2>
+    <div className="carry" role="img" aria-label="Contoh: dari tiga butir tindak lanjut RTM Semester II 2026, satu selesai dan dua yang belum selesai terbawa otomatis ke Materi 1 RTM Semester I 2027.">
+      <div className="meet">
+        <div className="meet-h"><div><b>RTM Semester II 2026</b><span className="s">3 butir tindak lanjut</span></div><svg className="ring" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="#f1eee8" strokeWidth="7"/><circle cx="25" cy="25" r="20" fill="none" stroke="#12573a" strokeWidth="7" strokeLinecap="round" strokeDasharray="41.900 125.700" transform="rotate(-90 25 25)"/><text x="25" y="30" textAnchor="middle" fontSize="13" fontWeight="700" fill="#12181b">1/3</text></svg></div>
+        <div className="item"><span className="dot ok"><svg className="ic" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span><div><b>Tindak lanjut temuan audit internal</b><span className="s">Koord. Mutu, bukti terlampir</span></div><span className="tag t-done">Selesai</span></div>
+        <div className="item"><span className="dot go"><svg className="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><div><b>Pemutakhiran dokumen SOP layanan</b><span className="s">Kabag Layanan, 15 Jan 2027</span></div><span className="tag t-live">Berjalan</span></div>
+        <div className="item"><span className="dot "><svg className="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" strokeDasharray="3 4"/></svg></span><div><b>Penambahan SDM tim riset AI</b><span className="s">Kepala Unit, 28 Feb 2027</span></div><span className="tag t-new">Belum mulai</span></div>
+      </div>
+      <div className="link"><span><svg className="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>2 butir terbawa</div>
+      <div className="meet next">
+        <div className="meet-h"><div><b>RTM Semester I 2027</b><span className="s">Rapat berikutnya</span></div></div>
+        <div className="mat1">Materi 1: Tindak lanjut RTM sebelumnya</div>
+        <div className="item"><span className="dot go"><svg className="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><div><b>Pemutakhiran dokumen SOP layanan</b><span className="s">Kabag Layanan</span></div><span className="tag t-live">Terbawa</span></div>
+        <div className="item"><span className="dot "><svg className="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" strokeDasharray="3 4"/></svg></span><div><b>Penambahan SDM tim riset AI</b><span className="s">Kepala Unit</span></div><span className="tag t-live">Terbawa</span></div>
+        <div className="ghost"><i style={{ width: "46%" }} /><i style={{ width: "82%" }} /></div>
+      </div>
+    </div>
+    <ul className="pts">
+      <li><strong>PIC dan target jelas</strong>Setiap butir punya penanggung jawab dan tenggat waktu.</li>
+      <li><strong>Progres dengan bukti</strong>PIC memperbarui status dan melampirkan bukti penyelesaian.</li>
+      <li><strong>Terbawa otomatis</strong>Butir yang belum selesai muncul lagi di RTM berikutnya.</li>
+    </ul>
+  </div>
+</section>
 
-              <div className={`lp-float absolute bottom-0 left-0 w-[210px] rounded-xl border border-slate-200 bg-white px-3.5 py-3 sm:w-[232px] ${SHADOW}`}>
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-900"><Ico d={I.task} size={13} className="text-ailo" />Tindak lanjut</div>
-                {TL_CONTOH.slice(0, 2).map((t) => (
-                  <div key={t.no} className="mt-1.5 flex items-center gap-2">
-                    <span className="flex-1 truncate text-[0.66rem] text-slate-700">{t.topik}</span>
-                    <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[0.56rem] font-semibold ${STATUS_WARNA[t.status]}`}>{t.status}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+<section id="verifikasi" className="dark verify">
+  <div className="wrap">
+    <div className="two">
+      <div><p className="eyebrow" style={{ marginTop: "0" }}>Cek risalah</p><h2>Pastikan risalah yang Anda terima asli</h2><p>Masukkan kode verifikasi di kaki halaman risalah untuk memastikan dokumen itu resmi dan versi terbaru. Tidak perlu akun.</p></div>
+      <VerifyForm />
+    </div>
+    <div className="facts">
+      <div><h3>Ditandatangani elektronik</h3>Pembuat dan penyetuju menandatangani lewat tautan pribadi.</div>
+      <div><h3>Terkunci setelah sah</h3>Isi risalah yang sudah disahkan tidak bisa diubah.</div>
+      <div><h3>Revisi jadi versi baru</h3>Penerima selalu tahu versi mana yang berlaku.</div>
+    </div>
+  </div>
+</section>
 
-        {/* ── Strip ── */}
-        <section className="border-y border-slate-200 bg-white">
-          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
-            {[
-              ["Presensi QR", "Check-in dari ponsel peserta"],
-              ["13 Materi RTM", "Notulensi sesuai standar"],
-              ["Risalah PDF", "Tersusun otomatis & berkop"],
-              ["Tindak Lanjut", "PIC, target, dan status"],
-            ].map(([t, d], i) => (
-              <div
-                key={t}
-                className={`flex flex-col gap-0.5 border-slate-200 py-5 sm:py-6 ${i > 0 ? "border-t sm:border-t-0" : ""} ${i >= 2 ? "sm:border-t lg:border-t-0" : ""} ${i % 2 === 1 ? "sm:border-l sm:pl-5" : ""} ${i === 2 ? "lg:border-l lg:pl-5" : ""}`}
-              >
-                <strong className="text-[0.98rem] text-ailo">{t}</strong>
-                <span className="text-sm text-slate-500">{d}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* ── Fitur ── */}
-        <section id="fitur" className="scroll-mt-20 py-16 sm:py-24">
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <div className="mx-auto mb-12 max-w-2xl text-center">
-              <span className="mb-2.5 inline-block text-xs font-semibold uppercase tracking-[0.08em] text-amber-600">Fitur</span>
-              <h2 className="text-[1.6rem] font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">Satu tempat untuk seluruh siklus RTM</h2>
-              <p className="mt-3.5">Dari undangan rapat sampai butir tindak lanjut terakhir ditutup, semua tercatat rapi dan mudah ditelusuri.</p>
-            </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {FITUR.map((f) => (
-                <article key={f.t} className={`rounded-[14px] border border-slate-200 bg-white p-6 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(15,35,64,0.18)] sm:p-7`}>
-                  <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-[11px] bg-ailo-50 text-ailo"><Ico d={f.icon} /></span>
-                  <h3 className="mb-2 text-[1.05rem] font-semibold text-slate-900">{f.t}</h3>
-                  <p className="text-sm leading-relaxed">{f.d}</p>
-                </article>
-              ))}
-            </div>
-            <div className="mt-5 flex flex-col items-start gap-4 rounded-[14px] border border-dashed border-slate-300 bg-white/60 p-5 sm:flex-row sm:items-center sm:p-6">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] bg-amber-50 text-amber-600"><Ico d={I.sign} /></span>
-              <p className="text-sm leading-relaxed">
-                <strong className="font-semibold text-slate-900">Pengesahan risalah secara elektronik.</strong> Pembuat dan penyetuju menandatangani risalah lewat tautan pribadi. Risalah yang sudah sah terkunci, revisi menjadi versi baru, dan keasliannya bisa dicek lewat kode verifikasi.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Alur ── */}
-        <section id="alur" className="scroll-mt-20 border-y border-slate-200 bg-white py-16 sm:py-24">
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <div className="mx-auto mb-12 max-w-2xl text-center">
-              <span className="mb-2.5 inline-block text-xs font-semibold uppercase tracking-[0.08em] text-amber-600">Alur Kerja</span>
-              <h2 className="text-[1.6rem] font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">Empat langkah, dari undangan sampai tindak lanjut</h2>
-            </div>
-            <ol className="relative grid gap-9 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-              <span aria-hidden className="absolute left-[12%] right-[12%] top-[22px] hidden border-t-2 border-dashed border-slate-300 lg:block" />
-              {ALUR.map((a, i) => (
-                <li key={a.t} className="relative px-2 text-center">
-                  <span className="mx-auto mb-4 flex h-[46px] w-[46px] items-center justify-center rounded-full border-2 border-ailo bg-white font-bold text-ailo shadow-[0_0_0_6px_#fff]">{i + 1}</span>
-                  <h3 className="mb-1.5 font-semibold text-slate-900">{a.t}</h3>
-                  <p className="text-sm">{a.d}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* ── Tindak lanjut ── */}
-        <section id="tindak-lanjut" className="scroll-mt-20 py-16 sm:py-24">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
-            <div>
-              <span className="mb-2.5 inline-block text-xs font-semibold uppercase tracking-[0.08em] text-amber-600">Tindak Lanjut</span>
-              <h2 className="text-[1.6rem] font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">Keputusan rapat tidak berhenti di notulen</h2>
-              <p className="mb-6 mt-3.5">Setiap keputusan dicatat lengkap dengan rencana tindakan, PIC, dan target. PIC memperbarui progres sendiri, dan pimpinan melihat statusnya kapan saja.</p>
-              <ul className="flex flex-col gap-3.5">
-                {[
-                  ["PIC dan target jelas.", "Setiap butir punya penanggung jawab dan tenggat waktu."],
-                  ["Progres dengan bukti.", "PIC memperbarui status dan melampirkan bukti penyelesaian."],
-                  ["Terbawa ke RTM berikutnya.", "Butir yang belum selesai otomatis muncul di materi tindak lanjut RTM sebelumnya."],
-                  ["Siap diaudit.", "Risalah, daftar hadir, survey, dan riwayat tindak lanjut tersimpan dalam satu paket bukti."],
-                ].map(([b, t]) => (
-                  <li key={b} className="flex gap-3 text-[0.92rem]">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-50 text-green-600"><Ico d={I.check} size={11} w={3.5} /></span>
-                    <span><strong className="font-semibold text-slate-900">{b}</strong> {t}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className={`overflow-hidden rounded-[14px] border border-slate-200 bg-white ${SHADOW}`}>
-              <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
-                <div>
-                  <strong className="block text-sm text-slate-900">Tindak lanjut RTM Semester II</strong>
-                  <small className="text-xs text-slate-500">Contoh tampilan pemantauan</small>
-                </div>
-                <span className="rounded-full bg-ailo-50 px-2.5 py-1 text-xs font-semibold text-ailo">1/3 selesai</span>
-              </div>
-              <ul className="divide-y divide-slate-100">
-                {TL_CONTOH.map((t) => (
-                  <li key={t.no} className="flex items-start gap-3 px-5 py-3.5">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">{t.no}</span>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-sm font-medium text-slate-900">{t.topik}</div>
-                      <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-slate-500">
-                        <span className="flex items-center gap-1"><Ico d={I.users} size={12} />{t.pic}</span>
-                        <span className="flex items-center gap-1"><Ico d={I.calendar} size={12} />{t.target}</span>
-                      </div>
-                    </div>
-                    <span className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_WARNA[t.status]}`}>{t.status}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Verifikasi ── */}
-        <section id="verifikasi" className="scroll-mt-20 pb-16 sm:pb-24">
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <div className={`relative grid items-center gap-8 overflow-hidden rounded-[18px] border border-slate-200 bg-white p-6 sm:p-10 lg:grid-cols-2 lg:gap-10 lg:px-12 ${SHADOW}`}>
-              <span aria-hidden className="absolute inset-y-0 left-0 w-[5px] bg-ailo" />
-              <div>
-                <h2 className="mb-2.5 text-[1.4rem] font-bold leading-tight tracking-tight text-slate-900 sm:text-[1.8rem]">Menerima salinan risalah RTM?</h2>
-                <p className="text-[0.95rem]">Masukkan kode verifikasi yang tertera di kaki halaman risalah untuk memastikan dokumen itu resmi dan versi terbaru. Tidak perlu akun.</p>
-              </div>
-              <VerifyForm />
-            </div>
-          </div>
-        </section>
-
-        {/* ── CTA ── */}
-        <section className="pb-16 text-center sm:pb-24">
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <h2 className="text-[1.6rem] font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">{u ? `Selamat datang kembali, ${u.nama.split(" ")[0]}` : "Siap merapikan notulensi RTM?"}</h2>
-            <p className="mt-2.5">{u ? "Lanjutkan rapat dan tindak lanjut Anda di dashboard." : "Masuk dengan akun Anda, atau daftar akun staf (aktif setelah disetujui admin) untuk mulai menjadwalkan rapat."}</p>
-            <div className="mt-7 flex justify-center">
-              <Link href={masuk.href} className="lp-btn lp-btn-primary lp-btn-lg w-full sm:w-auto">
-                {masuk.label}
-                
-              </Link>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="border-t border-slate-200 bg-white py-7">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-4 px-4 sm:px-6 md:flex-row md:items-center md:gap-7">
-          <Link href="/" className="flex items-center gap-2.5 text-slate-900">
-            <Image src="/img/ailo-logo.png" alt="AILO" width={28} height={28} className="h-7 w-7" />
-            <span>e-Notulen <strong className="font-bold text-ailo">AILO</strong></span>
-          </Link>
-          <nav className="flex flex-1 flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
-            <a href="#fitur" className="hover:text-ailo">Fitur</a>
-            <a href="#alur" className="hover:text-ailo">Alur Kerja</a>
-            <a href="#tindak-lanjut" className="hover:text-ailo">Tindak Lanjut</a>
-            <a href="#verifikasi" className="hover:text-ailo">Cek Risalah</a>
-            <Link href={masuk.href} className="hover:text-ailo">{masuk.label}</Link>
-          </nav>
-          <small className="text-xs text-slate-500">© {tahun} Direktorat CoE AILO · Telkom University</small>
-        </div>
-      </footer>
+<section className="sand end">
+  <div className="wrap">
+    <h2>{u ? `Selamat datang kembali, ${u.nama.split(" ")[0]}` : "Siap merapikan notulensi RTM?"}</h2>
+    <p>{u ? "Lanjutkan rapat dan tindak lanjut Anda di dashboard." : "Belum punya akun? Daftar sebagai staf. Akun aktif setelah disetujui admin."}</p>
+    <div className="cta"><Link className="btn btn-p" href={masuk.href}>{masuk.label}</Link>{!u && <Link className="btn btn-d" href="/register">Daftar akun staf</Link>}</div>
+  </div>
+</section>
+</main>
+<footer>
+  <div className="wrap">
+    <div className="fg">
+      <div><div className="brand"><Merek /></div><p>e-Notulen, sistem notulensi Rapat Tinjauan Manajemen CoE AILO.</p></div>
+      <nav aria-label="Footer"><h3>e-Notulen</h3><ul><li><a href="#alur">Alur Kerja</a></li><li><a href="#fitur">Fitur</a></li><li><a href="#tindak-lanjut">Tindak Lanjut</a></li><li><a href="#verifikasi">Cek Risalah</a></li></ul></nav>
+      <div><h3>Bantuan</h3><ul><li><a href="mailto:ailo@telkomuniversity.ac.id">ailo@telkomuniversity.ac.id</a></li><li><a href="https://ailo.telkomuniversity.ac.id/">Situs CoE AILO</a></li></ul></div>
+    </div>
+    <p className="legal">© {tahun} AILO · Telkom University Center of Excellence</p>
+  </div>
+</footer>
     </div>
   );
 }

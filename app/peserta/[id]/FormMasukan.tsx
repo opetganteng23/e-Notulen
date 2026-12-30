@@ -33,18 +33,18 @@ export function FormMasukan({ rapatId, jumlahPoin }: { rapatId: string; jumlahPo
     <form onSubmit={kirim} className="space-y-3">
       {err && <Alert tone="error">{err}</Alert>}
       {sukses && <Alert tone="success">Masukan terkirim. Notulis akan memeriksanya sebelum ditampilkan.</Alert>}
-      <label className="block text-sm font-medium text-slate-700">Untuk poin nomor
+      <label className="block text-[13px] font-semibold text-slate-900">Untuk poin
         <select value={poin} onChange={(e) => setPoin(e.target.value)} className="field-input mt-1">
-          <option value="">Umum (seluruh notulen)</option>
+          <option value="">Umum, seluruh notulensi</option>
           {Array.from({ length: jumlahPoin }, (_, i) => <option key={i} value={i + 1}>Poin {i + 1}</option>)}
         </select>
       </label>
-      <label className="block text-sm font-medium text-slate-700">Masukan atau koreksi Anda
+      <label className="block text-[13px] font-semibold text-slate-900">Masukan atau koreksi Anda
         <textarea value={teks} onChange={(e) => setTeks(e.target.value)} rows={4} maxLength={1000} required minLength={5} className="field-input mt-1" placeholder="Contoh: Target poin 2 seharusnya akhir Januari." />
         <span className="text-xs font-normal text-slate-500">{teks.length}/1000</span>
       </label>
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-      <Button type="submit" disabled={busy} className="w-full sm:w-auto">{busy ? "Mengirim..." : "Kirim masukan"}</Button>
+      <Button type="submit" disabled={busy} className="w-full">{busy ? "Mengirim..." : "Kirim masukan"}</Button>
     </form>
   );
 }

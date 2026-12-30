@@ -27,15 +27,18 @@ export type SurveyKey = (typeof SURVEY_PERTANYAAN)[number]["key"];
 
 export const STATUS_POIN = ["Open", "On Progress", "Selesai"] as const;
 export type StatusPoin = (typeof STATUS_POIN)[number];
+/** Label tampilan status tindak lanjut. Nilai di database dan di PDF tetap Open / On Progress / Selesai. */
+export const LABEL_POIN: Record<string, string> = { Open: "Belum mulai", "On Progress": "Berjalan", Selesai: "Selesai" };
+export const labelPoin = (s: string) => LABEL_POIN[s] ?? s;
 
 export const STATUS_RAPAT = ["draft", "berlangsung", "review", "menunggu_ttd", "closed"] as const;
 export type StatusRapat = (typeof STATUS_RAPAT)[number];
 export const LABEL_STATUS: Record<StatusRapat, string> = {
-  draft: "Draft",
+  draft: "Draf",
   berlangsung: "Berlangsung",
-  review: "Review",
+  review: "Ditinjau",
   menunggu_ttd: "Menunggu TTD",
-  closed: "Closed",
+  closed: "Selesai",
 };
 export const ROLES = ["admin", "notulis", "penyetuju", "pic", "auditor"] as const;
 export type Role = (typeof ROLES)[number];

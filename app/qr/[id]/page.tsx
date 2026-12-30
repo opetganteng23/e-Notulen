@@ -23,14 +23,15 @@ export default async function QrFull({ params }: { params: Promise<{ id: string 
   const aktif = presensiAktif(r.presensi ?? {}, r.status);
   const [total, survey] = await Promise.all([Kehadiran.countDocuments({ rapatId: r._id, dihapus: null }), SurveyToken.countDocuments({ rapatId: r._id, dipakaiAt: { $ne: null } })]);
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-[clamp(0.5rem,2dvh,1rem)] bg-white p-4 text-center sm:p-8">
-      <h1 className="text-[clamp(1.25rem,3.2dvh,2.25rem)] font-semibold">{r.namaRtm}</h1>
-      <p className="text-base text-slate-600 sm:text-xl">Pindai QR, isi nama dan identitas Anda, lalu lihat notulensi dan isi survey</p>
-      { }
-      <img src={qr} alt="QR presensi" className="aspect-square w-[min(80vw,62dvh)]" />
-      <p className="break-all text-lg font-medium sm:text-2xl">{link.replace(/^https?:\/\//, "")}</p>
-      <p className={aktif ? "text-emerald-700" : "text-slate-500"}>{aktif ? "Presensi dibuka" : "Presensi tidak aktif"} · {fmtJam(r.presensi!.bukaAt!)}-{fmtJam(r.presensi!.tutupAt!)} WIB</p>
-      <div className="w-64"><LiveCount rapatId={id} aktif={aktif} awal={{ total, survey, terakhir: null }} /></div>
+    <div className="panel-gelap flex min-h-dvh flex-col items-center justify-center gap-[clamp(0.5rem,2dvh,1.25rem)] p-4 text-center sm:p-8">
+      <h1 className="text-[clamp(1.25rem,4dvh,2.5rem)] font-bold leading-tight text-white">{r.namaRtm}</h1>
+      <p className="text-base sm:text-xl">Pindai dengan kamera ponsel untuk mengisi daftar hadir</p>
+      <img src={qr} alt="QR presensi" className="aspect-square w-[min(82vw,58dvh)] rounded-3xl bg-white p-[2dvh]" />
+      <p className="break-all text-lg font-semibold text-white sm:text-2xl">{link.replace(/^https?:\/\//, "")}</p>
+      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl bg-white px-6 py-3 text-left text-slate-900">
+        <LiveCount rapatId={id} aktif={aktif} tampilSurvei={r.opsi?.survey !== false} awal={{ total, survey, terakhir: null }} />
+        <p className="text-sm"><b className="flex items-center gap-1.5 font-semibold"><span aria-hidden className={`h-2.5 w-2.5 rounded-full ${aktif ? "bg-[#1e8a5a]" : "bg-slate-400"}`} />{aktif ? "Presensi dibuka" : "Presensi ditutup"}</b>{fmtJam(r.presensi!.bukaAt!)} sampai {fmtJam(r.presensi!.tutupAt!)} WIB</p>
+      </div>
     </div>
   );
 }

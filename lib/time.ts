@@ -66,3 +66,17 @@ export function opsiPeriode(now = new Date()) {
     { k: String(y - 2), l: `Tahun ${y - 2}` },
   ];
 }
+
+/** Selisih hari kalender WIB dari `now` ke `target`: 0 = hari ini, negatif = sudah lewat. */
+export function sisaHari(target: Date | string, now = new Date()) {
+  const t = (d: Date | string) => Date.parse(`${dateToWibYmd(d)}T00:00:00Z`);
+  return Math.round((t(target) - t(now)) / 864e5);
+}
+
+/** Rentang semester kalender (WIB). geser -1 = semester sebelumnya. */
+export function semester(geser = 0, now = new Date()) {
+  const ymd = dateToWibYmd(now);
+  const n = Number(ymd.slice(0, 4)) * 2 + (Number(ymd.slice(5, 7)) <= 6 ? 0 : 1) + geser;
+  const y = Math.floor(n / 2);
+  return n % 2 === 0 ? { dari: `${y}-01-01`, sampai: `${y}-06-30` } : { dari: `${y}-07-01`, sampai: `${y}-12-31` };
+}

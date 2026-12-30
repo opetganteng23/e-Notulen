@@ -13,8 +13,8 @@ export const POST = route<{ token: string }>(async (req, { params }) => {
   const { token } = await params;
   await db();
   const r = await rapatDariToken(token);
-  if (r.opsi?.survey === false) throw new HttpError(404, "Survey tidak aktif.");
-  if (!surveyMasihBuka(r.selesai)) throw new HttpError(403, "Survey sudah ditutup (lebih dari 24 jam setelah rapat).");
+  if (r.opsi?.survey === false) throw new HttpError(404, "Survei tidak aktif.");
+  if (!surveyMasihBuka(r.selesai)) throw new HttpError(403, "Survei sudah ditutup (lebih dari 24 jam setelah rapat).");
   const stId = (await cookies()).get(svCookie(String(r._id)))?.value;
   if (!stId || !Types.ObjectId.isValid(stId)) throw new HttpError(403, "Silakan isi daftar hadir dulu dari perangkat ini.");
   const body = await req.json();
@@ -24,7 +24,7 @@ export const POST = route<{ token: string }>(async (req, { params }) => {
   }
   const b = surveyInput.parse(body);
   const st = await SurveyToken.findOneAndUpdate({ _id: stId, rapatId: r._id, dipakaiAt: null }, { $set: { dipakaiAt: bulatkanKeJam() } });
-  if (!st) throw new HttpError(409, "Survey Anda sudah terkirim sebelumnya.");
+  if (!st) throw new HttpError(409, "Survei Anda sudah terkirim sebelumnya.");
   await SurveyRespon.create({ rapatId: r._id, ...b, masukan: b.masukan.trim(), submittedJam: bulatkanKeJam() });
   return ok({ status: "terkirim" });
 });

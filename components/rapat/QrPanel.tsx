@@ -1,13 +1,12 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Alert, Button, LinkButton, cx } from "@/components/ui";
-import { Ikon } from "@/components/icons";
+import { useState, type ReactNode } from "react";
+import { Alert, Button, cx } from "@/components/ui";
 import { api } from "@/lib/api-client";
 
 type Jadwal = { buka: string; tutup: string; kustom: boolean }; // waktu WIB "YYYY-MM-DDTHH:MM"
 
-export function QrPanel({ rapatId, qr, link, aktif, jendela, override, bolehAtur, kecil, jadwal }: { rapatId: string; qr: string; link: string; aktif: boolean; jendela: string; override: string; bolehAtur: boolean; kecil?: boolean; jadwal?: Jadwal }) {
+export function QrPanel({ rapatId, qr, link, aktif, jendela, override, bolehAtur, kecil, jadwal, hitung }: { hitung?: ReactNode; rapatId: string; qr: string; link: string; aktif: boolean; jendela: string; override: string; bolehAtur: boolean; kecil?: boolean; jadwal?: Jadwal }) {
   const router = useRouter();
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
@@ -27,7 +26,7 @@ export function QrPanel({ rapatId, qr, link, aktif, jendela, override, bolehAtur
   async function salin() {
     try {
       await navigator.clipboard.writeText(link);
-      setMsg("Link disalin");
+      setMsg("Tautan disalin");
       setTimeout(() => setMsg(""), 2000);
     } catch {
       setMsg(link);
@@ -36,28 +35,32 @@ export function QrPanel({ rapatId, qr, link, aktif, jendela, override, bolehAtur
   return (
     <div className="space-y-3">
       {err && <Alert tone="error">{err}</Alert>}
-      <div className="flex flex-col items-center gap-2">
-        { }
-        <img src={qr} alt="QR presensi" className={kecil ? "w-40" : "w-56 sm:w-64"} />
-        <div className="w-full truncate rounded-md bg-slate-50 px-2 py-1.5 text-center font-mono text-[11px] text-slate-600" title={link}>{link.replace(/^https?:\/\//, "")}</div>
-        <div className={aktif ? "text-sm font-medium text-emerald-700" : "text-sm font-medium text-slate-500"}><span className={cx("mr-1.5 inline-block h-2 w-2 rounded-full align-middle", aktif ? "bg-emerald-500" : "bg-slate-400")} />{aktif ? "QR aktif" : "QR tidak aktif"} · {jendela}</div>
-        {override !== "auto" && <div className="text-xs text-amber-700">Diatur manual: {override === "buka" ? "dibuka" : "ditutup"}</div>}
-        {jadwal?.kustom && <div className="text-xs text-slate-500">Jam QR diatur admin</div>}
+      <div className={cx(kecil ? "flex items-center gap-4" : "grid justify-items-center gap-3 text-center")}>
+        <a href={`/qr/${rapatId}`} target="_blank" className="shrink-0 rounded-xl border border-slate-200 bg-white p-1.5" aria-label="Buka QR presensi di layar penuh"><img src={qr} alt="QR presensi" className={kecil ? "h-24 w-24" : "h-56 w-56 sm:h-64 sm:w-64"} /></a>
+        {hitung}
       </div>
-      <div className={cx("grid gap-2", kecil ? "grid-cols-1" : "grid-cols-1 min-[360px]:grid-cols-2")}>
-        <LinkButton href={`/qr/${rapatId}`} target="_blank" variant="secondary" className="whitespace-nowrap"><Ikon nama="lihat" size={18} />Layar penuh</LinkButton>
-        <Button variant="secondary" onClick={salin} className="whitespace-nowrap"><Ikon nama="tautan" size={18} />{msg || "Salin link"}</Button>
-        {bolehAtur && (aktif ? <Button variant="secondary" onClick={() => aksi("tutup")} className="whitespace-nowrap"><Ikon nama="kunci" size={18} />Tutup presensi</Button> : <Button onClick={() => aksi("buka")} className="whitespace-nowrap"><Ikon nama="centang" size={18} />Buka presensi</Button>)}
-        {bolehAtur && (override !== "auto" ? <Button variant="secondary" onClick={() => aksi("auto")} className="whitespace-nowrap"><Ikon nama="jam" size={18} />Ikuti jadwal</Button> : <Button variant="secondary" onClick={() => aksi("ganti")} className="whitespace-nowrap"><Ikon nama="qr" size={18} />Ganti QR</Button>)}
+      {!kecil && <div className="break-all rounded-md bg-slate-50 px-3 py-2 text-center font-mono text-xs">{link.replace(/^https?:\/\//, "")}</div>}
+      <div className="flex items-center justify-between gap-3">
+        <div className="text-[13px]">
+          <b className="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><span className={cx("h-2 w-2 rounded-full", aktif ? "bg-[#1e8a5a]" : "bg-slate-400")} aria-hidden />{aktif ? "Presensi dibuka" : "Presensi ditutup"}</b>
+          <span className="text-slate-500">{jendela}{override !== "auto" ? `, ${override === "buka" ? "dibuka" : "ditutup"} manual` : jadwal?.kustom ? ", jam diatur admin" : ", ikut jadwal"}</span>
+        </div>
+        {bolehAtur && (
+          <button type="button" role="switch" aria-checked={aktif} aria-label="Buka presensi" onClick={() => aksi(aktif ? "tutup" : "buka")} className="grid h-11 w-12 shrink-0 place-items-center">
+            <span className={cx("block h-7 w-12 rounded-full p-0.5 transition", aktif ? "bg-emerald-600" : "bg-slate-400")}><span className={cx("block h-6 w-6 rounded-full bg-white transition", aktif && "translate-x-5")} /></span>
+          </button>
+        )}
       </div>
-      {bolehAtur && jadwal && (
-        <div className="border-t border-slate-200 pt-2">
-          <Button type="button" variant="ghost" className="w-full justify-start px-2 text-brand" onClick={() => setAtur((x) => !x)} aria-expanded={atur}>
-            <Ikon nama="jam" size={18} />{atur ? "Batal atur jam" : "Atur jam buka/tutup QR"}
-          </Button>
-          {atur && (
+      <div className="flex flex-wrap gap-x-4 text-[13px]">
+        <a href={`/qr/${rapatId}`} target="_blank" className="tautan inline-flex min-h-11 items-center">Layar penuh</a>
+        <button type="button" onClick={salin} className="tautan min-h-11 break-all text-left" aria-live="polite">{msg || "Salin tautan"}</button>
+        {bolehAtur && override !== "auto" && <button type="button" onClick={() => aksi("auto")} className="tautan min-h-11">Ikuti jadwal</button>}
+        {bolehAtur && jadwal && <button type="button" onClick={() => setAtur((x) => !x)} aria-expanded={atur} className="tautan min-h-11">{atur ? "Batal atur jam" : "Atur jam"}</button>}
+        {bolehAtur && override === "auto" && !kecil && <button type="button" onClick={() => aksi("ganti")} className="tautan min-h-11">Ganti QR</button>}
+      </div>
+      {bolehAtur && jadwal && atur && (
             <form
-              className="mt-2 space-y-2"
+              className="space-y-3 rounded-xl bg-slate-50 p-3"
               onSubmit={(e) => {
                 e.preventDefault();
                 aksi("jadwal", { bukaAt: buka, tutupAt: tutup });
@@ -71,8 +74,6 @@ export function QrPanel({ rapatId, qr, link, aktif, jendela, override, bolehAtur
                 {jadwal.kustom ? <Button type="button" variant="ghost" onClick={() => aksi("jadwal_default")}>Pakai bawaan</Button> : <span />}
               </div>
             </form>
-          )}
-        </div>
       )}
     </div>
   );

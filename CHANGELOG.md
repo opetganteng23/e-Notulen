@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0 - Tampilan baru, Tahap 1 (30 Desember 2026)
+
+Menerapkan `Mockup-eNotulen` ke halaman yang sudah ada. Tidak ada perubahan struktur data, hak akses, atau templat PDF risalah.
+
+- Warna teal dan oranye AILO, huruf Poppins, menu samping dan menu bawah ponsel, tombol, kartu, dan label status baru di semua halaman.
+- Label status di layar: Draf, Berlangsung, Ditinjau, Menunggu TTD, Selesai; poin: Belum mulai, Berjalan, Selesai. Nilai di database tetap.
+- Ruang rapat: tahap di panel atas, kelengkapan dan QR di samping, poin notulensi dilipat satu per satu, hapus poin bisa diurungkan.
+- Buat rapat: ringkasan ikut berubah saat diisi, pilihan cepat tanggal dan durasi, salin susunan RTM sebelumnya.
+- Presensi: tiga langkah, survei satu pertanyaan per layar dengan wajah. Pindai: kamera baru diminta setelah ditekan.
+- Pengguna: pendaftar bisa disetujui langsung dari daftar; saring menurut peran.
+- Tindak lanjut dikelompokkan menurut tenggat; rekap survei dan paket audit memakai pilihan semester.
+- Belum termasuk (Tahap 2 dan 3): captcha, lupa kata sandi, rangkuman AI, mode luring, pengingat WhatsApp dan email, tolak pendaftar, catatan penyetuju per poin.
+
 ## 0.6.0 - Perbaikan hasil QA 11 Desember 2026 (Penguji 1 dan 2)
 
 Kritis

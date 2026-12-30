@@ -155,7 +155,7 @@ export async function selesaikanEsign(dokId: Types.ObjectId) {
   );
   if (!upd) return;
   await Rapat.updateOne({ _id: dok.rapatId, status: "menunggu_ttd", versiAktif: dok.versi }, { $set: { status: "closed", closedAt: new Date() } });
-  await catat({ rapatId: dok.rapatId, aktor: "sistem", aksi: "status", detail: `Menunggu TTD menjadi Closed (TTD elektronik lengkap, ${dok.nomorDokumen} v${dok.versi})` });
+  await catat({ rapatId: dok.rapatId, aktor: "sistem", aksi: "status", detail: `Menunggu TTD menjadi Selesai (TTD elektronik lengkap, ${dok.nomorDokumen} v${dok.versi})` });
 }
 
 /** Penanda tangan menolak: sama seperti buka revisi (versi naik). */
@@ -200,5 +200,5 @@ export async function verifikasiUpload(rapatId: Types.ObjectId, versi: number, t
   );
   if (!upd) throw new HttpError(409, "Status dokumen sudah berubah.");
   await Rapat.updateOne({ _id: rapatId, status: "menunggu_ttd" }, { $set: { status: "closed", closedAt: new Date() } });
-  await catat({ rapatId, userId: u.id, aktor: u.nama, aksi: "status", detail: `Menunggu TTD menjadi Closed (file TTD diverifikasi ${u.nama})` });
+  await catat({ rapatId, userId: u.id, aktor: u.nama, aksi: "status", detail: `Menunggu TTD menjadi Selesai (file TTD diverifikasi ${u.nama})` });
 }

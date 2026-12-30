@@ -34,7 +34,7 @@ async function kompres(file: File, onInfo?: (s: string) => void): Promise<Blob> 
     img = await muatGambar(file);
   } catch {
     if (!isHeic(file)) throw new Error(`Format foto ${file.name} tidak didukung browser ini. Ubah ke JPG/PNG dulu.`);
-    onInfo?.(`Mengonversi HEIC ${file.name}…`);
+    onInfo?.(`Mengonversi HEIC ${file.name}...`);
     try {
       const { heicTo } = await import("heic-to");
       const jpg = await heicTo({ blob: file, type: "image/jpeg", quality: 0.92 });
@@ -94,7 +94,7 @@ export function FotoPanel({ rapatId, editable, zoom, jumlahFotoAwal }: { rapatId
     const gagal: string[] = [];
     for (let i = 0; i < arr.length; i++) {
       const f = arr[i];
-      setProgres(`Mengunggah ${i + 1} dari ${arr.length}…`);
+      setProgres(`Mengunggah ${i + 1} dari ${arr.length}...`);
       try {
         const fd = new FormData();
         fd.set("jenis", jenis);
@@ -151,28 +151,28 @@ export function FotoPanel({ rapatId, editable, zoom, jumlahFotoAwal }: { rapatId
   return (
     <div className="@container space-y-5">
       {err && <Alert tone="error">{err}</Alert>}
-      {zoom && <Alert>Rapat Zoom: unggah screenshot galeri peserta sebagai bukti foto.</Alert>}
+      {zoom && <Alert>Rapat Zoom: unggah tangkapan layar galeri peserta sebagai bukti foto.</Alert>}
       {editable && (
         <div className="grid gap-2 @md:grid-cols-2">
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-slate-300 bg-white p-5 text-center text-sm hover:border-brand">
+          <label className="flex cursor-pointer flex-col items-center justify-center min-h-28 rounded-xl border border-dashed border-field bg-white p-4 focus-within:outline-3 focus-within:outline-aksen text-center text-sm hover:border-brand">
             <Ikon nama="foto" size={28} className="mb-1 text-brand" />
-            <span className="font-semibold text-slate-800">Ambil / pilih foto</span>
-            <span className="text-xs text-slate-500">JPG, PNG, HEIC · bisa banyak sekaligus · otomatis dikompres</span>
+            <span className="font-semibold text-slate-800">Ambil atau pilih foto</span>
+            <span className="text-xs text-slate-500">JPG, PNG, atau HEIC, bisa banyak sekaligus</span>
             <input type="file" accept="image/*,.heic,.heif" multiple className="sr-only" onChange={(e) => { unggah(e.target.files, "foto"); e.target.value = ""; }} />
           </label>
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-slate-300 bg-white p-5 text-center text-sm hover:border-brand">
+          <label className="flex cursor-pointer flex-col items-center justify-center min-h-28 rounded-xl border border-dashed border-field bg-white p-4 focus-within:outline-3 focus-within:outline-aksen text-center text-sm hover:border-brand">
             <Ikon nama="berkas" size={28} className="mb-1 text-brand" />
-            <span className="font-semibold text-slate-800">Unggah materi (PDF/PPT)</span>
-            <span className="text-xs text-slate-500">Maks. 4 MB per file · PDF digabung ke PDF final</span>
+            <span className="font-semibold text-slate-800">Unggah materi PDF atau PPT</span>
+            <span className="text-xs text-slate-500">Maksimal 4 MB per file. PDF ikut di risalah.</span>
             <input type="file" accept=".pdf,.ppt,.pptx,application/pdf" multiple className="sr-only" onChange={(e) => { unggah(e.target.files, "materi"); e.target.value = ""; }} />
           </label>
         </div>
       )}
       {progres && <p className="text-sm text-slate-600" aria-live="polite">{progres}</p>}
       <div>
-        <h3 className="mb-2 text-sm font-semibold">Foto kegiatan ({foto.length})</h3>
+        <h3 className="mb-2 text-[15px] font-bold">Foto kegiatan ({foto.length})</h3>
         {!foto.length ? (
-          <p className="text-sm text-slate-500">Belum ada foto. Minimal 1 foto wajib sebelum review.</p>
+          <p className="rounded-xl bg-slate-50 p-4 text-sm">Belum ada foto. Perlu minimal 1 foto sebelum dikirim untuk ditinjau.</p>
         ) : (
           <ul className="grid grid-cols-1 gap-3 @sm:grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-4">
             {foto.map((f, i) => (
@@ -182,9 +182,8 @@ export function FotoPanel({ rapatId, editable, zoom, jumlahFotoAwal }: { rapatId
                 onDragStart={() => setDrag(f.id)}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={() => drop(f.id)}
-                className={cx("overflow-hidden rounded-md border bg-white", drag === f.id ? "border-brand opacity-60" : "border-slate-200")}
+                className={cx("overflow-hidden rounded-xl border bg-white", drag === f.id ? "border-brand opacity-60" : "border-slate-200")}
               >
-                { }
                 <img src={`/api/file/lampiran/${f.id}`} alt={f.caption || `Foto ${i + 1}`} className="aspect-[4/3] w-full object-cover" loading="lazy" />
                 <div className="space-y-2 p-2">
                   <input className="field-input" placeholder={`Caption foto ${i + 1}`} defaultValue={f.caption} disabled={!editable} onBlur={(e) => e.target.value !== f.caption && caption(f.id, e.target.value)} />
@@ -204,14 +203,14 @@ export function FotoPanel({ rapatId, editable, zoom, jumlahFotoAwal }: { rapatId
         )}
       </div>
       <div>
-        <h3 className="mb-2 text-sm font-semibold">Materi ({materi.length})</h3>
+        <h3 className="mb-2 text-[15px] font-bold">Materi ({materi.length})</h3>
         {!materi.length ? (
           <p className="text-sm text-slate-500">Belum ada materi.</p>
         ) : (
-          <ul className="divide-y divide-slate-200 rounded-md border border-slate-200 bg-white text-sm">
+          <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white text-sm">
             {materi.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-2 p-3">
-                <a href={`/api/file/lampiran/${m.id}`} target="_blank" className="min-w-0 truncate text-brand hover:underline" rel="noreferrer">{m.namaFile}</a>
+                <a href={`/api/file/lampiran/${m.id}`} target="_blank" className="min-w-0 truncate font-semibold text-link hover:underline" rel="noreferrer">{m.namaFile}</a>
                 <span className="flex shrink-0 items-center gap-3 text-xs text-slate-500">{fmtUkuran(m.ukuran)}{editable && <button className="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-red-700 hover:bg-red-50" onClick={() => hapus(m.id)}>Hapus</button>}</span>
               </li>
             ))}
