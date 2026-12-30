@@ -59,10 +59,10 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
       <FormPeriode path="/survey" dari={dari} sampai={sampai} unit={sp.unit} units={units.map((x) => ({ id: String(x._id), nama: x.nama }))} tampilTanggal={!!sp.atur} />
       <Sorotan className="mb-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1.1fr_1fr] lg:gap-0 lg:divide-x lg:divide-white/20">
         <div className="flex items-center gap-5 sm:col-span-2 lg:col-span-1">
-          <Wajah nilai={rk.indeks === null ? 3 : Math.max(1, Math.min(5, Math.round(rk.indeks / 20)))} ukuran={80} redup={rk.indeks === null} />
+          <span className="g-melayang inline-block" style={{ "--naik": "-6px" } as React.CSSProperties}><Wajah nilai={rk.indeks === null ? 3 : Math.max(1, Math.min(5, Math.round(rk.indeks / 20)))} ukuran={80} redup={rk.indeks === null} /></span>
           <div><div>Indeks kepuasan</div><div className="text-4xl font-bold leading-tight text-white">{rk.indeks !== null ? `${rk.indeks}%` : "-"}</div>{rk.indeks === null && <div className="text-[13px]">Tampil setelah {MIN_RESPONDEN} isian</div>}</div>
         </div>
-        <div className="lg:px-6"><div>Mengisi survei</div><div className="text-[26px] font-bold leading-tight text-white">{persen}%</div><div className="my-2 h-2 overflow-hidden rounded-full bg-white/20" aria-hidden><i className="block h-full rounded-full bg-aksen-pucat" style={{ width: `${Math.min(100, persen)}%` }} /></div><div className="text-[13px]">{rk.responden} dari {rk.totalHadir} peserta</div></div>
+        <div className="lg:px-6"><div>Mengisi survei</div><div className="text-[26px] font-bold leading-tight text-white">{persen}%</div><div className="my-2 h-2 overflow-hidden rounded-full bg-white/20" aria-hidden><i className="g-bar block h-full rounded-full bg-aksen-pucat" style={{ width: `${Math.min(100, persen)}%` }} /></div><div className="text-[13px]">{rk.responden} dari {rk.totalHadir} peserta</div></div>
         <div className="lg:pl-6"><div>Rapat dengan survei</div><div className="text-[26px] font-bold leading-tight text-white">{rk.jumlahRapat}</div><div className="text-[13px]">{rk.perRapat.filter((r) => r.responden >= MIN_RESPONDEN).length} punya rincian (minimal {MIN_RESPONDEN} isian)</div></div>
       </Sorotan>
       {!rk.tampil ? (
@@ -76,7 +76,7 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
                 return (
                   <li key={x.key} className="text-sm">
                     <div className="mb-1.5 flex items-center justify-between gap-3"><span className="flex min-w-0 flex-wrap items-center gap-2 font-medium text-slate-900">{x.label}{rendah && <Badge tone="orange">Terendah</Badge>}</span><b className="text-base text-slate-900">{koma(x.nilai)}</b></div>
-                    <div className="h-3 overflow-hidden rounded bg-slate-100" aria-hidden><i className={`block h-full rounded ${rendah ? "bg-[#dc5b10]" : "bg-[#00819f]"}`} style={{ width: `${(x.nilai / 5) * 100}%` }} /></div>
+                    <div className="h-3 overflow-hidden rounded bg-slate-100" aria-hidden><i className={`g-bar block h-full rounded ${rendah ? "bg-[#dc5b10]" : "bg-[#00819f]"}`} style={{ width: `${(x.nilai / 5) * 100}%` }} /></div>
                   </li>
                 );
               })}
@@ -98,7 +98,7 @@ export default async function RekapSurveyPage({ searchParams }: { searchParams: 
                   <summary className="grid cursor-pointer list-none grid-cols-[48px_minmax(0,1fr)_20px] items-center gap-x-4 gap-y-2 py-3 md:grid-cols-[48px_minmax(0,1.5fr)_minmax(0,1fr)_9rem_20px]">
                     <KotakTanggal tanggal={tglRapat.get(r.id)!} />
                     <span className="min-w-0 break-words text-[15px] font-semibold text-slate-900">{r.nama}</span>
-                    <span className="col-start-2 text-[13px] md:col-start-auto">{r.responden} dari {r.hadir} mengisi<span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden><i className="block h-full rounded-full bg-[#00819f]" style={{ width: `${r.hadir ? Math.min(100, (r.responden / r.hadir) * 100) : 0}%` }} /></span></span>
+                    <span className="col-start-2 text-[13px] md:col-start-auto">{r.responden} dari {r.hadir} mengisi<span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden><i className="g-bar block h-full rounded-full bg-[#00819f]" style={{ width: `${r.hadir ? Math.min(100, (r.responden / r.hadir) * 100) : 0}%` }} /></span></span>
                     <span className="col-start-2 flex items-center gap-2.5 md:col-start-auto">{r.indeks !== null ? <><Wajah nilai={Math.max(1, Math.round(r.indeks / 20))} ukuran={28} /><b className="text-lg text-slate-900">{r.indeks}%</b></> : <span className="text-[13px] text-slate-500">{r.responden ? `Kurang dari ${MIN_RESPONDEN} isian` : "Belum ada isian"}</span>}</span>
                     <Ikon nama="buka" size={20} className="col-start-3 row-start-1 text-link transition group-open:rotate-180 md:col-start-auto md:row-start-auto" />
                   </summary>

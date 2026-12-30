@@ -12,7 +12,7 @@ export function BingkaiPublik({ children, lebar = "max-w-xl", href = "/" }: { ch
           <Link href={href} className="flex items-center gap-3 font-semibold"><Merek /></Link>
         </div>
       </header>
-      <main className={cx("mx-auto w-full px-4 py-5 sm:py-8", lebar)}>{children}</main>
+      <main className={cx("g-masuk mx-auto w-full px-4 py-5 sm:py-8", lebar)}>{children}</main>
     </div>
   );
 }

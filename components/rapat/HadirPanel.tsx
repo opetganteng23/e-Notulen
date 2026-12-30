@@ -101,7 +101,7 @@ export function HadirPanel({ rapatId, bolehTambah, admin, live, undangan, jumlah
       {!pribadi && <p className="rounded-md bg-slate-50 p-2 text-xs text-slate-600">NIP/ID disamarkan dan tanda tangan disembunyikan untuk melindungi data pribadi peserta. Data lengkap hanya untuk admin, notulis, penyetuju, dan auditor.</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-sm text-slate-600">
-          <b className="text-[17px] font-bold text-slate-900">{list.length} hadir</b>{nManual > 0 && <span className="ml-2">{nManual} diisi manual</span>}{live && <span className="ml-3 inline-flex items-center gap-1.5 text-[13px]"><span aria-hidden className="h-2 w-2 rounded-full bg-[#1e8a5a]" />Diperbarui otomatis</span>}
+          <b className="text-[17px] font-bold text-slate-900">{list.length} hadir</b>{nManual > 0 && <span className="ml-2">{nManual} diisi manual</span>}{live && <span className="ml-3 inline-flex items-center gap-1.5 text-[13px]"><span aria-hidden className="h-2 w-2 g-denyut rounded-full bg-[#1e8a5a]" />Diperbarui otomatis</span>}
         </div>
         {bolehTambah && <Button variant="secondary" onClick={() => setForm((x) => !x)}>{form ? "Batal" : "Tambah peserta"}</Button>}
       </div>

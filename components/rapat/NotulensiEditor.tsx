@@ -395,7 +395,7 @@ export function NotulensiEditor(props: {
                 </button>
               </h3>
               {terbuka && (
-                <div id={`isi-${p.key}`} className="px-3 pb-3.5 sm:pl-[60px] sm:pr-4">
+                <div id={`isi-${p.key}`} className="g-buka px-3 pb-3.5 sm:pl-[60px] sm:pr-4">
                   {!editable ? <PoinBaca p={p} /> : (
                     <>
                       <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">

@@ -145,7 +145,7 @@ export function PresensiClient({ token }: { token: string }) {
         </div>
       </header>
       <main className="mx-auto -mt-7 w-full max-w-lg px-3">
-        <div className="rounded-3xl border border-slate-200 bg-white p-4.5 sm:p-6">
+        <div className="g-masuk rounded-3xl border border-slate-200 bg-white p-4.5 sm:p-6">
           {fatal && (
             <div className="py-3 text-center">
               <Ikon nama="peringatan" size={36} className="mx-auto mb-2 text-aksen-teks" />
@@ -174,7 +174,7 @@ export function PresensiClient({ token }: { token: string }) {
               </div>
               <div className="grid grid-cols-3 gap-2.5" role="group" aria-labelledby="tanya-kategori">
                 {KATEGORI.map((x) => (
-                  <button key={x.k} type="button" aria-pressed={kategori === x.k} onClick={() => setKategori(x.k)} className={cx("grid min-h-[84px] place-content-center justify-items-center gap-1.5 rounded-xl border text-sm font-semibold", kategori === x.k ? "border-brand bg-brand-soft text-brand ring-1 ring-brand" : "border-slate-200 hover:bg-slate-50")}><Ikon nama={x.ikon} size={24} className="text-link" />{x.l}</button>
+                  <button key={x.k} type="button" aria-pressed={kategori === x.k} onClick={() => setKategori(x.k)} className={cx("grid min-h-[84px] place-content-center justify-items-center gap-1.5 rounded-xl border text-sm font-semibold transition duration-200 active:scale-95", kategori === x.k ? "border-brand bg-brand-soft text-brand ring-1 ring-brand" : "border-slate-200 hover:bg-slate-50")}><Ikon nama={x.ikon} size={24} className="text-link" />{x.l}</button>
                 ))}
               </div>
               <div>
@@ -197,21 +197,21 @@ export function PresensiClient({ token }: { token: string }) {
           {st && step === "survey" && (
             <div>
               {checkIn && <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-emerald-800"><Cek ok />Kehadiran tercatat pukul {jam(checkIn)}</p>}
-              <div className="mb-4 flex gap-1.5" aria-hidden>{[...tanya, null].map((_, i) => <span key={i} className={cx("h-1.5 flex-1 rounded-full", i <= ke ? "bg-aksen" : "bg-slate-200")} />)}</div>
+              <div className="mb-4 flex gap-1.5" aria-hidden>{[...tanya, null].map((_, i) => <span key={i} className={cx("h-1.5 flex-1 rounded-full transition-colors duration-500", i <= ke ? "bg-aksen" : "bg-slate-200")} />)}</div>
               {q ? (
-                <fieldset key={q.key}>
+                <fieldset key={q.key} className="g-geser">
                   <legend className="text-xl font-bold leading-snug"><span className="mb-1 block text-[13px] font-medium text-slate-500">Pertanyaan {ke + 1} dari {tanya.length}</span>{q.label}</legend>
                   <div className="mt-5 flex justify-between gap-1">
                     {LABEL_WAJAH.map((l, i) => {
                       const pilih = nilai[q.key] === i + 1;
                       return (
-                        <button key={l} type="button" aria-pressed={pilih} onClick={() => { setErr(""); setNilai((v) => ({ ...v, [q.key]: i + 1 })); setKe(ke + 1); }} className={cx("grid min-w-0 flex-1 justify-items-center gap-2 rounded-xl border-2 px-0.5 py-2.5 text-center text-xs font-medium leading-tight", pilih ? "border-brand bg-brand-soft" : "border-transparent hover:bg-slate-100")}><Wajah nilai={i + 1} ukuran={46} />{l}</button>
+                        <button key={l} type="button" aria-pressed={pilih} onClick={() => { setErr(""); setNilai((v) => ({ ...v, [q.key]: i + 1 })); setKe(ke + 1); }} className={cx("grid min-w-0 flex-1 justify-items-center gap-2 rounded-xl border-2 px-0.5 py-2.5 text-center text-xs font-medium leading-tight transition duration-200 hover:-translate-y-1 active:scale-90", pilih ? "border-brand bg-brand-soft" : "border-transparent hover:bg-slate-100")}><Wajah nilai={i + 1} ukuran={46} />{l}</button>
                       );
                     })}
                   </div>
                 </fieldset>
               ) : (
-                <div className="space-y-4">
+                <div className="g-geser space-y-4">
                   <label className="block">
                     <span className="block text-xl font-bold leading-snug">Ada masukan untuk rapat ini?</span>
                     <span className="mb-3 block text-sm text-slate-700">Opsional, boleh dikosongkan.</span>
@@ -231,7 +231,7 @@ export function PresensiClient({ token }: { token: string }) {
 
           {st && step === "selesai" && (
             <div className="space-y-4 text-center">
-              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-600 text-white"><Ikon nama="centang" size={34} strokeWidth={2.8} /></span>
+              <span className="g-pop mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-600 text-white"><Ikon nama="centang" size={34} strokeWidth={2.8} /></span>
               <div>
                 <h2 className="text-[22px] font-bold">Terima kasih!</h2>
                 <p className="text-sm text-slate-700">Kehadiran Anda tercatat{checkIn ? ` pukul ${jam(checkIn)}` : ""}.{st.survey === "sudah" && " Survei juga sudah terkirim."}</p>

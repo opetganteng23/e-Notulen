@@ -30,7 +30,7 @@ export default async function QrFull({ params }: { params: Promise<{ id: string 
       <p className="break-all text-lg font-semibold text-white sm:text-2xl">{link.replace(/^https?:\/\//, "")}</p>
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl bg-white px-6 py-3 text-left text-slate-900">
         <LiveCount rapatId={id} aktif={aktif} tampilSurvei={r.opsi?.survey !== false} awal={{ total, survey, terakhir: null }} />
-        <p className="text-sm"><b className="flex items-center gap-1.5 font-semibold"><span aria-hidden className={`h-2.5 w-2.5 rounded-full ${aktif ? "bg-[#1e8a5a]" : "bg-slate-400"}`} />{aktif ? "Presensi dibuka" : "Presensi ditutup"}</b>{fmtJam(r.presensi!.bukaAt!)} sampai {fmtJam(r.presensi!.tutupAt!)} WIB</p>
+        <p className="text-sm"><b className="flex items-center gap-1.5 font-semibold"><span aria-hidden className={`h-2.5 w-2.5 rounded-full ${aktif ? "g-denyut bg-[#1e8a5a]" : "bg-slate-400"}`} />{aktif ? "Presensi dibuka" : "Presensi ditutup"}</b>{fmtJam(r.presensi!.bukaAt!)} sampai {fmtJam(r.presensi!.tutupAt!)} WIB</p>
       </div>
     </div>
   );

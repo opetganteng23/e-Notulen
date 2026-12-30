@@ -42,7 +42,7 @@ export function QrPanel({ rapatId, qr, link, aktif, jendela, override, bolehAtur
       {!kecil && <div className="break-all rounded-md bg-slate-50 px-3 py-2 text-center font-mono text-xs">{link.replace(/^https?:\/\//, "")}</div>}
       <div className="flex items-center justify-between gap-3">
         <div className="text-[13px]">
-          <b className="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><span className={cx("h-2 w-2 rounded-full", aktif ? "bg-[#1e8a5a]" : "bg-slate-400")} aria-hidden />{aktif ? "Presensi dibuka" : "Presensi ditutup"}</b>
+          <b className="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><span className={cx("h-2 w-2 rounded-full", aktif ? "g-denyut bg-[#1e8a5a]" : "bg-slate-400")} aria-hidden />{aktif ? "Presensi dibuka" : "Presensi ditutup"}</b>
           <span className="text-slate-500">{jendela}{override !== "auto" ? `, ${override === "buka" ? "dibuka" : "ditutup"} manual` : jadwal?.kustom ? ", jam diatur admin" : ", ikut jadwal"}</span>
         </div>
         {bolehAtur && (

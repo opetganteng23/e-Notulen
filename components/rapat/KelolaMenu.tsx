@@ -46,7 +46,7 @@ export function KelolaMenu({ items }: { items: ItemKelola[] }) {
         <Ikon nama="buka" size={16} className={cx("transition", buka && "rotate-180")} />
       </button>
       {buka && (
-        <div role="menu" className="absolute right-0 z-30 mt-1 w-64 max-w-[calc(100vw-4rem)] rounded-xl border border-slate-200 bg-white p-1.5 text-slate-900 shadow-lg">
+        <div role="menu" className="g-buka absolute right-0 z-30 mt-1 w-64 max-w-[calc(100vw-4rem)] rounded-xl border border-slate-200 bg-white p-1.5 text-slate-900 shadow-lg">
           {items.map((it) => (
             <Link
               key={it.href}
