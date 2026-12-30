@@ -37,7 +37,7 @@ export function Shell({ user, nav, unit, children }: { user: { nama: string; rol
     return (
       <nav key={g} aria-label={GRUP[g]} className={cx("grid gap-[3px]", g === "kelola" && "mt-3.5 border-t border-white/15 pt-3.5")}>
         {item.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={aktif(n.href) ? "page" : undefined} className={cx("flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors", aktif(n.href) ? "bg-white font-semibold text-brand" : "font-medium hover:bg-white/10 hover:text-white")}>
+          <Link key={n.href} href={n.href} aria-current={aktif(n.href) ? "page" : undefined} className={cx("flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition duration-200", aktif(n.href) ? "bg-white font-semibold text-brand" : "font-medium hover:translate-x-1 hover:bg-white/10 hover:text-white")}>
             <Ikon nama={n.ikon} size={20} className={aktif(n.href) ? "text-aksen-teks" : undefined} />
             {n.label}
           </Link>
@@ -79,7 +79,7 @@ export function Shell({ user, nav, unit, children }: { user: { nama: string; rol
       {/* Navigasi bawah mobile: tujuan utama dalam jangkauan jempol */}
       <nav className="nav-bawah no-print fixed inset-x-0 bottom-0 z-30 grid border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" style={{ gridTemplateColumns: `repeat(${bawah.length + 1}, minmax(0, 1fr))` }} aria-label="Menu utama">
         {bawah.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={aktif(n.href) ? "page" : undefined} className={cx("flex min-h-16 flex-col items-center justify-center gap-1 text-xs", aktif(n.href) ? "font-bold text-brand" : "font-medium text-slate-500")}>
+          <Link key={n.href} href={n.href} aria-current={aktif(n.href) ? "page" : undefined} className={cx("flex min-h-16 flex-col items-center justify-center gap-1 text-xs transition active:scale-90", aktif(n.href) ? "font-bold text-brand" : "font-medium text-slate-500")}>
             <Ikon nama={n.ikon} size={21} className={aktif(n.href) ? "text-aksen-teks" : undefined} />
             {n.label}
           </Link>
@@ -92,8 +92,8 @@ export function Shell({ user, nav, unit, children }: { user: { nama: string; rol
 
       {lainnya && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu lainnya" onKeyDown={(e) => e.key === "Escape" && setLainnya(false)}>
-          <div className="absolute inset-0 bg-[rgba(6,40,48,.55)]" onClick={() => setLainnya(false)} />
-          <div className="absolute inset-x-0 bottom-0 mx-auto max-h-[85vh] max-w-xl overflow-y-auto rounded-t-3xl bg-white px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3.5">
+          <div className="g-pudar absolute inset-0 bg-[rgba(6,40,48,.55)]" onClick={() => setLainnya(false)} />
+          <div className="g-lembar absolute inset-x-0 bottom-0 mx-auto max-h-[85vh] max-w-xl overflow-y-auto rounded-t-3xl bg-white px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3.5">
             <div className="flex items-center justify-between pb-2 pl-2">
               <div><b className="block font-semibold text-slate-900">{user.nama}</b><span className="text-xs text-slate-500">{peran}</span></div>
               <button autoFocus onClick={() => setLainnya(false)} className="grid h-11 w-11 place-items-center rounded-md hover:bg-slate-100" aria-label="Tutup menu"><Ikon nama="tutup" size={20} /></button>

@@ -93,7 +93,7 @@ export function Pemindai({ children }: { children?: ReactNode }) {
           </div>
         ) : (
           <div className="max-w-sm">
-            <span className="mx-auto mb-4 grid h-24 w-24 place-items-center rounded-3xl bg-white text-brand"><Ikon nama={kamera === "gagal" ? "peringatan" : "qr"} size={56} strokeWidth={1.4} /></span>
+            <span className="relative mx-auto mb-4 grid h-24 w-24 place-items-center rounded-3xl bg-white text-brand">{kamera !== "gagal" && <i aria-hidden className="g-pindai absolute inset-x-3 top-1/2 h-[3px] rounded-full bg-aksen motion-reduce:hidden" />}<Ikon nama={kamera === "gagal" ? "peringatan" : "qr"} size={56} strokeWidth={1.4} /></span>
             <h2 className="text-xl font-bold text-white">{kamera === "gagal" ? "Kamera tidak bisa dipakai" : "Arahkan kamera ke QR rapat"}</h2>
             <p className="mb-5 mt-1.5 text-sm" role={kamera === "gagal" ? "alert" : undefined}>{kamera === "gagal" ? pesanKamera : "Kamera hanya dipakai untuk membaca QR. Tidak ada foto yang disimpan."}</p>
             <Button onClick={() => setKamera("memuat")}><Ikon nama="foto" size={20} />{kamera === "gagal" ? "Coba lagi" : "Buka kamera"}</Button>

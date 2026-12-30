@@ -98,7 +98,7 @@ export default async function Audit({ searchParams }: { searchParams: Promise<{ 
         </div>
         <div className="border-t border-white/20 pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
           <h2 className="text-[15px] font-semibold text-white">Tindak lanjut dari rapat ini</h2>
-          <div className="my-3 flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-white/25" aria-hidden>{totalTl > 0 && <><i className={WARNA.siap} style={{ width: `${(rekap.Selesai / totalTl) * 100}%` }} /><i className={WARNA.ttd} style={{ width: `${(rekap["On Progress"] / totalTl) * 100}%` }} /></>}</div>
+          <div className="my-3 flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-white/25" aria-hidden>{totalTl > 0 && <><i className={cx("g-bar", WARNA.siap)} style={{ width: `${(rekap.Selesai / totalTl) * 100}%` }} /><i className={cx("g-bar", WARNA.ttd)} style={{ width: `${(rekap["On Progress"] / totalTl) * 100}%` }} /></>}</div>
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
             {[["Selesai", rekap.Selesai, WARNA.siap], ["Berjalan", rekap["On Progress"], WARNA.ttd], ["Belum mulai", rekap.Open, WARNA.proses]].map(([l, n, c]) => <li key={l} className="inline-flex items-center gap-1.5"><i className={cx("h-3 w-3 rounded-[3px]", c as string)} aria-hidden />{l} {n}</li>)}
           </ul>

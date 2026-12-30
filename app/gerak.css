@@ -1,0 +1,63 @@
+/*
+ * Gerak antarmuka. Kelas berawalan "g-". Semuanya hanya aktif bila pengguna tidak memilih "kurangi gerakan".
+ * Aturan: gerak masuk memakai fill "backwards" supaya transform hilang setelah selesai
+ * (transform yang tertinggal merusak posisi sticky, fixed, dan urutan tumpukan).
+ */
+@keyframes g-masuk { from { opacity: 0; transform: translateY(16px); } }
+@keyframes g-geser { from { opacity: 0; transform: translateX(28px); } }
+@keyframes g-buka { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes g-pop { 0% { opacity: 0; transform: scale(.5); } 60% { opacity: 1; transform: scale(1.12); } }
+@keyframes g-lembar { from { transform: translateY(100%); } }
+@keyframes g-pudar { from { opacity: 0; } }
+@keyframes g-tumbuh { from { transform: scaleX(0); } }
+@keyframes g-cincin { from { stroke-dasharray: 0 126; } }
+@keyframes g-melayang { 50% { transform: translateY(var(--naik, -8px)); } }
+@keyframes g-jalan { to { stroke-dashoffset: -60; } }
+@keyframes g-gores { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+@keyframes g-denyut { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
+@keyframes g-cahaya { 50% { opacity: 1; } }
+@keyframes g-pindai { 0%, 100% { transform: translateY(-34px); } 50% { transform: translateY(34px); } }
+@keyframes g-garis { to { background-position: 14px 0; } }
+@keyframes g-garis-tegak { to { background-position: 0 14px; } }
+@keyframes g-dorong { 50% { transform: translateX(5px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Isi halaman aplikasi muncul berurutan */
+  .g-halaman > div > * { animation: g-masuk .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .g-halaman > div > :nth-child(2) { animation-delay: .06s; }
+  .g-halaman > div > :nth-child(3) { animation-delay: .12s; }
+  .g-halaman > div > :nth-child(4) { animation-delay: .18s; }
+  .g-halaman > div > :nth-child(n + 5) { animation-delay: .24s; }
+
+  .g-masuk { animation: g-masuk .6s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .g-geser { animation: g-geser .35s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .g-buka { animation: g-buka .22s ease-out backwards; }
+  .g-pudar { animation: g-pudar .3s ease-out backwards; }
+  .g-pop { animation: g-pop .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .g-lembar { animation: g-lembar .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .g-bar { transform-origin: left; animation: g-tumbuh .9s .25s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .g-cincin { animation: g-cincin 1s .25s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .g-melayang { animation: g-melayang 5s ease-in-out infinite; animation-delay: var(--tunda, 0s); }
+  .g-jalan { animation: g-jalan 5s linear infinite; }
+  .g-gores { animation: g-gores 1.4s .7s ease-out backwards; }
+  .g-denyut { color: #1e8a5a; animation: g-denyut 2s ease-out infinite; }
+  .g-pindai { animation: g-pindai 2.6s ease-in-out infinite; }
+
+  dialog[open] { animation: g-masuk .25s cubic-bezier(.2, .8, .2, 1) backwards; }
+  dialog[open]::backdrop { animation: g-pudar .25s ease-out backwards; }
+
+  /* Cahaya lembut yang bergerak di panel gelap */
+  .panel-gelap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(60% 90% at 85% 10%, rgb(243 113 33 / .16), transparent 70%), radial-gradient(50% 80% at 10% 100%, rgb(0 160 190 / .22), transparent 70%);
+    opacity: .15;
+    animation: g-cahaya 9s ease-in-out infinite;
+  }
+}
+@layer components {
+  .panel-gelap { position: relative; }
+}

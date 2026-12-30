@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 - Animasi dan footer AILO (30 Desember 2026)
+
+- Animasi ringan di semua halaman (`app/gerak.css`): ilustrasi melayang, bagian beranda muncul saat digulir, isi halaman muncul berurutan, batang dan cincin kemajuan tumbuh, serta gerak pada tombol, menu, dialog, dan langkah presensi. Mati otomatis bila perangkat memilih "kurangi gerakan".
+- Footer beranda mengikuti isi footer https://ailo.telkomuniversity.ac.id/ (`components/landing/KakiSitus.tsx`).
+
 ## 0.7.0 - Tampilan baru, Tahap 1 (30 Desember 2026)
 
 Menerapkan `Mockup-eNotulen` ke halaman yang sudah ada. Tidak ada perubahan struktur data, hak akses, atau templat PDF risalah.

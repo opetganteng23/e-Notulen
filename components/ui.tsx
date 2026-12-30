@@ -6,7 +6,7 @@ import { LABEL_STATUS, labelPoin, type StatusRapat } from "@/lib/klasifikasi";
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 const VAR = {
-  primary: "border border-transparent bg-aksen font-bold text-aksen-tinta hover:bg-aksen-terang",
+  primary: "border border-transparent bg-aksen font-bold text-aksen-tinta hover:-translate-y-0.5 hover:bg-aksen-terang hover:shadow-[0_8px_18px_-8px_rgba(243,113,33,.8)]",
   secondary: "border border-field bg-white font-semibold text-slate-900 hover:bg-slate-100",
   ghost: "border border-transparent font-semibold text-link hover:bg-slate-100",
   danger: "border border-red-600 bg-white font-semibold text-red-700 hover:bg-red-50",
@@ -14,7 +14,7 @@ const VAR = {
   terang: "border border-white/55 font-semibold text-white hover:bg-white/10",
 };
 type Var = keyof typeof VAR;
-const base = "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm transition disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500";
+const base = "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm transition duration-200 active:scale-[.97] disabled:scale-100 disabled:translate-y-0 disabled:shadow-none disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500";
 
 export function Button({ variant = "primary", className, ...p }: ComponentProps<"button"> & { variant?: Var }) {
   return <button className={cx(base, VAR[variant], className)} {...p} />;
@@ -108,7 +108,7 @@ export function Cincin({ nilai, teks, ukuran = 60, gelap, penuh }: { nilai: numb
   return (
     <svg width={ukuran} height={ukuran} viewBox="0 0 50 50" aria-hidden className="shrink-0">
       <circle cx="25" cy="25" r="20" fill="none" stroke={gelap ? "rgba(255,255,255,.2)" : "#f1eee8"} strokeWidth="5" />
-      {nilai > 0 && <circle cx="25" cy="25" r="20" fill="none" stroke={penuh ? "#12573a" : "#f37121"} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${Math.min(1, nilai) * k} ${k}`} transform="rotate(-90 25 25)" />}
+      {nilai > 0 && <circle className="g-cincin" cx="25" cy="25" r="20" fill="none" stroke={penuh ? "#12573a" : "#f37121"} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${Math.min(1, nilai) * k} ${k}`} transform="rotate(-90 25 25)" />}
       <text x="25" y="29.5" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={gelap ? "#fff" : "#12181b"}>{teks}</text>
     </svg>
   );
@@ -138,7 +138,7 @@ export function Field({ label, hint, error, children, className }: { label: Reac
 
 export function Alert({ tone = "info", children }: { tone?: "info" | "error" | "success" | "warn"; children: ReactNode }) {
   const t = { info: "border-blue-200 bg-blue-50 text-blue-900", error: "border-red-200 bg-red-50 text-red-800", success: "border-emerald-200 bg-emerald-50 text-emerald-900", warn: "border-amber-200 bg-amber-50 text-amber-900" }[tone];
-  return <div className={cx("rounded-md border px-3.5 py-2.5 text-sm", t)} role={tone === "error" ? "alert" : undefined}>{children}</div>;
+  return <div className={cx("g-buka rounded-md border px-3.5 py-2.5 text-sm", t)} role={tone === "error" ? "alert" : undefined}>{children}</div>;
 }
 
 export function PageHeader({ title, subtitle, back, actions }: { title: ReactNode; subtitle?: ReactNode; back?: { href: string; label: string }; actions?: ReactNode }) {

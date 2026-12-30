@@ -126,7 +126,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
                 {s.rata.map((x) => (
                   <li key={x.key} className="grid grid-cols-[1fr_auto] items-center gap-2 text-sm sm:grid-cols-[16rem_1fr_auto]">
                     <span>{x.label}</span>
-                    <span className="order-3 col-span-2 h-2 rounded bg-slate-100 sm:order-none sm:col-span-1"><span className="block h-2 rounded bg-brand" style={{ width: `${(x.nilai / 5) * 100}%` }} /></span>
+                    <span className="order-3 col-span-2 h-2 rounded bg-slate-100 sm:order-none sm:col-span-1"><span className="g-bar block h-2 rounded bg-brand" style={{ width: `${(x.nilai / 5) * 100}%` }} /></span>
                     <b>{x.nilai.toFixed(1)}</b>
                   </li>
                 ))}
@@ -218,7 +218,7 @@ export default async function RuangRapat({ params, searchParams }: { params: Pro
               ))}
             </nav>
           )}
-          <div className="p-3 sm:p-4.5">{konten}</div>
+          <div key={tab} className="g-pudar p-3 sm:p-4.5">{konten}</div>
         </section>
         <aside className="tanpa-bilah grid items-start gap-4 md:grid-cols-2 xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:grid-cols-1 xl:overflow-y-auto xl:overscroll-contain">
           <Card>
