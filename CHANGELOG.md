@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.2 - Kartu survei dan kolom notulensi (1 Januari 2027)
+
+- Presensi: kartu isian dan survei kini berada di bawah panel judul dengan jarak; sebelumnya bagian atasnya tertutup panel.
+- Editor notulensi: kolom Pembahasan, Rencana tindakan, Luaran, dan Ringkasan lebih tinggi sejak awal, dan tetap memanjang mengikuti isi.
+
 ## 0.7.1 - Animasi dan footer AILO (30 Desember 2026)
 
 - Animasi ringan di semua halaman (`app/gerak.css`): ilustrasi melayang, bagian beranda muncul saat digulir, isi halaman muncul berurutan, batang dan cincin kemajuan tumbuh, serta gerak pada tombol, menu, dialog, dan langkah presensi. Mati otomatis bila perangkat memilih "kurangi gerakan".

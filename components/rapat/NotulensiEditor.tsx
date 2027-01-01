@@ -80,11 +80,11 @@ function Kontrol({ bagian, p, i, editable, opsiKlas, users, hadir, onPatch }: Ko
     case "topik":
       return <AutoTextarea data-fokus={p.key} minRows={1} value={p.topik} onChange={(e) => onPatch({ topik: e.target.value })} disabled={!editable} aria-label={lbl("Topik")} />;
     case "pembahasan":
-      return <AutoTextarea minRows={3} value={p.pembahasan} onChange={(e) => onPatch({ pembahasan: e.target.value })} disabled={!editable} aria-label={lbl("Pembahasan")} />;
+      return <AutoTextarea minRows={12} value={p.pembahasan} onChange={(e) => onPatch({ pembahasan: e.target.value })} disabled={!editable} aria-label={lbl("Pembahasan")} />;
     case "rencana":
-      return <AutoTextarea minRows={2} value={p.rencanaTindakan} onChange={(e) => onPatch({ rencanaTindakan: e.target.value })} disabled={!editable} aria-label={lbl("Rencana tindakan")} />;
+      return <AutoTextarea minRows={5} value={p.rencanaTindakan} onChange={(e) => onPatch({ rencanaTindakan: e.target.value })} disabled={!editable} aria-label={lbl("Rencana tindakan")} />;
     case "luaran":
-      return <AutoTextarea minRows={1} value={p.luaran} onChange={(e) => onPatch({ luaran: e.target.value })} disabled={!editable} aria-label={lbl("Luaran")} />;
+      return <AutoTextarea minRows={5} value={p.luaran} onChange={(e) => onPatch({ luaran: e.target.value })} disabled={!editable} aria-label={lbl("Luaran")} />;
     case "klas":
       return (
         <select className="field-input" value={p.klasifikasiNo ?? ""} onChange={(e) => onPatch({ klasifikasiNo: e.target.value ? Number(e.target.value) : null })} disabled={!editable} aria-label={lbl("Klasifikasi RTM")} title={KLASIFIKASI.find((k) => k.no === p.klasifikasiNo)?.label}>
@@ -427,7 +427,7 @@ export function NotulensiEditor(props: {
       {editable && <button type="button" onClick={tambah} className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl border border-dashed border-field text-sm font-semibold text-brand hover:bg-slate-50"><Ikon nama="tambah" size={20} />Tambah poin</button>}
       <label className="block">
         <Label>Ringkasan atau keputusan rapat</Label>
-        {editable ? <AutoTextarea minRows={4} value={ringkasan} onChange={(e) => ubah({ ringkasan: e.target.value })} /> : <p className="whitespace-pre-line break-words text-sm">{ringkasan || "Belum diisi."}</p>}
+        {editable ? <AutoTextarea minRows={6} value={ringkasan} onChange={(e) => ubah({ ringkasan: e.target.value })} /> : <p className="whitespace-pre-line break-words text-sm">{ringkasan || "Belum diisi."}</p>}
       </label>
       {editable && (
         <div className="bar-bawah sticky bottom-16 z-20 -mx-3 -mb-3 flex items-center justify-between gap-3 rounded-b-2xl border-t border-slate-200 bg-white/95 px-3 py-2 backdrop-blur sm:-mx-4.5 sm:-mb-4.5 sm:px-4.5 lg:bottom-0">
