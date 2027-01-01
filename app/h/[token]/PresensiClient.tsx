@@ -123,7 +123,7 @@ export function PresensiClient({ token }: { token: string }) {
 
   return (
     <div className="min-h-dvh bg-slate-50 pb-8">
-      <header className="panel-gelap pb-12 pt-4">
+      <header className="panel-gelap pb-6 pt-4">
         <div className="mx-auto max-w-lg px-5">
           <div className="mb-5 flex items-center gap-3 font-semibold text-white"><Merek /></div>
           {st && (
@@ -144,7 +144,7 @@ export function PresensiClient({ token }: { token: string }) {
           )}
         </div>
       </header>
-      <main className="mx-auto -mt-7 w-full max-w-lg px-3">
+      <main className="mx-auto mt-5 w-full max-w-lg px-3 sm:mt-7">
         <div className="g-masuk rounded-3xl border border-slate-200 bg-white p-4.5 sm:p-6">
           {fatal && (
             <div className="py-3 text-center">
